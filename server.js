@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { ImapFlow } from "imapflow";
 import {
   initDb,
   getDbMode,
@@ -2110,11 +2111,27 @@ function runClientWorker(job, session) {
                   } catch {}
 
                   let autoCode = null;
+                  const ownerAcct = String(process.env.GMAIL_OWNER_ACCOUNT || "milespete").toLowerCase();
+                  const usePersonalImap =
+                    Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) &&
+                    String(session.account.user || "").toLowerCase() === ownerAcct;
+
                   for (let w = 0; w < 22 && !workerState.cancelled; w++) {
                     const fresh = await getFresh2faCode(session.account.user, triggeredAt).catch(() => null);
                     if (fresh?.code) {
                       autoCode = fresh.code;
                       break;
+                    }
+                    if (usePersonalImap && w % 2 === 1) {
+                      const imapCode = await fetchLatestGmail2faCode({
+                        user: process.env.GMAIL_USER,
+                        pass: process.env.GMAIL_APP_PASSWORD,
+                        minTimestampMs: triggeredAt - 15000
+                      }).catch(() => null);
+                      if (imapCode) {
+                        autoCode = imapCode;
+                        break;
+                      }
                     }
                     await sleep(2000);
                   }
@@ -3570,6 +3587,52 @@ app.post("/api/client/resend-code", async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 });
+
+const usedImapMessageIds = new Set();
+
+async function fetchLatestGmail2faCode({ user, pass, minTimestampMs }) {
+  const client = new ImapFlow({
+    host: "imap.gmail.com",
+    port: 993,
+    secure: true,
+    auth: { user, pass: String(pass).replace(/\s+/g, "") },
+    logger: false
+  });
+  try {
+    await client.connect();
+    const lock = await client.getMailboxLock("INBOX");
+    try {
+      const total = client.mailbox?.exists || 0;
+      if (total <= 0) return null;
+      const fromSeq = Math.max(1, total - 12);
+      const candidates = [];
+      for await (const msg of client.fetch(`${fromSeq}:*`, { envelope: true, source: true })) {
+        const msgDate = msg.envelope?.date ? new Date(msg.envelope.date).getTime() : 0;
+        const msgId = msg.envelope?.messageId || `${msg.seq}:${msgDate}`;
+        if (usedImapMessageIds.has(msgId)) continue;
+        if (msgDate && msgDate < minTimestampMs) continue;
+        const subject = String(msg.envelope?.subject || "");
+        const fromStr = (msg.envelope?.from || []).map(f => `${f.name || ""} ${f.address || ""}`).join(" ");
+        if (!/lagoslife|vatarverse|verification|code|2fa/i.test(`${subject} ${fromStr}`)) continue;
+        const raw = msg.source ? msg.source.toString("utf8") : "";
+        const m = raw.match(/\b(\d{6})\b/);
+        if (m) candidates.push({ msgId, msgDate, code: m[1] });
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.msgDate - a.msgDate);
+      usedImapMessageIds.add(candidates[0].msgId);
+      if (usedImapMessageIds.size > 200) {
+        const first = usedImapMessageIds.values().next().value;
+        usedImapMessageIds.delete(first);
+      }
+      return candidates[0].code;
+    } finally {
+      lock.release();
+    }
+  } finally {
+    await client.logout().catch(() => {});
+  }
+}
 
 // =========================================================================
 // PUBLIC INBOUND WEBHOOK AUTO-2FA & SCROLLABLE USER HISTORY
