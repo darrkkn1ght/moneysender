@@ -30,7 +30,8 @@ export async function initDb() {
       pool = new Pool({
         connectionString: url,
         ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false },
-        max: 5
+        max: 5,
+        connectionTimeoutMillis: 8000
       });
       await pool.query(`
         CREATE TABLE IF NOT EXISTS ms_receipts (

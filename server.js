@@ -6225,12 +6225,14 @@ async function resumeInterruptedJobsOnBoot() {
   }
 }
 
-// Start Server
-await initDb();
-await resumeInterruptedJobsOnBoot();
+// Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
 app.listen(PORT, "0.0.0.0", () => {
   console.log("==================================================");
   console.log(`🛡️ Master Treasury Cloud Vault online at http://localhost:${PORT}`);
   console.log(`🔒 Vault Authentication Mode: STRICT SESSION ISOLATION`);
   console.log("==================================================");
 });
+
+initDb()
+  .then(() => resumeInterruptedJobsOnBoot())
+  .catch((err) => console.error("⚠️ Startup DB/recovery error:", err.message));
