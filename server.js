@@ -48,7 +48,7 @@ function isLockedStudioText(val) {
   }
   return false;
 }
-const MAX_TRANSFER_CHUNK = 100_000_000_000; // 100 Billion max per request enforced by LagosLife API
+const MAX_TRANSFER_CHUNK = 1_000_000_000_000; // 1 Trillion max per request enforced by LagosLife API
 
 app.use(cors());
 app.use(express.json({ limit: "50mb" }));
@@ -2000,7 +2000,7 @@ async function tryAutoResolve2fa(job, session, workerState, triggeredAt = Date.n
 
   for (let w = 0; w < 22 && !workerState.cancelled; w++) {
     if (!hasSessionImap && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD && w % 2 === 0) {
-      await syncSharedGmailInboxToAuto2fa().catch(() => {});
+      await syncSharedGmailInboxToAuto2fa().catch(() => { });
     }
     const fresh = await getFresh2faCode(session.account.user, triggeredAt).catch(() => null);
     if (fresh?.code) {
@@ -2243,7 +2243,7 @@ function runClientWorker(job, session) {
 
                 if (errLower.includes("100,000,000,000") || errLower.includes("at a time")) {
                   job.chunkSize = MAX_TRANSFER_CHUNK;
-                  job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically adjusted chunk to ₦100B. Retrying next chunk immediately...`);
+                  job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically adjusted chunk to ₦1T. Retrying next chunk immediately...`);
                   break;
                 }
 
@@ -2577,7 +2577,7 @@ function runClientWorker(job, session) {
               if (errLower.includes("100,000,000,000") || errLower.includes("at a time")) {
                 job.chunkSize = MAX_TRANSFER_CHUNK;
                 job.totalTxs = Math.ceil(job.total / job.chunkSize);
-                job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically clamped chunk to ₦100B per LagosLife rule. Retrying next chunk immediately...`);
+                job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically clamped chunk to ₦1T per LagosLife rule. Retrying next chunk immediately...`);
                 break;
               }
 
@@ -2783,7 +2783,7 @@ app.post("/api/client/batch", async (req, res) => {
 
   const amount = parseAmount(amountPerUser);
   if (!amount || amount <= 0) {
-    return res.status(400).json({ error: "Please enter a valid Amount Per Recipient (e.g. 50B, 100B)" });
+    return res.status(400).json({ error: "Please enter a valid Amount Per Recipient (e.g. 100B, 1T)" });
   }
 
   const recipientQueue = parseBulkRecipientEntries(recipients, amount);
@@ -2948,7 +2948,7 @@ app.post("/api/client/resume", async (req, res) => {
     }
   }
 
-  // Enforce proper 100B chunks on resume (skip for spray jobs so stack size & count stay intact)
+  // Enforce proper 1T max chunks on resume (skip for spray jobs so stack size & count stay intact)
   if (job.type !== "spray" && job.type !== "SPRAY") {
     job.chunkSize = Math.min(job.chunkSize || MAX_TRANSFER_CHUNK, MAX_TRANSFER_CHUNK);
     if (job.type !== "batch" && job.type !== "BATCH") {
@@ -3817,7 +3817,7 @@ async function syncSharedGmailInboxToAuto2fa() {
       lock.release();
     }
   } finally {
-    await client.logout().catch(() => {});
+    await client.logout().catch(() => { });
   }
 }
 
@@ -3857,7 +3857,7 @@ app.get("/api/client/auto2fa", async (req, res) => {
   const resolved = await resolveClientSession(req);
   if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
   if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
-    await syncSharedGmailInboxToAuto2fa().catch(() => {});
+    await syncSharedGmailInboxToAuto2fa().catch(() => { });
   }
   const row = await getOrCreateAuto2faAlias(resolved.session.account.user);
   res.json({

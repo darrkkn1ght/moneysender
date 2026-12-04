@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Treasury — High-Volume Automated Transfers</title>
   <meta name="description" content="Commercial VIP Treasury MoneySender. Automated, secure 24/7 background settlement.">
   <meta name="theme-color" content="#fbfbfd">
@@ -10,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="client.css?v=3.0">
 </head>
+
 <body>
 
   <!-- Toast Notification Container -->
@@ -18,18 +21,22 @@
   <div class="vip-layout">
 
     <!-- Admin-editable Announcement Banner -->
-    <div id="site-announcement-bar" class="hidden" style="margin-bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
-      <a id="site-announcement-link" href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2" target="_blank" rel="noopener" style="color:#15803d;font-weight:600;text-decoration:none;flex:1;">
+    <div id="site-announcement-bar" class="hidden"
+      style="margin-bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
+      <a id="site-announcement-link" href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2"
+        target="_blank" rel="noopener" style="color:#15803d;font-weight:600;text-decoration:none;flex:1;">
         💬 Join our WhatsApp Community for updates, status alerts &amp; support!
       </a>
-      <button id="btn-dismiss-announcement" type="button" style="background:none;border:none;color:#15803d;cursor:pointer;font-weight:700;">✕</button>
+      <button id="btn-dismiss-announcement" type="button"
+        style="background:none;border:none;color:#15803d;cursor:pointer;font-weight:700;">✕</button>
     </div>
-    
+
     <!-- Top Header -->
     <header class="vip-header">
       <div class="brand-row">
         <div class="vip-crown">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="6" width="20" height="12" rx="3"></rect>
             <circle cx="12" cy="12" r="2.5"></circle>
             <path d="M6 12h.01M18 12h.01"></path>
@@ -41,10 +48,14 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <a id="btn-community-link" href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2" target="_blank" rel="noopener" class="btn btn-secondary btn-mini" style="border-color:rgba(22,163,74,0.35);color:#15803d;font-weight:700;text-decoration:none;">
+        <a id="btn-community-link" href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2"
+          target="_blank" rel="noopener" class="btn btn-secondary btn-mini"
+          style="border-color:rgba(22,163,74,0.35);color:#15803d;font-weight:700;text-decoration:none;">
           💬 Community
         </a>
-        <button id="btn-open-donate" type="button" class="btn btn-gold" style="padding:10px 18px;font-size:0.92rem;font-weight:800;border-radius:999px;box-shadow:0 4px 16px rgba(212,175,55,0.38);letter-spacing:0.01em;" title="100% free tool — optionally tip @milespete">
+        <button id="btn-open-donate" type="button" class="btn btn-gold"
+          style="padding:10px 18px;font-size:0.92rem;font-weight:800;border-radius:999px;box-shadow:0 4px 16px rgba(212,175,55,0.38);letter-spacing:0.01em;"
+          title="100% free tool — optionally tip @milespete">
           💛 Donate
         </button>
         <div id="header-account-pill" class="account-badge hidden">
@@ -56,15 +67,20 @@
     </header>
 
     <!-- PROMINENT VOLUNTARY DONATE BANNER -->
-    <div id="donate-spotlight-banner" style="margin:0 0 18px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(245,158,11,0.08));border:1.5px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(212,175,55,0.12);">
+    <div id="donate-spotlight-banner"
+      style="margin:0 0 18px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(245,158,11,0.08));border:1.5px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(212,175,55,0.12);">
       <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
-        <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(217,119,6,0.3);">💛</div>
+        <div
+          style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(217,119,6,0.3);">
+          💛</div>
         <div>
           <div style="font-weight:800;font-size:0.98rem;color:#92400e;">100% Free &amp; Open — Support MoneySender</div>
-          <div style="font-size:0.82rem;color:#78350f;opacity:0.9;">Zero fees, zero cuts. Saving you time? Drop a voluntary tip for <strong>@milespete</strong>!</div>
+          <div style="font-size:0.82rem;color:#78350f;opacity:0.9;">Zero fees, zero cuts. Saving you time? Drop a
+            voluntary tip for <strong>@milespete</strong>!</div>
         </div>
       </div>
-      <button id="btn-banner-donate" type="button" class="btn btn-gold" style="padding:12px 24px;font-size:0.98rem;font-weight:800;border-radius:12px;box-shadow:0 6px 18px rgba(212,175,55,0.38);white-space:nowrap;">
+      <button id="btn-banner-donate" type="button" class="btn btn-gold"
+        style="padding:12px 24px;font-size:0.98rem;font-weight:800;border-radius:12px;box-shadow:0 6px 18px rgba(212,175,55,0.38);white-space:nowrap;">
         💛 Donate Now
       </button>
     </div>
@@ -73,12 +89,14 @@
     <section id="auth-section" class="auth-section">
       <div class="auth-card glass-card">
         <div class="auth-icon-badge">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
         </div>
         <h2>Connect Account</h2>
-        <p class="auth-desc">Authenticate securely with your LagosLife credentials or import an active browser session token.</p>
+        <p class="auth-desc">Authenticate securely with your LagosLife credentials or import an active browser session
+          token.</p>
 
         <div class="auth-tabs">
           <button class="auth-tab-btn active" data-auth="login">Account Credentials</button>
@@ -89,7 +107,8 @@
         <div id="auth-tab-login" class="auth-tab-content active">
           <div class="form-group">
             <label>LagosLife Username</label>
-            <input type="text" id="login-username" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input type="text" id="login-username" placeholder="@username" autocomplete="off" autocapitalize="none"
+              spellcheck="false">
           </div>
           <div class="form-group">
             <label>Password</label>
@@ -98,7 +117,8 @@
           <button id="btn-submit-login" class="btn btn-gold btn-full btn-large">
             <span>Connect & Authenticate</span>
           </button>
-          <p class="security-note">Direct end-to-end connection to LagosLife API. Credentials remain isolated in memory.</p>
+          <p class="security-note">Direct end-to-end connection to LagosLife API. Credentials remain isolated in memory.
+          </p>
         </div>
 
         <!-- Tab 2: Cookie Import / Mobile Bookmarklet -->
@@ -114,7 +134,7 @@
           <div class="mobile-tip-box">
             <strong>Mobile Safari / Chrome Quick Setup</strong>
             <p>1. Open <code>lagoslife.app</code> and ensure you are logged in.<br>
-            2. Copy this quick script and paste it into your URL address bar:</p>
+              2. Copy this quick script and paste it into your URL address bar:</p>
             <div class="code-copy-row">
               <code id="bookmarklet-code">javascript:alert(document.cookie)</code>
               <button id="btn-copy-code" class="btn btn-mini btn-secondary">Copy</button>
@@ -128,7 +148,7 @@
 
     <!-- VIEW 2: LOGGED IN VIP DASHBOARD -->
     <section id="dashboard-section" class="dashboard-section hidden">
-      
+
       <!-- Big Wealth Display Card -->
       <div class="treasury-card glass-card">
         <div class="treasury-header">
@@ -151,20 +171,22 @@
 
       <!-- MAIN SENDER PANELS -->
       <main class="main-card glass-card">
-        
+
         <!-- MODE 1: SINGLE TRANSFER -->
         <div id="mode-single" class="mode-content active">
-          
+
           <div class="form-group">
             <label>Recipient Username or ID</label>
             <div class="input-with-button">
-              <input type="text" id="target-input" placeholder="@username or recipient ID" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <input type="text" id="target-input" placeholder="@username or recipient ID" autocomplete="off"
+                autocapitalize="none" spellcheck="false">
               <button id="btn-resolve" class="btn btn-secondary">Search</button>
             </div>
             <!-- Live Resolved Recipient Card -->
             <div id="target-preview" class="target-preview hidden">
               <div class="target-avatar">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
@@ -179,7 +201,7 @@
           <div class="form-group">
             <label>Transfer Amount (₦)</label>
             <input type="text" id="amount-input" placeholder="e.g. 100b, 500b, 1t, 2.5t" class="mono-input">
-            
+
             <div class="chips-container">
               <button class="chip" data-amt="50000000000">50B</button>
               <button class="chip" data-amt="100000000000">100B</button>
@@ -196,14 +218,18 @@
               <span>Transaction PIN <span style="color:var(--apple-amber); font-weight:700;">(Required)</span></span>
               <span style="font-size:10px; color:var(--apple-blue); font-weight:500;">🔒 Saved on device</span>
             </label>
-            <input type="password" id="single-pin-input" placeholder="Enter your 4 or 6-digit transaction PIN" maxlength="10" class="mono-input" autocomplete="off">
-            <div class="field-hint">Enter once and it automatically applies to every chunk in single & bulk transfers.</div>
+            <input type="password" id="single-pin-input" placeholder="Enter your 4 or 6-digit transaction PIN"
+              maxlength="10" class="mono-input" autocomplete="off">
+            <div class="field-hint">Enter once and it automatically applies to every chunk in single & bulk transfers.
+            </div>
           </div>
 
           <div class="form-group" id="group-twostep-single">
             <label>Two-Step 2FA Code (Optional — only if 2FA is enabled on your account)</label>
-            <input type="text" id="single-twostep-input" placeholder="6-digit 2FA code (e.g. 123456)" maxlength="8" class="mono-input" autocomplete="off">
-            <div class="field-hint">If your account also has Authenticator/Email 2FA enabled, enter the 6-digit code here.</div>
+            <input type="text" id="single-twostep-input" placeholder="6-digit 2FA code (e.g. 123456)" maxlength="8"
+              class="mono-input" autocomplete="off">
+            <div class="field-hint">If your account also has Authenticator/Email 2FA enabled, enter the 6-digit code
+              here.</div>
           </div>
 
           <!-- Schedule Transfer Option -->
@@ -219,11 +245,16 @@
             <label class="schedule-sublabel">Target Execution Date & Time</label>
             <input type="datetime-local" id="client-single-schedule-time" class="schedule-datetime-input">
             <div class="schedule-presets">
-              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="30">+30 min</button>
-              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="60">+1 hour</button>
-              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="180">+3 hours</button>
-              <button class="btn-preset-chip" type="button" data-target="client-single" data-preset="tonight12">Tonight 12:00 AM</button>
-              <button class="btn-preset-chip" type="button" data-target="client-single" data-preset="tomorrow6">Tomorrow 6:00 AM</button>
+              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="30">+30
+                min</button>
+              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="60">+1
+                hour</button>
+              <button class="btn-preset-chip" type="button" data-target="client-single" data-offset="180">+3
+                hours</button>
+              <button class="btn-preset-chip" type="button" data-target="client-single" data-preset="tonight12">Tonight
+                12:00 AM</button>
+              <button class="btn-preset-chip" type="button" data-target="client-single" data-preset="tomorrow6">Tomorrow
+                6:00 AM</button>
             </div>
             <div id="client-single-schedule-preview" class="schedule-preview-text"></div>
           </div>
@@ -236,19 +267,22 @@
         <!-- MODE 2: BULK DISTRIBUTION -->
         <div id="mode-bulk" class="mode-content">
           <div class="form-group">
-            <label>Recipient List (One per line — optional custom amount per line e.g. <code>username 50B</code>)</label>
-            <textarea id="bulk-recipients" rows="5" placeholder="username1&#10;username2 50B&#10;username3 200B"></textarea>
+            <label>Recipient List (One per line — optional custom amount per line e.g.
+              <code>username 50B</code>)</label>
+            <textarea id="bulk-recipients" rows="5"
+              placeholder="username1&#10;username2 50B&#10;username3 200B"></textarea>
           </div>
 
           <div class="form-group">
             <label>Default Amount Per Recipient (₦)</label>
-            <input type="text" id="bulk-amount-per" value="100B" placeholder="e.g. 50B, 100B, 500M" class="mono-input">
+            <input type="text" id="bulk-amount-per" value="100B" placeholder="e.g. 100B, 500B, 1T" class="mono-input">
             <div class="chips-container">
               <button class="chip" data-bulk-amt="10000000000">10B</button>
               <button class="chip" data-bulk-amt="50000000000">50B</button>
               <button class="chip" data-bulk-amt="100000000000">100B</button>
               <button class="chip" data-bulk-amt="200000000000">200B</button>
               <button class="chip" data-bulk-amt="500000000000">500B</button>
+              <button class="chip" data-bulk-amt="1000000000000">1T</button>
             </div>
           </div>
 
@@ -257,14 +291,18 @@
               <span>Transaction PIN <span style="color:var(--apple-amber); font-weight:700;">(Required)</span></span>
               <span style="font-size:10px; color:var(--apple-blue); font-weight:500;">🔒 Saved on device</span>
             </label>
-            <input type="password" id="bulk-pin-input" placeholder="Enter your 4 or 6-digit transaction PIN" maxlength="10" class="mono-input" autocomplete="off">
-            <div class="field-hint">Your PIN is automatically re-used on every chunk so your entire bulk queue finishes non-stop.</div>
+            <input type="password" id="bulk-pin-input" placeholder="Enter your 4 or 6-digit transaction PIN"
+              maxlength="10" class="mono-input" autocomplete="off">
+            <div class="field-hint">Your PIN is automatically re-used on every chunk so your entire bulk queue finishes
+              non-stop.</div>
           </div>
 
           <div class="form-group" id="group-twostep-bulk">
             <label>Two-Step 2FA Code (Optional — only if 2FA is enabled on your account)</label>
-            <input type="text" id="bulk-twostep-input" placeholder="6-digit 2FA code (e.g. 123456)" maxlength="8" class="mono-input" autocomplete="off">
-            <div class="field-hint">If your account also has Authenticator/Email 2FA enabled, enter the 6-digit code here.</div>
+            <input type="text" id="bulk-twostep-input" placeholder="6-digit 2FA code (e.g. 123456)" maxlength="8"
+              class="mono-input" autocomplete="off">
+            <div class="field-hint">If your account also has Authenticator/Email 2FA enabled, enter the 6-digit code
+              here.</div>
           </div>
 
           <!-- Schedule Bulk Option -->
@@ -282,9 +320,12 @@
             <div class="schedule-presets">
               <button class="btn-preset-chip" type="button" data-target="client-bulk" data-offset="30">+30 min</button>
               <button class="btn-preset-chip" type="button" data-target="client-bulk" data-offset="60">+1 hour</button>
-              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-offset="180">+3 hours</button>
-              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-preset="tonight12">Tonight 12:00 AM</button>
-              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-preset="tomorrow6">Tomorrow 6:00 AM</button>
+              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-offset="180">+3
+                hours</button>
+              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-preset="tonight12">Tonight
+                12:00 AM</button>
+              <button class="btn-preset-chip" type="button" data-target="client-bulk" data-preset="tomorrow6">Tomorrow
+                6:00 AM</button>
             </div>
             <div id="client-bulk-schedule-preview" class="schedule-preview-text"></div>
           </div>
@@ -296,13 +337,18 @@
 
         <!-- MODE 3: PARTY AUTO-SPRAYER (MONEY GUN) -->
         <div id="mode-spray" class="mode-content">
-          <div class="form-group" style="background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+          <div class="form-group"
+            style="background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <label style="margin:0; font-weight:700; color:var(--apple-amber, #b45309);">🎉 Live Events & Active Parties (Tap to Lock On)</label>
-              <button id="btn-detect-party" class="btn btn-secondary" type="button" style="padding:4px 10px; font-size:12px;">🔄 Scan Live</button>
+              <label style="margin:0; font-weight:700; color:var(--apple-amber, #b45309);">🎉 Live Events & Active
+                Parties (Tap to Lock On)</label>
+              <button id="btn-detect-party" class="btn btn-secondary" type="button"
+                style="padding:4px 10px; font-size:12px;">🔄 Scan Live</button>
             </div>
-            <div id="spray-live-events-list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
-              <div style="font-size:12px; color:#6b7280;">Tap <b>Scan Live</b> to load all Weddings, House Parties & Venue Events from LagosLife.</div>
+            <div id="spray-live-events-list"
+              style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+              <div style="font-size:12px; color:#6b7280;">Tap <b>Scan Live</b> to load all Weddings, House Parties &
+                Venue Events from LagosLife.</div>
             </div>
           </div>
 
@@ -316,46 +362,68 @@
 
           <div class="form-group">
             <label id="spray-host-label">Party Host Username or Venue ID</label>
-            <input type="text" id="spray-host-input" placeholder="@host_username (auto-switches if at a venue!)" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input type="text" id="spray-host-input" placeholder="@host_username (auto-switches if at a venue!)"
+              autocomplete="off" autocapitalize="none" spellcheck="false">
             <div class="preset-chips" id="spray-venue-chips" style="display:none; margin-top:6px;">
               <button class="btn-chip spray-venue-chip" type="button" data-venue="boatCruise">⛵ boatCruise</button>
               <button class="btn-chip spray-venue-chip" type="button" data-venue="lagRoyalHall">👑 lagRoyalHall</button>
-              <button class="btn-chip spray-venue-chip" type="button" data-venue="abjAsokoroHall">🏛️ abjAsokoroHall</button>
+              <button class="btn-chip spray-venue-chip" type="button" data-venue="abjAsokoroHall">🏛️
+                abjAsokoroHall</button>
               <button class="btn-chip spray-venue-chip" type="button" data-venue="quilox">🍾 quilox</button>
               <button class="btn-chip spray-venue-chip" type="button" data-venue="ekoHotel">🏨 ekoHotel</button>
             </div>
-            <div class="field-hint" id="spray-host-hint">Type the Host @username or tap an Event above — we auto-detect whether it's at a House or Venue & auto-enter for you!</div>
+            <div class="field-hint" id="spray-host-hint">Type the Host @username or tap an Event above — we auto-detect
+              whether it's at a House or Venue & auto-enter for you!</div>
           </div>
 
           <div class="form-group">
             <label>Who to Spray (Single Target — Optional if using Bulk Queue below)</label>
-            <input type="text" id="spray-target-input" placeholder="Defaults to Event/Party Host if left empty" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <input type="text" id="spray-target-input" placeholder="Defaults to Event/Party Host if left empty"
+              autocomplete="off" autocapitalize="none" spellcheck="false">
           </div>
 
           <!-- Bulk Party Queue & Guest Scanner -->
-          <div class="form-group" style="background: rgba(37, 99, 235, 0.05); border: 1px solid rgba(37, 99, 235, 0.22); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <label style="margin:0; font-weight:700; color:#1d4ed8;">👥 Bulk Spray Queue (Scan Party + Paste Usernames)</label>
-              <button id="btn-scan-party-guests" class="btn btn-secondary" type="button" style="padding:4px 10px; font-size:12px;">🔍 Scan People at Party</button>
+          <div class="form-group"
+            style="background: rgba(37, 99, 235, 0.05); border: 1px solid rgba(37, 99, 235, 0.22); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <label style="margin:0; font-weight:700; color:#1d4ed8;">👥 Bulk Spray Queue (Scan Party + Paste
+                Usernames)</label>
+              <button id="btn-scan-party-guests" class="btn btn-secondary" type="button"
+                style="padding:4px 10px; font-size:12px;">🔍 Scan People at Party</button>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:12px;">
-              <span id="spray-guests-status" style="color:#4b5563;">Tap <b>Scan People at Party</b> to load everyone inside & queue them up.</span>
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:12px;">
+              <span id="spray-guests-status" style="color:#4b5563;">Tap <b>Scan People at Party</b> to load everyone
+                inside & queue them up.</span>
               <div style="display:flex; gap:6px;">
-                <button id="btn-spray-select-all" type="button" class="btn-chip" style="padding:2px 8px; font-size:11px;">Select All</button>
-                <button id="btn-spray-clear-all" type="button" class="btn-chip" style="padding:2px 8px; font-size:11px;">Clear</button>
+                <button id="btn-spray-select-all" type="button" class="btn-chip"
+                  style="padding:2px 8px; font-size:11px;">Select All</button>
+                <button id="btn-spray-clear-all" type="button" class="btn-chip"
+                  style="padding:2px 8px; font-size:11px;">Clear</button>
               </div>
             </div>
-            <div id="spray-guests-list" style="display:flex; flex-wrap:wrap; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:10px;"></div>
+            <div id="spray-guests-list"
+              style="display:flex; flex-wrap:wrap; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:10px;">
+            </div>
 
-            <label for="spray-bulk-usernames" style="font-size:12px; font-weight:600; color:#374151; margin-bottom:4px; display:block;">Paste Extra Usernames (comma, space, or new line)</label>
-            <textarea id="spray-bulk-usernames" rows="3" placeholder="@user1, @user2&#10;user3 — anyone not at the party will be skipped automatically!" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #d1d5db; font-size:13px; resize:vertical; font-family:inherit; box-sizing:border-box;" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+            <label for="spray-bulk-usernames"
+              style="font-size:12px; font-weight:600; color:#374151; margin-bottom:4px; display:block;">Paste Extra
+              Usernames (comma, space, or new line)</label>
+            <textarea id="spray-bulk-usernames" rows="3"
+              placeholder="@user1, @user2&#10;user3 — anyone not at the party will be skipped automatically!"
+              style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #d1d5db; font-size:13px; resize:vertical; font-family:inherit; box-sizing:border-box;"
+              autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
-              <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:#374151; margin:0; cursor:pointer;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+              <label
+                style="display:flex; align-items:center; gap:6px; font-size:12px; color:#374151; margin:0; cursor:pointer;">
                 <input type="checkbox" id="spray-skip-absent" checked>
                 <span>Skip pasted usernames not at the party</span>
               </label>
-              <select id="spray-bulk-mode" class="select-input" style="width:auto; min-width:190px; padding:4px 8px; font-size:12px;">
+              <select id="spray-bulk-mode" class="select-input"
+                style="width:auto; min-width:190px; padding:4px 8px; font-size:12px;">
                 <option value="rotate" selected>🔄 Rotate total sprays across queue</option>
                 <option value="per_person">👥 Give each person full spray count</option>
               </select>
@@ -369,7 +437,8 @@
               <button class="btn-chip spray-stack-chip" type="button" data-spray-stack="500000">₦500K</button>
               <button class="btn-chip spray-stack-chip" type="button" data-spray-stack="5000000">₦5M</button>
               <button class="btn-chip spray-stack-chip" type="button" data-spray-stack="50000000">₦50M</button>
-              <button class="btn-chip spray-stack-chip active-chip" type="button" data-spray-stack="1000000000">₦1B (Max)</button>
+              <button class="btn-chip spray-stack-chip active-chip" type="button" data-spray-stack="1000000000">₦1B
+                (Max)</button>
             </div>
           </div>
 
@@ -392,27 +461,34 @@
           <div class="preset-chips" style="margin-top: -8px; margin-bottom: 16px;">
             <button class="btn-chip spray-count-chip" type="button" data-spray-count="20">20x (₦20B)</button>
             <button class="btn-chip spray-count-chip" type="button" data-spray-count="50">50x (₦50B)</button>
-            <button class="btn-chip spray-count-chip active-chip" type="button" data-spray-count="100">100x (₦100B)</button>
+            <button class="btn-chip spray-count-chip active-chip" type="button" data-spray-count="100">100x
+              (₦100B)</button>
             <button class="btn-chip spray-count-chip" type="button" data-spray-count="200">200x (₦200B)</button>
             <button class="btn-chip spray-count-chip" type="button" data-spray-count="500">500x (₦500B)</button>
           </div>
 
           <div class="form-group">
             <label>Transaction PIN (Saved Once — Sprays Non-Stop)</label>
-            <input type="password" id="spray-pin-input" placeholder="Enter your 4 or 6-digit PIN" maxlength="8" class="mono-input" autocomplete="off" inputmode="numeric">
+            <input type="password" id="spray-pin-input" placeholder="Enter your 4 or 6-digit PIN" maxlength="8"
+              class="mono-input" autocomplete="off" inputmode="numeric">
           </div>
 
           <button id="btn-start-spray" class="btn btn-gold btn-full btn-large" type="button">
             <span id="spray-btn-label">💸 Spray 100x (₦100B Total)</span>
           </button>
 
-          <div style="margin-top: 18px; padding: 14px; border-radius: 12px; background: rgba(212, 175, 55, 0.07); border: 1px solid rgba(212, 175, 55, 0.22);">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div
+            style="margin-top: 18px; padding: 14px; border-radius: 12px; background: rgba(212, 175, 55, 0.07); border: 1px solid rgba(212, 175, 55, 0.22);">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
               <div>
                 <strong style="color: #f3d266; font-size: 0.9rem;">🔫 In-Game Floating Money Gun Widget</strong>
-                <p style="margin: 4px 0 0 0; font-size: 0.78rem; color: #a1a1aa;">Want a floating 100x Money Gun button right inside your LagosLife screen? Copy this script and paste it in the browser console while at a party.</p>
+                <p style="margin: 4px 0 0 0; font-size: 0.78rem; color: #a1a1aa;">Want a floating 100x Money Gun button
+                  right inside your LagosLife screen? Copy this script and paste it in the browser console while at a
+                  party.</p>
               </div>
-              <button id="btn-copy-sprayer-widget" class="btn btn-secondary btn-mini" type="button">📋 Copy In-Game Script</button>
+              <button id="btn-copy-sprayer-widget" class="btn btn-secondary btn-mini" type="button">📋 Copy In-Game
+                Script</button>
             </div>
           </div>
         </div>
@@ -428,7 +504,8 @@
         <div id="client-jobs-list" class="jobs-list">
           <div class="empty-state">
             <div class="empty-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 14 14"></polyline>
               </svg>
@@ -441,36 +518,51 @@
       <!-- HANDS-FREE AUTO-2FA (PUBLIC INBOUND WEBHOOK) -->
       <section class="section-container" id="auto2fa-section">
         <div class="glass-card" style="padding:18px;border:1px solid rgba(212,175,55,0.28);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
             <div>
               <h3 style="margin:0;font-size:1rem;">🔐 Hands-Free Auto-2FA (Optional)</h3>
-              <p style="margin:4px 0 0;font-size:0.8rem;color:#94a3b8;">Zero passwords shared. Forward only your LagosLife/Vatarverse 2FA emails to your private alias so transfers never pause for email codes.</p>
+              <p style="margin:4px 0 0;font-size:0.8rem;color:#94a3b8;">Zero passwords shared. Forward only your
+                LagosLife/Vatarverse 2FA emails to your private alias so transfers never pause for email codes.</p>
             </div>
             <button id="btn-refresh-auto2fa" class="btn btn-secondary btn-mini" type="button">↻ Refresh Status</button>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-            <input type="text" id="auto2fa-alias-input" readonly value="Loading..." class="mono-input" style="flex:1;min-width:220px;margin:0;font-size:0.84rem;">
+            <input type="text" id="auto2fa-alias-input" readonly value="Loading..." class="mono-input"
+              style="flex:1;min-width:220px;margin:0;font-size:0.84rem;">
             <button id="btn-copy-auto2fa" class="btn btn-gold btn-mini" type="button">📋 Copy Forwarding Email</button>
           </div>
-          <div id="auto2fa-confirm-box" class="hidden" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);font-size:0.82rem;"></div>
+          <div id="auto2fa-confirm-box" class="hidden"
+            style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);font-size:0.82rem;">
+          </div>
           <details style="font-size:0.78rem;color:#94a3b8;">
-            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">How to connect Gmail in 30 seconds (Forwarding)</summary>
+            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">How to connect Gmail in 30 seconds
+              (Forwarding)</summary>
             <ol style="margin:8px 0 0 18px;padding:0;line-height:1.55;">
               <li>Copy your private forwarding email above.</li>
-              <li>In Gmail → <strong>Settings → Forwarding and POP/IMAP → Add a forwarding address</strong> → paste it.</li>
-              <li>Click <strong>↻ Refresh Status</strong> above to see Gmail's confirmation code/link and verify it.</li>
-              <li>Create a Gmail filter with <strong>From:</strong> <code>noreply@auth.vatar.com</code> → click <strong>Create filter</strong> → check <strong>Forward it to</strong> your alias. Done!</li>
+              <li>In Gmail → <strong>Settings → Forwarding and POP/IMAP → Add a forwarding address</strong> → paste it.
+              </li>
+              <li>Click <strong>↻ Refresh Status</strong> above to see Gmail's confirmation code/link and verify it.
+              </li>
+              <li>Create a Gmail filter with <strong>From:</strong> <code>noreply@auth.vatar.com</code> → click
+                <strong>Create filter</strong> → check <strong>Forward it to</strong> your alias. Done!
+              </li>
             </ol>
           </details>
           <details style="font-size:0.78rem;color:#94a3b8;margin-top:8px;">
-            <summary style="cursor:pointer;color:#93c5fd;font-weight:700;">OR Direct Gmail App Password (No Forwarding Needed)</summary>
+            <summary style="cursor:pointer;color:#93c5fd;font-weight:700;">OR Direct Gmail App Password (No Forwarding
+              Needed)</summary>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input type="email" id="auto2fa-gmail-user" placeholder="yourname@gmail.com" class="mono-input" style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
-              <input type="password" id="auto2fa-gmail-pass" placeholder="16-char Google App Password" class="mono-input" style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
+              <input type="email" id="auto2fa-gmail-user" placeholder="yourname@gmail.com" class="mono-input"
+                style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
+              <input type="password" id="auto2fa-gmail-pass" placeholder="16-char Google App Password"
+                class="mono-input" style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
               <button id="btn-save-gmail-imap" class="btn btn-gold btn-mini" type="button">Connect Gmail</button>
-              <button id="btn-clear-gmail-imap" class="btn btn-secondary btn-mini hidden" type="button">Disconnect</button>
+              <button id="btn-clear-gmail-imap" class="btn btn-secondary btn-mini hidden"
+                type="button">Disconnect</button>
             </div>
-            <div id="auto2fa-gmail-status" style="margin-top:6px;font-size:0.76rem;color:#94a3b8;">Create a 16-char App Password at <code>myaccount.google.com/apppasswords</code> (never your main Gmail password).</div>
+            <div id="auto2fa-gmail-status" style="margin-top:6px;font-size:0.76rem;color:#94a3b8;">Create a 16-char App
+              Password at <code>myaccount.google.com/apppasswords</code> (never your main Gmail password).</div>
           </details>
         </div>
       </section>
@@ -482,14 +574,20 @@
           <button id="btn-refresh-history" class="btn btn-secondary btn-mini" type="button">↻ Refresh</button>
         </div>
         <div id="client-history-list" style="max-height:360px;overflow-y:auto;display:grid;gap:8px;padding-right:4px;">
-          <div class="empty-state"><p>Loading your transfer history...</p></div>
+          <div class="empty-state">
+            <p>Loading your transfer history...</p>
+          </div>
         </div>
       </section>
 
       <!-- PRIVACY / SAFETY BANNER -->
       <footer class="safety-footer">
-        <p><strong>100% Free &amp; Open:</strong> Zero fees, zero cuts, zero paywalls. If this tool saves you time, you can voluntarily <button id="btn-footer-donate" type="button" style="background:none;border:none;padding:0;color:#b45309;font-weight:700;text-decoration:underline;cursor:pointer;">tip @milespete 💛</button></p>
-        <p style="margin-top:6px;"><strong>Privacy Architecture:</strong> Client sessions run in ephemeral memory. Tap "Sign Out" to immediately purge session tokens from this server.</p>
+        <p><strong>100% Free &amp; Open:</strong> Zero fees, zero cuts, zero paywalls. If this tool saves you time, you
+          can voluntarily <button id="btn-footer-donate" type="button"
+            style="background:none;border:none;padding:0;color:#b45309;font-weight:700;text-decoration:underline;cursor:pointer;">tip
+            @milespete 💛</button></p>
+        <p style="margin-top:6px;"><strong>Privacy Architecture:</strong> Client sessions run in ephemeral memory. Tap
+          "Sign Out" to immediately purge session tokens from this server.</p>
       </footer>
 
     </section>
@@ -502,7 +600,8 @@
       <div class="modal-shield-badge">💛</div>
       <h2>Support Treasury</h2>
       <p class="modal-subtext">
-        Treasury is <strong>100% free</strong> — no fees, no cuts, no paywalls. If it saves you time, you can voluntarily tip <strong>@milespete</strong> in LagosLife to support development &amp; hosting.
+        Treasury is <strong>100% free</strong> — no fees, no cuts, no paywalls. If it saves you time, you can
+        voluntarily tip <strong>@milespete</strong> in LagosLife to support development &amp; hosting.
       </p>
 
       <div class="code-copy-row" style="margin: 14px 0;">
@@ -511,15 +610,18 @@
       </div>
 
       <div id="donate-inapp-section" class="hidden" style="margin-top: 14px; text-align: left;">
-        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Or send a voluntary tip right now (₦)</label>
+        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Or send a voluntary tip right now
+          (₦)</label>
         <div class="chips-container" style="margin-bottom:10px;">
           <button class="chip" type="button" data-donate-amt="10000000000">10B</button>
           <button class="chip" type="button" data-donate-amt="50000000000">50B</button>
           <button class="chip" type="button" data-donate-amt="100000000000">100B</button>
           <button class="chip" type="button" data-donate-amt="500000000000">500B</button>
         </div>
-        <input type="text" id="donate-amount-input" placeholder="e.g. 50B, 100B" class="mono-input" style="margin-bottom:12px;">
-        <button id="btn-send-donate" class="btn btn-gold btn-full" type="button">Send Voluntary Tip to @milespete</button>
+        <input type="text" id="donate-amount-input" placeholder="e.g. 50B, 100B" class="mono-input"
+          style="margin-bottom:12px;">
+        <button id="btn-send-donate" class="btn btn-gold btn-full" type="button">Send Voluntary Tip to
+          @milespete</button>
       </div>
 
       <div class="modal-btn-row" style="margin-top: 14px;">
@@ -534,10 +636,12 @@
     <div class="modal-card">
       <div class="modal-shield-badge">🛡️</div>
       <h2>Two-Step Login</h2>
-      <p id="twofactor-desc" class="modal-subtext">Enter the 6-digit verification code from your authenticator app to complete connection.</p>
-      
+      <p id="twofactor-desc" class="modal-subtext">Enter the 6-digit verification code from your authenticator app to
+        complete connection.</p>
+
       <div class="form-group" style="margin: 20px 0 14px 0;">
-        <input type="text" id="twofactor-code-input" placeholder="000000" maxlength="11" class="mono-input twofactor-big-input" autocomplete="one-time-code">
+        <input type="text" id="twofactor-code-input" placeholder="000000" maxlength="11"
+          class="mono-input twofactor-big-input" autocomplete="one-time-code">
       </div>
 
       <div id="twofactor-resend-row" class="hidden" style="margin-bottom: 14px; text-align: center;">
@@ -554,4 +658,5 @@
 
   <script src="client.js?v=3.6"></script>
 </body>
+
 </html>
