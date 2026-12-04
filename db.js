@@ -106,7 +106,7 @@ export async function initDb() {
           console.log("🔄 Retrying Neon Postgres connection...");
           initDb().catch(() => {});
         }
-      }, 15000);
+      }, 60000);
     }
   }
 
@@ -532,12 +532,13 @@ export async function listUserHistory(username, limit = 40) {
     };
   }
 
-  const [recs, jobsObj] = await Promise.all([
-    readLocalJson(RECEIPTS_JSON, []),
+  const [recsRaw, jobsObj] = await Promise.all([
+    readLocalJson(RECEIPTS_JSON, {}),
     readLocalJson(CLIENT_JOBS_JSON, {})
   ]);
+  const recs = Array.isArray(recsRaw) ? recsRaw : Object.values(recsRaw || {});
   return {
-    receipts: recs.filter((r) => String(r.sender_user || "").toLowerCase() === uname).slice(-limit).reverse(),
+    receipts: recs.filter((r) => String(r?.sender_user || "").toLowerCase() === uname).slice(-limit).reverse(),
     jobs: Object.values(jobsObj)
       .filter((x) => x.username === uname)
       .sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0))
