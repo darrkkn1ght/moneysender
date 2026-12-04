@@ -1966,6 +1966,103 @@ function persistClientJob(job, session) {
   }).catch(() => { });
 }
 
+async function tryAutoResolve2fa(job, session, workerState, triggeredAt = Date.now()) {
+  if (!job || !session?.account?.cookie || workerState?.cancelled) return false;
+  try {
+    const req2fa = await fetch("https://lagoslife.app/api/auth/2fa", {
+      method: "POST",
+      headers: {
+        cookie: session.account.cookie,
+        "content-type": "application/json",
+        accept: "application/json",
+        origin: "https://lagoslife.app",
+        referer: "https://lagoslife.app/",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+      },
+      body: JSON.stringify({ action: "send" })
+    });
+    const req2faData = await req2fa.json().catch(() => ({}));
+    job.logs.push(`[${new Date().toLocaleTimeString()}] 📧 Auto-requested 2FA email (${req2fa.status}${req2faData.to ? ` → ${req2faData.to}` : ""})`);
+  } catch (e) {
+    job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-request 2FA email error: ${e.message}`);
+  }
+
+  let autoCode = null;
+  const ownerAcct = String(process.env.GMAIL_OWNER_ACCOUNT || "milespete").toLowerCase();
+  const hasSessionImap = Boolean(session.account.gmailUser && session.account.gmailAppPass);
+  const useEnvImap =
+    !hasSessionImap &&
+    Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) &&
+    String(session.account.user || "").toLowerCase() === ownerAcct;
+  const imapUser = hasSessionImap ? session.account.gmailUser : (useEnvImap ? process.env.GMAIL_USER : null);
+  const imapPass = hasSessionImap ? session.account.gmailAppPass : (useEnvImap ? process.env.GMAIL_APP_PASSWORD : null);
+  let loggedImapErr = false;
+
+  for (let w = 0; w < 22 && !workerState.cancelled; w++) {
+    const fresh = await getFresh2faCode(session.account.user, triggeredAt).catch(() => null);
+    if (fresh?.code) {
+      autoCode = fresh.code;
+      break;
+    }
+    if (imapUser && imapPass && w % 2 === 1) {
+      try {
+        const imapCode = await fetchLatestGmail2faCode({
+          user: imapUser,
+          pass: imapPass,
+          minTimestampMs: triggeredAt - 30000
+        });
+        if (imapCode) {
+          autoCode = imapCode;
+          break;
+        }
+      } catch (imapErr) {
+        if (!loggedImapErr) {
+          loggedImapErr = true;
+          job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Gmail IMAP check error: ${imapErr.message}`);
+        }
+      }
+    }
+    await sleep(2000);
+  }
+
+  if (workerState.cancelled || !autoCode) return false;
+
+  await mark2faCodeUsed(session.account.user).catch(() => {});
+  try {
+    const stepRes = await fetch("https://lagoslife.app/api/auth/2fa", {
+      method: "POST",
+      headers: {
+        cookie: session.account.cookie,
+        "content-type": "application/json",
+        accept: "application/json",
+        origin: "https://lagoslife.app",
+        referer: "https://lagoslife.app/",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+      },
+      body: JSON.stringify({ action: "step", code: autoCode })
+    });
+    const stepData = await stepRes.json().catch(() => ({}));
+    if (stepRes.ok) {
+      const newCookies = (typeof stepRes.headers.getSetCookie === "function" ? stepRes.headers.getSetCookie() : [])
+        .map(c => c.split(";")[0]);
+      if (newCookies.length) {
+        session.account.cookie = mergeCookies(session.account.cookie, newCookies);
+      }
+      job.twoStepCode = autoCode;
+      session.account.twoStepCode = autoCode;
+      job.status = "RUNNING";
+      job.needsTwoStep = false;
+      job.logs.push(`[${new Date().toLocaleTimeString()}] ✅ Auto-2FA code (${autoCode}) verified & session elevated! Resuming...`);
+      upsertClientJob(session.account.user, job).catch(() => {});
+      return true;
+    }
+    job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-2FA step rejected (${stepRes.status}): ${stepData.error || "invalid"}`);
+  } catch (stepErr) {
+    job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-2FA step error: ${stepErr.message}`);
+  }
+  return false;
+}
+
 // Client Transfer Worker Function
 function recordJobChunkTiming(job) {
   const now = Date.now();
@@ -2126,99 +2223,8 @@ function runClientWorker(job, session) {
                   job.logs.push(`[${new Date().toLocaleTimeString()}] 🔐 Step-up 2FA triggered — auto-requesting email code & checking Auto-2FA inbox...`);
                   upsertClientJob(session.account.user, job).catch(() => {});
 
-                  try {
-                    const req2fa = await fetch("https://lagoslife.app/api/auth/2fa", {
-                      method: "POST",
-                      headers: {
-                        cookie: session.account.cookie,
-                        "content-type": "application/json",
-                        accept: "application/json",
-                        origin: "https://lagoslife.app",
-                        referer: "https://lagoslife.app/",
-                        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
-                      },
-                      body: JSON.stringify({ action: "send" })
-                    });
-                    const req2faData = await req2fa.json().catch(() => ({}));
-                    job.logs.push(`[${new Date().toLocaleTimeString()}] 📧 Auto-requested 2FA email (${req2fa.status}${req2faData.to ? ` → ${req2faData.to}` : ""})`);
-                  } catch (e) {
-                    job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-request 2FA email error: ${e.message}`);
-                  }
-
-                  let autoCode = null;
-                  const ownerAcct = String(process.env.GMAIL_OWNER_ACCOUNT || "milespete").toLowerCase();
-                  const usePersonalImap =
-                    Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) &&
-                    String(session.account.user || "").toLowerCase() === ownerAcct;
-                  let loggedImapErr = false;
-
-                  for (let w = 0; w < 22 && !workerState.cancelled; w++) {
-                    const fresh = await getFresh2faCode(session.account.user, triggeredAt).catch(() => null);
-                    if (fresh?.code) {
-                      autoCode = fresh.code;
-                      break;
-                    }
-                    if (usePersonalImap && w % 2 === 1) {
-                      try {
-                        const imapCode = await fetchLatestGmail2faCode({
-                          user: process.env.GMAIL_USER,
-                          pass: process.env.GMAIL_APP_PASSWORD,
-                          minTimestampMs: triggeredAt - 30000
-                        });
-                        if (imapCode) {
-                          autoCode = imapCode;
-                          break;
-                        }
-                      } catch (imapErr) {
-                        if (!loggedImapErr) {
-                          loggedImapErr = true;
-                          job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Gmail IMAP check error: ${imapErr.message}`);
-                        }
-                      }
-                    }
-                    await sleep(2000);
-                  }
-
-                  if (workerState.cancelled) break;
-                  if (autoCode) {
-                    await mark2faCodeUsed(session.account.user).catch(() => {});
-                    let stepOk = false;
-                    try {
-                      const stepRes = await fetch("https://lagoslife.app/api/auth/2fa", {
-                        method: "POST",
-                        headers: {
-                          cookie: session.account.cookie,
-                          "content-type": "application/json",
-                          accept: "application/json",
-                          origin: "https://lagoslife.app",
-                          referer: "https://lagoslife.app/",
-                          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
-                        },
-                        body: JSON.stringify({ action: "step", code: autoCode })
-                      });
-                      const stepData = await stepRes.json().catch(() => ({}));
-                      if (stepRes.ok) {
-                        const newCookies = (typeof stepRes.headers.getSetCookie === "function" ? stepRes.headers.getSetCookie() : [])
-                          .map(c => c.split(";")[0]);
-                        if (newCookies.length) {
-                          session.account.cookie = mergeCookies(session.account.cookie, newCookies);
-                        }
-                        stepOk = true;
-                        job.logs.push(`[${new Date().toLocaleTimeString()}] ✅ Auto-2FA code (${autoCode}) verified & session elevated! Resuming...`);
-                      } else {
-                        job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-2FA step rejected (${stepRes.status}): ${stepData.error || "invalid"}`);
-                      }
-                    } catch (stepErr) {
-                      job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-2FA step error: ${stepErr.message}`);
-                    }
-                    if (stepOk) {
-                      job.twoStepCode = autoCode;
-                      session.account.twoStepCode = autoCode;
-                      job.status = "RUNNING";
-                      job.needsTwoStep = false;
-                      upsertClientJob(session.account.user, job).catch(() => {});
-                      continue;
-                    }
+                  if (await tryAutoResolve2fa(job, session, workerState, triggeredAt)) {
+                    continue;
                   }
 
                   job.status = "PAUSED";
@@ -2544,12 +2550,22 @@ function runClientWorker(job, session) {
               }
 
               if (errLower.includes("two-step") || errLower.includes("two step") || errLower.includes("twofactor") || errLower.includes("two factor") || errLower.includes("2fa") || errLower.includes("verification") || errLower.includes("challenge") || errLower.includes("code required")) {
+                const triggeredAt = Date.now();
+                job.status = "WAITING_2FA";
+                job.logs.push(`[${new Date().toLocaleTimeString()}] 🔐 Step-up 2FA triggered — auto-requesting email code & checking Auto-2FA inbox...`);
+                upsertClientJob(session.account.user, job).catch(() => {});
+
+                if (await tryAutoResolve2fa(job, session, workerState, triggeredAt)) {
+                  continue;
+                }
+
                 job.status = "PAUSED";
                 job.needsTwoStep = true;
                 job.twoStepType = "2fa";
                 job.twoStepCode = null;
                 session.account.twoStepCode = null;
-                job.logs.push(`[${new Date().toLocaleTimeString()}] 🛡️ Two-step 2FA required: "${errMsg}". Enter your 6-digit 2FA code above to resume.`);
+                job.logs.push(`[${new Date().toLocaleTimeString()}] 🛡️ Two-step 2FA required: "${errMsg}". Enter your 6-digit 2FA code above (or enable Auto-2FA) to resume.`);
+                upsertClientJob(session.account.user, job).catch(() => {});
                 activeJobs.delete(job.id);
                 return;
               }
@@ -3791,8 +3807,47 @@ app.get("/api/client/auto2fa", async (req, res) => {
     aliasEmail: formatAliasEmail(row.alias_tag),
     confirmCode: row.confirm_code || null,
     confirmLink: row.confirm_link || null,
-    lastCodeAt: Number(row.last_code_at || 0)
+    lastCodeAt: Number(row.last_code_at || 0),
+    gmailConnected: Boolean(resolved.session.account.gmailUser && resolved.session.account.gmailAppPass),
+    gmailUser: resolved.session.account.gmailUser || null
   });
+});
+
+app.post("/api/client/auto2fa/gmail", async (req, res) => {
+  const resolved = await resolveClientSession(req);
+  if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
+  const { token, session } = resolved;
+  const gmailUser = String(req.body?.gmailUser || "").trim();
+  const gmailAppPass = String(req.body?.gmailAppPass || "").replace(/\s+/g, "").trim();
+
+  if (!gmailUser && !gmailAppPass) {
+    delete session.account.gmailUser;
+    delete session.account.gmailAppPass;
+    saveClientSession(token, session).catch(() => {});
+    return res.json({ success: true, gmailConnected: false, gmailUser: null });
+  }
+  if (!gmailUser || !gmailAppPass) {
+    return res.status(400).json({ error: "Enter both your Gmail address and 16-character Google App Password." });
+  }
+
+  const client = new ImapFlow({
+    host: "imap.gmail.com",
+    port: 993,
+    secure: true,
+    auth: { user: gmailUser, pass: gmailAppPass },
+    logger: false
+  });
+  try {
+    await client.connect();
+    await client.logout().catch(() => {});
+  } catch (err) {
+    return res.status(400).json({ error: `Gmail IMAP login failed: ${err.message}. Use a 16-char Google App Password (myaccount.google.com/apppasswords).` });
+  }
+
+  session.account.gmailUser = gmailUser;
+  session.account.gmailAppPass = gmailAppPass;
+  saveClientSession(token, session).catch(() => {});
+  return res.json({ success: true, gmailConnected: true, gmailUser });
 });
 
 app.get("/api/client/history", async (req, res) => {

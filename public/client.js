@@ -1580,6 +1580,17 @@ async function loadAuto2fa() {
         box.classList.add("hidden");
       }
     }
+    const gUser = $("auto2fa-gmail-user");
+    const gStatus = $("auto2fa-gmail-status");
+    const gClear = $("btn-clear-gmail-imap");
+    if (d.gmailConnected && d.gmailUser) {
+      if (gUser && !gUser.value) gUser.value = d.gmailUser;
+      if (gStatus) gStatus.innerHTML = `<span style="color:#86efac;">✅ Direct Gmail IMAP connected (${escapeHtml(d.gmailUser)})</span>`;
+      if (gClear) gClear.classList.remove("hidden");
+    } else {
+      if (gStatus) gStatus.innerHTML = `Create a 16-char App Password at <code>myaccount.google.com/apppasswords</code> (never your main Gmail password).`;
+      if (gClear) gClear.classList.add("hidden");
+    }
   } catch {}
 }
 
@@ -1626,6 +1637,41 @@ function setupAuto2faAndHistory() {
   $("btn-refresh-auto2fa")?.addEventListener("click", () => {
     loadAuto2fa();
     showToast("Refreshed Auto-2FA status", "info");
+  });
+  $("btn-save-gmail-imap")?.addEventListener("click", async () => {
+    const gmailUser = $("auto2fa-gmail-user")?.value.trim() || "";
+    const gmailAppPass = $("auto2fa-gmail-pass")?.value.trim() || "";
+    if (!gmailUser || !gmailAppPass) return showToast("Enter Gmail address and App Password", "error");
+    showToast("Verifying Gmail IMAP connection...", "info");
+    try {
+      const res = await fetch(`${API}/api/client/auto2fa/gmail`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ gmailUser, gmailAppPass })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) return showToast(d.error || "Gmail connection failed", "error");
+      if ($("auto2fa-gmail-pass")) $("auto2fa-gmail-pass").value = "";
+      showToast(`Connected ${d.gmailUser} for Auto-2FA!`, "success");
+      loadAuto2fa();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  $("btn-clear-gmail-imap")?.addEventListener("click", async () => {
+    try {
+      const res = await fetch(`${API}/api/client/auto2fa/gmail`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ gmailUser: "", gmailAppPass: "" })
+      });
+      if (res.ok) {
+        if ($("auto2fa-gmail-user")) $("auto2fa-gmail-user").value = "";
+        if ($("auto2fa-gmail-pass")) $("auto2fa-gmail-pass").value = "";
+        showToast("Disconnected Gmail IMAP", "info");
+        loadAuto2fa();
+      }
+    } catch {}
   });
   $("btn-refresh-history")?.addEventListener("click", () => {
     loadUserHistory();

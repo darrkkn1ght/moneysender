@@ -336,7 +336,7 @@ export async function setSiteSettings({ announcement, communityUrl }) {
 // =========================================================================
 function makeAliasTag(username) {
   const clean = String(username || "user").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 16) || "user";
-  const suffix = crypto.randomBytes(3).toString("hex");
+  const suffix = crypto.createHash("sha256").update(clean).digest("hex").slice(0, 6);
   return `${clean}_${suffix}`;
 }
 

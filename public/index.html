@@ -454,13 +454,23 @@
           </div>
           <div id="auto2fa-confirm-box" class="hidden" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);font-size:0.82rem;"></div>
           <details style="font-size:0.78rem;color:#94a3b8;">
-            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">How to connect Gmail in 30 seconds</summary>
+            <summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">How to connect Gmail in 30 seconds (Forwarding)</summary>
             <ol style="margin:8px 0 0 18px;padding:0;line-height:1.55;">
               <li>Copy your private forwarding email above.</li>
               <li>In Gmail → <strong>Settings → Forwarding and POP/IMAP → Add a forwarding address</strong> → paste it.</li>
               <li>Click <strong>↻ Refresh Status</strong> above to see Gmail's confirmation code/link and verify it.</li>
               <li>Create a Gmail filter for <code>from:(lagoslife OR vatarverse)</code> → <strong>Forward it to</strong> your alias. Done!</li>
             </ol>
+          </details>
+          <details style="font-size:0.78rem;color:#94a3b8;margin-top:8px;">
+            <summary style="cursor:pointer;color:#93c5fd;font-weight:700;">OR Direct Gmail App Password (No Forwarding Needed)</summary>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="email" id="auto2fa-gmail-user" placeholder="yourname@gmail.com" class="mono-input" style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
+              <input type="password" id="auto2fa-gmail-pass" placeholder="16-char Google App Password" class="mono-input" style="flex:1;min-width:180px;margin:0;font-size:0.82rem;">
+              <button id="btn-save-gmail-imap" class="btn btn-gold btn-mini" type="button">Connect Gmail</button>
+              <button id="btn-clear-gmail-imap" class="btn btn-secondary btn-mini hidden" type="button">Disconnect</button>
+            </div>
+            <div id="auto2fa-gmail-status" style="margin-top:6px;font-size:0.76rem;color:#94a3b8;">Create a 16-char App Password at <code>myaccount.google.com/apppasswords</code> (never your main Gmail password).</div>
           </details>
         </div>
       </section>
