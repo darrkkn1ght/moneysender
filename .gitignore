@@ -25,3 +25,5 @@ all_discovered_players.json
 all_player_ids.json
 online_player_ids.json
 
+.neon
+.env.local

@@ -394,8 +394,20 @@ export async function saveInbound2faEmail({ aliasTag, code, confirmCode, confirm
   }
 
   const all = await readLocalJson(AUTO2FA_JSON, {});
-  const key = Object.keys(all).find((k) => String(all[k]?.alias_tag || "").toLowerCase() === tag);
-  if (!key) return { matched: false };
+  let key = Object.keys(all).find((k) => String(all[k]?.alias_tag || "").toLowerCase() === tag);
+  if (!key) {
+    // Even if server restarted in local-json before user opened the dashboard, accept inbound email by alias_tag
+    key = tag.replace(/_[a-f0-9]{6}$/i, "") || tag;
+    all[key] = {
+      username: key,
+      alias_tag: tag,
+      confirm_code: null,
+      confirm_link: null,
+      last_code: null,
+      last_code_at: 0,
+      code_consumed: false
+    };
+  }
   if (confirmCode) all[key].confirm_code = confirmCode;
   if (confirmLink) all[key].confirm_link = confirmLink;
   if (code) {
@@ -425,7 +437,8 @@ export async function getFresh2faCode(username, minTimestampMs = 0) {
   }
 
   const all = await readLocalJson(AUTO2FA_JSON, {});
-  const row = all[uname];
+  const expectedTag = makeAliasTag(uname);
+  const row = all[uname] || Object.values(all).find((r) => String(r?.alias_tag || "").toLowerCase() === expectedTag);
   if (!row || !row.last_code || row.code_consumed) return null;
   if (Number(row.last_code_at || 0) < cutoff) return null;
   return { code: row.last_code, receivedAt: Number(row.last_code_at) };

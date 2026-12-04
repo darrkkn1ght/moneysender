@@ -1686,7 +1686,7 @@ app.post("/api/client/login", async (req, res) => {
     };
 
     clientSessions.set(token, clientData);
-    saveClientSession(token, clientData).catch(() => {});
+    saveClientSession(token, clientData).catch(() => { });
     res.json({ success: true, token, account: clientData.account });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1762,7 +1762,7 @@ app.post("/api/client/2fa", async (req, res) => {
     };
 
     clientSessions.set(token, clientData);
-    saveClientSession(token, clientData).catch(() => {});
+    saveClientSession(token, clientData).catch(() => { });
     res.json({ success: true, token, account: clientData.account });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1828,7 +1828,7 @@ app.post("/api/client/import-cookie", async (req, res) => {
     };
 
     clientSessions.set(token, clientData);
-    saveClientSession(token, clientData).catch(() => {});
+    saveClientSession(token, clientData).catch(() => { });
     res.json({ success: true, token, account: clientData.account });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1870,7 +1870,7 @@ async function findClientJobForUser(session, jobId) {
         session.jobs.unshift(saved);
         return saved;
       }
-    } catch {}
+    } catch { }
   }
   return null;
 }
@@ -1999,6 +1999,9 @@ async function tryAutoResolve2fa(job, session, workerState, triggeredAt = Date.n
   let loggedImapErr = false;
 
   for (let w = 0; w < 22 && !workerState.cancelled; w++) {
+    if (!hasSessionImap && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD && w % 2 === 0) {
+      await syncSharedGmailInboxToAuto2fa().catch(() => {});
+    }
     const fresh = await getFresh2faCode(session.account.user, triggeredAt).catch(() => null);
     if (fresh?.code) {
       autoCode = fresh.code;
@@ -2027,7 +2030,7 @@ async function tryAutoResolve2fa(job, session, workerState, triggeredAt = Date.n
 
   if (workerState.cancelled || !autoCode) return false;
 
-  await mark2faCodeUsed(session.account.user).catch(() => {});
+  await mark2faCodeUsed(session.account.user).catch(() => { });
   try {
     const stepRes = await fetch("https://lagoslife.app/api/auth/2fa", {
       method: "POST",
@@ -2053,7 +2056,7 @@ async function tryAutoResolve2fa(job, session, workerState, triggeredAt = Date.n
       job.status = "RUNNING";
       job.needsTwoStep = false;
       job.logs.push(`[${new Date().toLocaleTimeString()}] ✅ Auto-2FA code (${autoCode}) verified & session elevated! Resuming...`);
-      upsertClientJob(session.account.user, job).catch(() => {});
+      upsertClientJob(session.account.user, job).catch(() => { });
       return true;
     }
     job.logs.push(`[${new Date().toLocaleTimeString()}] ⚠️ Auto-2FA step rejected (${stepRes.status}): ${stepData.error || "invalid"}`);
@@ -2221,7 +2224,7 @@ function runClientWorker(job, session) {
                   const triggeredAt = Date.now() - 2000;
                   job.status = "WAITING_2FA";
                   job.logs.push(`[${new Date().toLocaleTimeString()}] 🔐 Step-up 2FA triggered — auto-requesting email code & checking Auto-2FA inbox...`);
-                  upsertClientJob(session.account.user, job).catch(() => {});
+                  upsertClientJob(session.account.user, job).catch(() => { });
 
                   if (await tryAutoResolve2fa(job, session, workerState, triggeredAt)) {
                     continue;
@@ -2233,7 +2236,7 @@ function runClientWorker(job, session) {
                   job.twoStepCode = null;
                   session.account.twoStepCode = null;
                   job.logs.push(`[${new Date().toLocaleTimeString()}] 🛡️ Two-step 2FA required: "${errMsg}". Enter your 6-digit 2FA code above (or enable Auto-2FA) to resume.`);
-                  upsertClientJob(session.account.user, job).catch(() => {});
+                  upsertClientJob(session.account.user, job).catch(() => { });
                   activeJobs.delete(job.id);
                   return;
                 }
@@ -2553,7 +2556,7 @@ function runClientWorker(job, session) {
                 const triggeredAt = Date.now();
                 job.status = "WAITING_2FA";
                 job.logs.push(`[${new Date().toLocaleTimeString()}] 🔐 Step-up 2FA triggered — auto-requesting email code & checking Auto-2FA inbox...`);
-                upsertClientJob(session.account.user, job).catch(() => {});
+                upsertClientJob(session.account.user, job).catch(() => { });
 
                 if (await tryAutoResolve2fa(job, session, workerState, triggeredAt)) {
                   continue;
@@ -2565,7 +2568,7 @@ function runClientWorker(job, session) {
                 job.twoStepCode = null;
                 session.account.twoStepCode = null;
                 job.logs.push(`[${new Date().toLocaleTimeString()}] 🛡️ Two-step 2FA required: "${errMsg}". Enter your 6-digit 2FA code above (or enable Auto-2FA) to resume.`);
-                upsertClientJob(session.account.user, job).catch(() => {});
+                upsertClientJob(session.account.user, job).catch(() => { });
                 activeJobs.delete(job.id);
                 return;
               }
@@ -2873,7 +2876,7 @@ app.post("/api/client/pause", async (req, res) => {
   if (activeJobs.has(jobId)) {
     activeJobs.get(jobId).paused = true;
   }
-  await upsertClientJob(session.account.user, job).catch(() => {});
+  await upsertClientJob(session.account.user, job).catch(() => { });
   persistClientJob(job, session);
   res.json({ success: true, message: "Transfer paused", job });
 });
@@ -3691,7 +3694,7 @@ function extractReadableEmailText(rawSource) {
   for (const m of bodyOnly.matchAll(/Content-Transfer-Encoding:\s*base64[\s\S]*?\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)/gi)) {
     try {
       decodedParts.push(Buffer.from(m[1].replace(/\s+/g, ""), "base64").toString("utf8"));
-    } catch {}
+    } catch { }
   }
   return decodedParts.join("\n").replace(/<[^>]+>/g, " ");
 }
@@ -3719,7 +3722,7 @@ async function fetchLatestGmail2faCode({ user, pass, minTimestampMs }) {
         if (msgDate && msgDate < minTimestampMs) continue;
         const subject = String(msg.envelope?.subject || "");
         const fromStr = (msg.envelope?.from || []).map(f => `${f.name || ""} ${f.address || ""}`).join(" ");
-        if (!/lagoslife|vatarverse|verification|code|2fa/i.test(`${subject} ${fromStr}`)) continue;
+        if (!/lagoslife|vatarverse|vatar|verification|code|2fa/i.test(`${subject} ${fromStr}`)) continue;
         const text = extractReadableEmailText(msg.source ? msg.source.toString("utf8") : "");
         const m = text.match(/\b(\d{6})\b/);
         if (m) candidates.push({ msgId, msgDate, code: m[1] });
@@ -3736,18 +3739,86 @@ async function fetchLatestGmail2faCode({ user, pass, minTimestampMs }) {
       lock.release();
     }
   } finally {
-    await client.logout().catch(() => {});
+    await client.logout().catch(() => { });
   }
 }
 
 // =========================================================================
-// PUBLIC INBOUND WEBHOOK AUTO-2FA & SCROLLABLE USER HISTORY
+// PUBLIC INBOUND AUTO-2FA (SHARED GMAIL IMAP OR WEBHOOK) & SCROLLABLE HISTORY
 // =========================================================================
-const INBOUND_2FA_EMAIL = process.env.INBOUND_2FA_EMAIL || "2efb694a039f4623b665@cloudmailin.net";
+const INBOUND_2FA_EMAIL = process.env.INBOUND_2FA_EMAIL || process.env.GMAIL_USER || "2efb694a039f4623b665@cloudmailin.net";
+const syncedSharedImapIds = new Set();
 
 function formatAliasEmail(aliasTag) {
   const [local, domain] = INBOUND_2FA_EMAIL.split("@");
   return `${local}+${aliasTag}@${domain}`;
+}
+
+function parseInboundAuto2faText(subject, combined) {
+  const isGmailConfirm = /gmail|forwarding|confirmation/i.test(subject) || /google\.com/i.test(combined);
+  let confirmLink = null;
+  let confirmCode = null;
+  let code = null;
+  if (isGmailConfirm) {
+    const linkM = combined.match(/https:\/\/(?:mail(?:-settings)?|isolated\.mail)\.google\.com[^\s"'<>]+/i);
+    if (linkM) confirmLink = linkM[0];
+    const codeM = combined.match(/confirmation\s*(?:code)?[:#\s]+(\d{6,12})/i) || combined.match(/\b(\d{8,10})\b/);
+    if (codeM) confirmCode = codeM[1];
+  } else {
+    const m6 = combined.match(/\b(\d{6})\b/);
+    if (m6) code = m6[1];
+  }
+  return { code, confirmCode, confirmLink };
+}
+
+async function syncSharedGmailInboxToAuto2fa() {
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) return;
+
+  const client = new ImapFlow({
+    host: "imap.gmail.com",
+    port: 993,
+    secure: true,
+    auth: { user, pass: String(pass).replace(/\s+/g, "") },
+    logger: false
+  });
+  try {
+    await client.connect();
+    const lock = await client.getMailboxLock("INBOX");
+    try {
+      const total = client.mailbox?.exists || 0;
+      if (total <= 0) return;
+      const fromSeq = Math.max(1, total - 15);
+      for await (const msg of client.fetch(`${fromSeq}:*`, { envelope: true, source: true })) {
+        const msgId = msg.envelope?.messageId || `${msg.seq}:${msg.envelope?.date || ""}`;
+        if (syncedSharedImapIds.has(msgId)) continue;
+        const raw = msg.source ? msg.source.toString("utf8") : "";
+        const headerBlock = raw.split(/\r?\n\r?\n/)[0] || "";
+        const toMatches = [
+          ...(msg.envelope?.to || []).map(t => t.address || ""),
+          ...(headerBlock.match(/^(?:To|Delivered-To|X-Forwarded-To|Envelope-To):.*$/gmi) || [])
+        ].join(" ");
+        const aliasM = toMatches.match(/\+([a-z0-9_]+)@/i);
+        if (!aliasM) continue;
+
+        const subject = String(msg.envelope?.subject || "");
+        const bodyText = extractReadableEmailText(raw);
+        const { code, confirmCode, confirmLink } = parseInboundAuto2faText(subject, `${subject}\n${bodyText}`);
+        if (code || confirmCode || confirmLink) {
+          await saveInbound2faEmail({ aliasTag: aliasM[1].toLowerCase(), code, confirmCode, confirmLink });
+          syncedSharedImapIds.add(msgId);
+          if (syncedSharedImapIds.size > 300) {
+            syncedSharedImapIds.delete(syncedSharedImapIds.values().next().value);
+          }
+        }
+      }
+    } finally {
+      lock.release();
+    }
+  } finally {
+    await client.logout().catch(() => {});
+  }
 }
 
 app.post("/api/webhook/2fa", async (req, res) => {
@@ -3771,23 +3842,7 @@ app.post("/api/webhook/2fa", async (req, res) => {
     const plain = String(body.plain || body.text || "");
     const html = String(body.html || "");
     const combined = `${subject}\n${plain}\n${html.replace(/<[^>]+>/g, " ")}`;
-
-    const isGmailConfirm = /gmail|forwarding|confirmation/i.test(subject) || /google\.com/i.test(combined);
-    let confirmLink = null;
-    let confirmCode = null;
-    let code = null;
-
-    if (isGmailConfirm) {
-      const linkM = combined.match(/https:\/\/(?:mail(?:-settings)?|isolated\.mail)\.google\.com[^\s"'<>]+/i);
-      if (linkM) confirmLink = linkM[0];
-      const codeM = combined.match(/confirmation\s*(?:code)?[:#\s]+(\d{6,12})/i) || combined.match(/\b(\d{8,10})\b/);
-      if (codeM) confirmCode = codeM[1];
-    }
-
-    if (!isGmailConfirm) {
-      const m6 = combined.match(/\b(\d{6})\b/);
-      if (m6) code = m6[1];
-    }
+    const { code, confirmCode, confirmLink } = parseInboundAuto2faText(subject, combined);
 
     const saved = await saveInbound2faEmail({ aliasTag, code, confirmCode, confirmLink });
     console.log(`[Webhook:2FA] alias=${aliasTag} matched=${saved.matched} code=${code ? "***" : "none"} gmailConfirm=${Boolean(confirmCode || confirmLink)}`);
@@ -3801,6 +3856,9 @@ app.post("/api/webhook/2fa", async (req, res) => {
 app.get("/api/client/auto2fa", async (req, res) => {
   const resolved = await resolveClientSession(req);
   if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
+  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+    await syncSharedGmailInboxToAuto2fa().catch(() => {});
+  }
   const row = await getOrCreateAuto2faAlias(resolved.session.account.user);
   res.json({
     aliasTag: row.alias_tag,
@@ -3823,7 +3881,7 @@ app.post("/api/client/auto2fa/gmail", async (req, res) => {
   if (!gmailUser && !gmailAppPass) {
     delete session.account.gmailUser;
     delete session.account.gmailAppPass;
-    saveClientSession(token, session).catch(() => {});
+    saveClientSession(token, session).catch(() => { });
     return res.json({ success: true, gmailConnected: false, gmailUser: null });
   }
   if (!gmailUser || !gmailAppPass) {
@@ -3839,14 +3897,14 @@ app.post("/api/client/auto2fa/gmail", async (req, res) => {
   });
   try {
     await client.connect();
-    await client.logout().catch(() => {});
+    await client.logout().catch(() => { });
   } catch (err) {
     return res.status(400).json({ error: `Gmail IMAP login failed: ${err.message}. Use a 16-char Google App Password (myaccount.google.com/apppasswords).` });
   }
 
   session.account.gmailUser = gmailUser;
   session.account.gmailAppPass = gmailAppPass;
-  saveClientSession(token, session).catch(() => {});
+  saveClientSession(token, session).catch(() => { });
   return res.json({ success: true, gmailConnected: true, gmailUser });
 });
 
@@ -3874,7 +3932,7 @@ app.post("/api/client/stop", async (req, res) => {
     activeJobs.get(jobId).cancelled = true;
     activeJobs.delete(jobId);
   }
-  await upsertClientJob(session.account.user, job).catch(() => {});
+  await upsertClientJob(session.account.user, job).catch(() => { });
   persistClientJob(job, session);
   res.json({ success: true, message: "Transfer cancelled", job });
 });
@@ -3892,7 +3950,7 @@ app.post("/api/client/dismiss", async (req, res) => {
       job.needsTwoStep = false;
       job.logs = job.logs || [];
       job.logs.push(`[${new Date().toLocaleTimeString()}] 🗑️ Transfer dismissed by user.`);
-      await upsertClientJob(session.account.user, job).catch(() => {});
+      await upsertClientJob(session.account.user, job).catch(() => { });
       persistClientJob(job, session);
     }
     if (activeJobs.has(jobId)) {
@@ -3916,12 +3974,12 @@ app.post("/api/client/logout", async (req, res) => {
         j.status = "PAUSED";
         j.logs = j.logs || [];
         j.logs.push(`[${new Date().toLocaleTimeString()}] ⏸️ Paused on logout.`);
-        await upsertClientJob(session.account.user, j).catch(() => {});
+        await upsertClientJob(session.account.user, j).catch(() => { });
         persistClientJob(j, session);
       }
     }
     clientSessions.delete(token);
-    deleteClientSession(token).catch(() => {});
+    deleteClientSession(token).catch(() => { });
   }
   res.json({ success: true, message: "Session wiped" });
 });
@@ -6268,7 +6326,7 @@ async function resumeInterruptedJobsOnBoot() {
         job.status = "PAUSED";
         job.logs = job.logs || [];
         job.logs.push(`[${new Date().toLocaleTimeString()}] ⏸️ Server restarted — transfer safely paused with ₦${Number(job.remaining).toLocaleString()} remaining. Click Resume to continue.`);
-        await upsertClientJob(username, job).catch(() => {});
+        await upsertClientJob(username, job).catch(() => { });
         resumedCount++;
       }
     }
