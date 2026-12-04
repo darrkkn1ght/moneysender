@@ -31,7 +31,8 @@ export async function initDb() {
         connectionString: url,
         ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false },
         max: 5,
-        connectionTimeoutMillis: 8000
+        connectionTimeoutMillis: 25000,
+        idleTimeoutMillis: 30000
       });
       await pool.query(`
         CREATE TABLE IF NOT EXISTS ms_receipts (
@@ -96,8 +97,16 @@ export async function initDb() {
       return;
     } catch (err) {
       console.error("⚠️ Postgres init failed, falling back to local JSON:", err.message);
+      if (pool) { try { await pool.end(); } catch {} }
       pool = null;
       dbMode = "local-json";
+      // Keep retrying Neon Postgres in the background so a temporary cold-start/timeout doesn't trap the app in local-json
+      setTimeout(() => {
+        if (!pool && process.env.DATABASE_URL) {
+          console.log("🔄 Retrying Neon Postgres connection...");
+          initDb().catch(() => {});
+        }
+      }, 15000);
     }
   }
 
