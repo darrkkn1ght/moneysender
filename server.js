@@ -24,7 +24,8 @@ import {
   upsertClientJob,
   listUserHistory,
   loadResumableJobs,
-  loadLatestSessionByUser
+  loadLatestSessionByUser,
+  getFullAuditExport
 } from "./db.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -5909,6 +5910,259 @@ app.get("/api/admin/daily-stats", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+app.get("/api/admin/export-audit", async (req, res) => {
+  const pin = req.headers["x-admin-pin"] || req.query.pin;
+  if (pin !== ADMIN_PASSCODE) return res.status(401).json({ error: "Invalid Admin PIN" });
+  try {
+    const sinceHours = Number(req.query.sinceHours || 0);
+    const limit = Number(req.query.limit || 5000);
+    const onlyAffected = req.query.onlyAffected === "1" || req.query.onlyAffected === "true";
+    const filterUser = String(req.query.username || "").trim().toLowerCase().replace(/^@/, "");
+    const format = String(req.query.format || "json").toLowerCase();
+
+    const audit = await getFullAuditExport({ sinceHours, limit });
+    let rows = onlyAffected ? audit.affectedAutoResumed : audit.transfers;
+    if (filterUser) {
+      rows = rows.filter((r) => r.senderUser === filterUser || String(r.targetUser || "").toLowerCase().includes(filterUser));
+    }
+
+    if (format === "csv") {
+      const esc = (v) => {
+        const s = v === null || v === undefined ? "" : String(v);
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const origin = `${req.protocol}://${req.get("host")}`;
+      const header = [
+        "receipt_id", "receipt_url", "job_id", "sender_user", "sender_name", "job_type",
+        "target_label", "target_user", "total_amount", "delivered_amount", "remaining_amount",
+        "tx_count", "total_txs", "status", "verified_debit", "auto_resumed_on_boot",
+        "had_user_pause_log", "started_at_iso", "finished_at_iso", "updated_at_iso", "auto_resume_log"
+      ];
+      const lines = [header.join(",")];
+      for (const r of rows) {
+        lines.push([
+          r.receiptId || "",
+          r.receiptUrl ? `${origin}${r.receiptUrl}` : "",
+          r.jobId || "",
+          r.senderUser || "",
+          r.senderName || "",
+          r.jobType || "",
+          r.targetLabel || "",
+          r.targetUser || "",
+          r.totalAmount ?? 0,
+          r.deliveredAmount ?? 0,
+          r.remainingAmount ?? 0,
+          r.txCount ?? 0,
+          r.totalTxs ?? 1,
+          r.status || "",
+          r.verifiedDebit ? "true" : "false",
+          r.autoResumedOnBoot ? "TRUE" : "false",
+          r.hadUserPauseLog ? "true" : "false",
+          r.startedAt ? new Date(r.startedAt).toISOString() : "",
+          r.finishedAt ? new Date(r.finishedAt).toISOString() : "",
+          r.updatedAt ? new Date(r.updatedAt).toISOString() : "",
+          r.autoResumeLog || ""
+        ].map(esc).join(","));
+      }
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="moneysender-audit-${new Date().toISOString().slice(0, 10)}.csv"`);
+      return res.send(lines.join("\r\n"));
+    }
+
+    if (req.query.download === "1") {
+      res.setHeader("Content-Disposition", `attachment; filename="moneysender-audit-${new Date().toISOString().slice(0, 10)}.json"`);
+    }
+    return res.json({
+      ...audit,
+      filteredTransfers: rows
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/admin/audit", (req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoneySender Full Audit & Account Statements</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: #090d16; color: #e5e7eb; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #fff; }
+    .sub { color: #9ca3af; font-size: 13px; margin-bottom: 18px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+    input, select, button { background: #0b1220; color: #f3f4f6; border: 1px solid #374151; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    button { cursor: pointer; font-weight: 600; background: #2563eb; border-color: #2563eb; }
+    button.sec { background: #1f2937; border-color: #374151; }
+    button.green { background: #059669; border-color: #059669; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 14px; }
+    .card.warn { border-color: #b45309; background: #1c1308; }
+    .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #9ca3af; }
+    .card .v { font-size: 22px; font-weight: 700; margin-top: 6px; color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { background: #111827; border: 1px solid #374151; color: #d1d5db; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #111827; border-radius: 12px; overflow: hidden; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #1f2937; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #9ca3af; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; }
+    tr:hover { background: #161f33; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.red { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .pill.ok { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .pill.warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .pill.gray { background: rgba(156,163,175,.16); color: #d1d5db; }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .stmt { background: #111827; border: 1px solid #1f2937; border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+    .stmt-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #1f2937; }
+    .muted { color: #9ca3af; font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MoneySender Full Database Audit & Account Statements</h1>
+  <div class="sub">Inspect all receipts, account statements, and transfers flagged as auto-resumed on server restart.</div>
+
+  <div class="bar">
+    <input id="pin" type="password" placeholder="Admin PIN" style="width:140px;" />
+    <input id="search" type="text" placeholder="Filter by @username or receipt ID..." style="flex:1; min-width:200px;" />
+    <select id="since">
+      <option value="0">All Time</option>
+      <option value="24">Last 24 Hours</option>
+      <option value="48">Last 48 Hours</option>
+      <option value="168">Last 7 Days</option>
+    </select>
+    <button onclick="loadAudit()">Load Audit</button>
+    <button class="green" onclick="downloadFile('csv')">Export CSV</button>
+    <button class="sec" onclick="downloadFile('json')">Export JSON</button>
+  </div>
+
+  <div id="status" class="sub">Enter your Admin PIN and click Load Audit.</div>
+  <div id="cards" class="cards"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="affected" onclick="setTab('affected')">Flagged Auto-Resumed</button>
+    <button class="tab" data-tab="statements" onclick="setTab('statements')">Account Statements (By User)</button>
+    <button class="tab" data-tab="all" onclick="setTab('all')">All Transfers & Receipts</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+<script>
+let AUDIT = null;
+let TAB = 'affected';
+const fmtN = (n) => '₦' + Number(n || 0).toLocaleString();
+const fmtT = (ts) => ts ? new Date(Number(ts)).toLocaleString() : '-';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function setTab(t) {
+  TAB = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  render();
+}
+
+function getPin() {
+  return document.getElementById('pin').value.trim();
+}
+
+async function loadAudit() {
+  const pin = getPin();
+  if (!pin) return alert('Enter Admin PIN');
+  const since = document.getElementById('since').value;
+  document.getElementById('status').textContent = 'Loading full database audit...';
+  const res = await fetch('/api/admin/export-audit?sinceHours=' + encodeURIComponent(since), {
+    headers: { 'x-admin-pin': pin }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    document.getElementById('status').textContent = data.error || 'Failed to load audit';
+    return;
+  }
+  AUDIT = data;
+  document.getElementById('status').textContent = 'Loaded (' + data.dbMode + ') at ' + new Date(data.generatedAt).toLocaleString();
+  render();
+}
+
+function downloadFile(fmt) {
+  const pin = getPin();
+  if (!pin) return alert('Enter Admin PIN first');
+  const since = document.getElementById('since').value;
+  const user = document.getElementById('search').value.trim();
+  const url = '/api/admin/export-audit?format=' + encodeURIComponent(fmt) + '&download=1&pin=' + encodeURIComponent(pin) + '&sinceHours=' + encodeURIComponent(since) + '&username=' + encodeURIComponent(user);
+  window.open(url, '_blank');
+}
+
+function pillForStatus(s) {
+  if (s === 'COMPLETED') return '<span class="pill ok">COMPLETED</span>';
+  if (s === 'RUNNING') return '<span class="pill warn">RUNNING</span>';
+  if (s === 'PAUSED' || s === 'WAITING_2FA') return '<span class="pill gray">' + esc(s) + '</span>';
+  return '<span class="pill red">' + esc(s) + '</span>';
+}
+
+function renderTransfersTable(rows) {
+  if (!rows.length) return '<div class="card">No matching transfers found.</div>';
+  return '<table><thead><tr><th>When</th><th>Sender</th><th>Recipient</th><th>Delivered / Total</th><th>Chunks</th><th>Status</th><th>Auto-Resumed?</th><th>Receipt</th></tr></thead><tbody>' +
+    rows.map(r => '<tr>' +
+      '<td class="muted">' + esc(fmtT(r.startedAt || r.updatedAt)) + '</td>' +
+      '<td><strong>@' + esc(r.senderUser) + '</strong>' + (r.senderName ? '<div class="muted">' + esc(r.senderName) + '</div>' : '') + '</td>' +
+      '<td>' + esc(r.targetLabel || r.targetUser || '-') + '</td>' +
+      '<td><strong>' + fmtN(r.deliveredAmount) + '</strong><div class="muted">of ' + fmtN(r.totalAmount) + '</div></td>' +
+      '<td>' + esc(r.txCount) + ' / ' + esc(r.totalTxs) + '</td>' +
+      '<td>' + pillForStatus(r.status) + '</td>' +
+      '<td>' + (r.autoResumedOnBoot ? '<span class="pill red">AUTO-RESUMED ON BOOT</span><div class="muted">' + esc(r.autoResumeLog || '') + '</div>' : '<span class="muted">No</span>') + '</td>' +
+      '<td class="mono">' + (r.receiptId ? '<a target="_blank" href="' + esc(r.receiptUrl) + '">' + esc(r.receiptId) + '</a>' : '-') + '</td>' +
+    '</tr>').join('') + '</tbody></table>';
+}
+
+function render() {
+  if (!AUDIT) return;
+  const s = AUDIT.summary;
+  document.getElementById('cards').innerHTML =
+    '<div class="card warn"><div class="k">Affected Accounts (Auto-Resumed)</div><div class="v">' + s.affectedAccountsCount + '</div></div>' +
+    '<div class="card warn"><div class="k">Flagged Auto-Resumed Transfers</div><div class="v">' + s.affectedTransfersCount + '</div></div>' +
+    '<div class="card warn"><div class="k">Auto-Resumed Volume</div><div class="v">' + fmtN(s.affectedDeliveredVolume) + '</div></div>' +
+    '<div class="card"><div class="k">Total Accounts</div><div class="v">' + s.totalAccounts + '</div></div>' +
+    '<div class="card"><div class="k">Total Transfers</div><div class="v">' + s.totalTransfers + '</div></div>' +
+    '<div class="card"><div class="k">Total Volume Delivered</div><div class="v">' + fmtN(s.totalDelivered) + '</div></div>';
+
+  const q = document.getElementById('search').value.trim().toLowerCase().replace(/^@/, '');
+  const matchTransfer = (t) => !q || String(t.senderUser).includes(q) || String(t.receiptId || '').toLowerCase().includes(q) || String(t.targetLabel || '').toLowerCase().includes(q);
+
+  if (TAB === 'affected') {
+    document.getElementById('content').innerHTML = renderTransfersTable(AUDIT.affectedAutoResumed.filter(matchTransfer));
+  } else if (TAB === 'all') {
+    document.getElementById('content').innerHTML = renderTransfersTable(AUDIT.transfers.filter(matchTransfer));
+  } else {
+    const stmts = AUDIT.accountStatements.filter(a => !q || a.username.includes(q) || a.transfers.some(matchTransfer));
+    document.getElementById('content').innerHTML = stmts.length ? stmts.map(a =>
+      '<div class="stmt">' +
+        '<div class="stmt-hdr">' +
+          '<div><strong>@' + esc(a.username) + '</strong>' + (a.senderName ? ' <span class="muted">(' + esc(a.senderName) + ')</span>' : '') +
+            (a.autoResumedCount ? ' <span class="pill red">' + a.autoResumedCount + ' AUTO-RESUMED (' + fmtN(a.autoResumedDelivered) + ')</span>' : '') +
+          '</div>' +
+          '<div class="muted">' + a.totalTransfers + ' transfers • ' + a.totalChunks + ' chunks • Delivered: <strong>' + fmtN(a.totalDelivered) + '</strong></div>' +
+        '</div>' +
+        renderTransfersTable(a.transfers) +
+      '</div>'
+    ).join('') : '<div class="card">No matching accounts.</div>';
+  }
+}
+
+document.getElementById('search').addEventListener('input', render);
+const urlPin = new URLSearchParams(location.search).get('pin');
+if (urlPin) { document.getElementById('pin').value = urlPin; loadAudit(); }
+</script>
+</body>
+</html>`);
 });
 
 app.post("/api/admin/announcement", async (req, res) => {

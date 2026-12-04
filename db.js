@@ -569,3 +569,219 @@ export async function loadLatestSessionByUser(username) {
   if (!entries[0]) return null;
   return { token: entries[0][0], account: entries[0][1].account };
 }
+
+export async function getFullAuditExport({ sinceHours = 0, limit = 5000 } = {}) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 5000, 1), 20000);
+  const cutoffMs = Number(sinceHours) > 0 ? Date.now() - Number(sinceHours) * 3600 * 1000 : 0;
+
+  let rawReceipts = [];
+  let rawJobs = [];
+
+  if (pool) {
+    const [recRes, jobRes] = await Promise.all([
+      pool.query(
+        `SELECT * FROM ms_receipts ORDER BY COALESCE(finished_at, started_at, 0) DESC, created_at DESC LIMIT $1`,
+        [safeLimit]
+      ),
+      pool.query(
+        `SELECT job_id, username, status, job_json, updated_at FROM ms_jobs ORDER BY updated_at DESC LIMIT $1`,
+        [safeLimit]
+      )
+    ]);
+    rawReceipts = recRes.rows || [];
+    rawJobs = jobRes.rows.map((r) => {
+      let parsed = null;
+      try { parsed = JSON.parse(r.job_json); } catch {}
+      return {
+        job_id: r.job_id,
+        username: r.username,
+        status: r.status,
+        updated_at: Number(r.updated_at || 0),
+        job: parsed
+      };
+    });
+  } else {
+    const [recsObj, jobsObj] = await Promise.all([
+      readLocalJson(RECEIPTS_JSON, {}),
+      readLocalJson(CLIENT_JOBS_JSON, {})
+    ]);
+    rawReceipts = Object.values(recsObj || {}).sort(
+      (a, b) => Number(b.finished_at || b.started_at || 0) - Number(a.finished_at || a.started_at || 0)
+    ).slice(0, safeLimit);
+    rawJobs = Object.entries(jobsObj || {})
+      .map(([jobId, v]) => ({
+        job_id: jobId,
+        username: v?.username || "unknown",
+        status: v?.status || v?.job?.status || "UNKNOWN",
+        updated_at: Number(v?.updated_at || 0),
+        job: v?.job || null
+      }))
+      .sort((a, b) => b.updated_at - a.updated_at)
+      .slice(0, safeLimit);
+  }
+
+  const jobById = new Map();
+  for (const row of rawJobs) {
+    if (row?.job_id) jobById.set(row.job_id, row);
+  }
+
+  const seenJobIds = new Set();
+  const transfers = [];
+
+  const analyzeLogs = (logs) => {
+    const arr = Array.isArray(logs) ? logs.map(String) : [];
+    const autoResumeLogs = arr.filter((l) =>
+      l.includes("Server updated — seamlessly resuming") ||
+      l.includes("seamlessly resuming") ||
+      l.includes("Auto-resumed")
+    );
+    const pausedLogs = arr.filter((l) => l.includes("paused by user") || l.includes("⏸️"));
+    return {
+      autoResumedOnBoot: autoResumeLogs.length > 0,
+      autoResumeLog: autoResumeLogs[autoResumeLogs.length - 1] || null,
+      hadUserPauseLog: pausedLogs.length > 0,
+      recentLogs: arr.slice(-15)
+    };
+  };
+
+  for (const r of rawReceipts) {
+    const startedAt = r.started_at ? Number(r.started_at) : (r.created_at ? new Date(r.created_at).getTime() : 0);
+    const finishedAt = r.finished_at ? Number(r.finished_at) : null;
+    if (cutoffMs && Math.max(startedAt || 0, finishedAt || 0) < cutoffMs) continue;
+
+    const jobEntry = r.job_id ? jobById.get(r.job_id) : null;
+    if (r.job_id) seenJobIds.add(r.job_id);
+    const j = jobEntry?.job || null;
+    const logInfo = analyzeLogs(j?.logs);
+
+    transfers.push({
+      receiptId: r.receipt_id,
+      receiptUrl: r.receipt_id ? `/receipt/${encodeURIComponent(r.receipt_id)}` : null,
+      jobId: r.job_id || null,
+      senderUser: String(r.sender_user || j?.sender || "unknown").replace(/^@/, "").toLowerCase(),
+      senderName: r.sender_name || null,
+      senderUid: r.sender_uid || null,
+      jobType: r.job_type || j?.type || "single",
+      targetId: r.target_id || j?.target || null,
+      targetUser: r.target_user || j?.originalInput || null,
+      targetLabel: r.target_label || j?.targetLabel || r.target_user || "-",
+      totalAmount: Number(r.total_amount || j?.total || 0),
+      deliveredAmount: Number(r.delivered_amount || 0),
+      remainingAmount: j?.remaining !== undefined ? Number(j.remaining) : Math.max(0, Number(r.total_amount || 0) - Number(r.delivered_amount || 0)),
+      txCount: Number(r.tx_count ?? j?.txCount ?? 0),
+      totalTxs: Number(r.total_txs ?? j?.totalTxs ?? 1),
+      status: r.status || j?.status || "UNKNOWN",
+      verifiedDebit: Boolean(r.verified_debit || j?.verifiedDebit),
+      startedAt: startedAt || null,
+      finishedAt,
+      updatedAt: jobEntry?.updated_at || finishedAt || startedAt || null,
+      autoResumedOnBoot: logInfo.autoResumedOnBoot,
+      autoResumeLog: logInfo.autoResumeLog,
+      hadUserPauseLog: logInfo.hadUserPauseLog,
+      recentLogs: logInfo.recentLogs
+    });
+  }
+
+  for (const row of rawJobs) {
+    if (!row?.job_id || seenJobIds.has(row.job_id)) continue;
+    const j = row.job || {};
+    const startedAt = Number(j.startedAt || 0) || null;
+    const finishedAt = Number(j.finishedAt || 0) || null;
+    const updatedAt = Number(row.updated_at || finishedAt || startedAt || 0) || null;
+    if (cutoffMs && (updatedAt || 0) < cutoffMs) continue;
+
+    const total = Number(j.total || 0);
+    const remaining = Number(j.remaining || 0);
+    const delivered = Math.max(0, total - remaining);
+    const logInfo = analyzeLogs(j.logs);
+
+    transfers.push({
+      receiptId: j.receiptId || null,
+      receiptUrl: j.receiptId ? `/receipt/${encodeURIComponent(j.receiptId)}` : null,
+      jobId: row.job_id,
+      senderUser: String(row.username || j.sender || "unknown").replace(/^@/, "").toLowerCase(),
+      senderName: null,
+      senderUid: null,
+      jobType: j.type || "single",
+      targetId: j.target || null,
+      targetUser: j.originalInput || null,
+      targetLabel: j.targetLabel || j.target || "-",
+      totalAmount: total,
+      deliveredAmount: delivered,
+      remainingAmount: remaining,
+      txCount: Number(j.txCount || 0),
+      totalTxs: Number(j.totalTxs || 1),
+      status: row.status || j.status || "UNKNOWN",
+      verifiedDebit: Boolean(j.verifiedDebit),
+      startedAt,
+      finishedAt,
+      updatedAt,
+      autoResumedOnBoot: logInfo.autoResumedOnBoot,
+      autoResumeLog: logInfo.autoResumeLog,
+      hadUserPauseLog: logInfo.hadUserPauseLog,
+      recentLogs: logInfo.recentLogs
+    });
+  }
+
+  transfers.sort((a, b) => Number(b.updatedAt || b.startedAt || 0) - Number(a.updatedAt || a.startedAt || 0));
+
+  const statementsMap = new Map();
+  for (const t of transfers) {
+    const key = t.senderUser || "unknown";
+    if (!statementsMap.has(key)) {
+      statementsMap.set(key, {
+        username: key,
+        senderName: t.senderName || null,
+        senderUid: t.senderUid || null,
+        totalTransfers: 0,
+        totalRequested: 0,
+        totalDelivered: 0,
+        totalChunks: 0,
+        autoResumedCount: 0,
+        autoResumedDelivered: 0,
+        firstTransferAt: null,
+        lastTransferAt: null,
+        transfers: []
+      });
+    }
+    const st = statementsMap.get(key);
+    if (!st.senderName && t.senderName) st.senderName = t.senderName;
+    if (!st.senderUid && t.senderUid) st.senderUid = t.senderUid;
+    st.totalTransfers += 1;
+    st.totalRequested += Number(t.totalAmount || 0);
+    st.totalDelivered += Number(t.deliveredAmount || 0);
+    st.totalChunks += Number(t.txCount || 0);
+    if (t.autoResumedOnBoot) {
+      st.autoResumedCount += 1;
+      st.autoResumedDelivered += Number(t.deliveredAmount || 0);
+    }
+    const ts = Number(t.startedAt || t.updatedAt || 0);
+    if (ts) {
+      if (!st.firstTransferAt || ts < st.firstTransferAt) st.firstTransferAt = ts;
+      if (!st.lastTransferAt || ts > st.lastTransferAt) st.lastTransferAt = ts;
+    }
+    st.transfers.push(t);
+  }
+
+  const accountStatements = Array.from(statementsMap.values()).sort(
+    (a, b) => (b.autoResumedCount - a.autoResumedCount) || (b.totalDelivered - a.totalDelivered)
+  );
+  const affectedAutoResumed = transfers.filter((t) => t.autoResumedOnBoot);
+
+  return {
+    dbMode,
+    generatedAt: new Date().toISOString(),
+    summary: {
+      totalAccounts: accountStatements.length,
+      totalTransfers: transfers.length,
+      totalDelivered: transfers.reduce((s, t) => s + Number(t.deliveredAmount || 0), 0),
+      totalChunks: transfers.reduce((s, t) => s + Number(t.txCount || 0), 0),
+      affectedAccountsCount: accountStatements.filter((a) => a.autoResumedCount > 0).length,
+      affectedTransfersCount: affectedAutoResumed.length,
+      affectedDeliveredVolume: affectedAutoResumed.reduce((s, t) => s + Number(t.deliveredAmount || 0), 0)
+    },
+    affectedAutoResumed,
+    accountStatements,
+    transfers
+  };
+}
