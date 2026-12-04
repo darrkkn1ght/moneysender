@@ -1365,9 +1365,12 @@ window.pauseClientJob = async jobId => {
       headers: getHeaders(),
       body: JSON.stringify({ jobId })
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
       showToast("Transfer paused", "info");
       refreshClientSession();
+    } else {
+      showToast(data.error || "Failed to pause transfer", "error");
     }
   } catch (err) {
     showToast(err.message, "error");

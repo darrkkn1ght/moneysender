@@ -1845,6 +1845,35 @@ async function resolveClientSession(req) {
   return { token, session: restored };
 }
 
+async function findClientJobForUser(session, jobId) {
+  if (!session || !jobId) return null;
+  let job = session.jobs.find(j => j.id === jobId);
+  if (job) return job;
+
+  const uname = String(session.account?.user || "").trim().toLowerCase().replace(/^@/, "");
+  if (uname) {
+    for (const s of clientSessions.values()) {
+      const sUser = String(s?.account?.user || "").trim().toLowerCase().replace(/^@/, "");
+      if (sUser === uname && Array.isArray(s.jobs)) {
+        const match = s.jobs.find(j => j.id === jobId);
+        if (match) {
+          session.jobs.unshift(match);
+          return match;
+        }
+      }
+    }
+    try {
+      const hist = await listUserHistory(uname, 50);
+      const saved = (hist?.jobs || []).find(j => j && j.id === jobId);
+      if (saved) {
+        session.jobs.unshift(saved);
+        return saved;
+      }
+    } catch {}
+  }
+  return null;
+}
+
 // Client Status
 app.get("/api/client/status", async (req, res) => {
   const resolved = await resolveClientSession(req);
@@ -2040,6 +2069,7 @@ function runClientWorker(job, session) {
               // Precision Millisecond Gate: Fire on exact 30.5s expiry
               await waitForPrecisionCooldown(session.account.cookie, workerState);
               if (workerState.cancelled) break;
+              if (workerState.paused) continue;
 
               const r = await sendMoney(session.account.cookie, resolved.id, sendAmt, null, effectiveCode, effectivePin);
 
@@ -2470,6 +2500,7 @@ function runClientWorker(job, session) {
             // Precision Millisecond Gate: Fire on exact 30.5s expiry
             await waitForPrecisionCooldown(session.account.cookie, workerState);
             if (workerState.cancelled) break;
+            if (workerState.paused) continue;
 
             const r = await sendMoney(session.account.cookie, job.target, sendAmt, null, effectiveCode, effectivePin);
 
@@ -2590,10 +2621,9 @@ function runClientWorker(job, session) {
 
 // Client Send
 app.post("/api/client/send", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
-
-  const session = clientSessions.get(token);
+  const resolvedAuth = await resolveClientSession(req);
+  if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
+  const session = resolvedAuth.session;
   const { to, amount, scheduledAt, twoStepCode, pin } = req.body;
   if (!to || !amount) return res.status(400).json({ error: "Recipient and amount required" });
 
@@ -2693,10 +2723,10 @@ app.post("/api/client/send", async (req, res) => {
 
 // Client Batch Send
 app.post("/api/client/batch", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolved = await resolveClientSession(req);
+  if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
 
-  const session = clientSessions.get(token);
+  const { session } = resolved;
   const { recipients, amountPerUser, scheduledAt, twoStepCode, pin } = req.body;
   if (!Array.isArray(recipients) || recipients.length === 0) {
     return res.status(400).json({ error: "Recipients array required" });
@@ -2792,11 +2822,11 @@ app.post("/api/client/batch", async (req, res) => {
 
 // Client Start Scheduled Job Now
 app.post("/api/client/start-now", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolvedAuth = await resolveClientSession(req);
+  if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
   const { jobId } = req.body;
-  const session = clientSessions.get(token);
-  const job = session.jobs.find(j => j.id === jobId);
+  const session = resolvedAuth.session;
+  const job = await findClientJobForUser(session, jobId);
   if (!job) return res.status(404).json({ error: "Job not found" });
 
   if (job.status !== "SCHEDULED") {
@@ -2806,34 +2836,38 @@ app.post("/api/client/start-now", async (req, res) => {
   job.status = "RUNNING";
   job.logs = job.logs || [];
   job.logs.push(`[${new Date().toLocaleTimeString()}] ⚡ Manually triggered by user ahead of schedule.`);
+  persistClientJob(job, session);
   runClientWorker(job, session);
   res.json({ success: true, message: "Job launched immediately", job });
 });
 
 // Client Pause Job
 app.post("/api/client/pause", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolved = await resolveClientSession(req);
+  if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
   const { jobId } = req.body;
-  const session = clientSessions.get(token);
-  const job = session.jobs.find(j => j.id === jobId);
+  const { session } = resolved;
+  const job = await findClientJobForUser(session, jobId);
   if (!job) return res.status(404).json({ error: "Job not found" });
 
   job.status = "PAUSED";
+  job.logs = job.logs || [];
   job.logs.push(`[${new Date().toLocaleTimeString()}] ⏸️ Transfer paused by user.`);
   if (activeJobs.has(jobId)) {
     activeJobs.get(jobId).paused = true;
   }
+  await upsertClientJob(session.account.user, job).catch(() => {});
+  persistClientJob(job, session);
   res.json({ success: true, message: "Transfer paused", job });
 });
 
 // Client Resume Job
 app.post("/api/client/resume", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolvedAuth = await resolveClientSession(req);
+  if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
   const { jobId, twoStepCode, code, pin } = req.body;
-  const session = clientSessions.get(token);
-  const job = session.jobs.find(j => j.id === jobId);
+  const session = resolvedAuth.session;
+  const job = await findClientJobForUser(session, jobId);
   if (!job) return res.status(404).json({ error: "Job not found" });
 
   const providedCode = pin || twoStepCode || code;
@@ -3237,9 +3271,9 @@ async function scanPartyGuests(cookie, { partyKind, resolvedHostId, matchedEvent
 // Scan Party Guests for Bulk Auto-Sprayer
 app.post("/api/client/spray/scan-guests", async (req, res) => {
   try {
-    const token = req.headers["x-client-token"] || req.query.token;
-    if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
-    const session = clientSessions.get(token);
+    const resolvedAuth = await resolveClientSession(req);
+    if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
+    const session = resolvedAuth.session;
     const { partyKind, hostOrVenue, target, eventCode } = req.body || {};
 
     const loc = await resolveSprayLocation(session.account.cookie, { partyKind, hostOrVenue, target, eventCode });
@@ -3278,10 +3312,10 @@ app.post("/api/client/spray/scan-guests", async (req, res) => {
 // Client Auto-Sprayer (Party Money Gun — Single & Bulk Queue)
 app.post("/api/client/spray", async (req, res) => {
   try {
-    const token = req.headers["x-client-token"] || req.query.token;
-    if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+    const resolvedAuth = await resolveClientSession(req);
+    if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
 
-    const session = clientSessions.get(token);
+    const session = resolvedAuth.session;
     const {
       partyKind,
       hostOrVenue,
@@ -3537,9 +3571,9 @@ app.post("/api/client/spray", async (req, res) => {
 
 // Auto-detect active party / venue / live events from /api/save, /api/events, and /api/homes
 app.get("/api/client/detect-party", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
-  const session = clientSessions.get(token);
+  const resolved = await resolveClientSession(req);
+  if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
+  const { session } = resolved;
 
   try {
     const reqHeaders = {
@@ -3602,9 +3636,9 @@ app.get("/api/client/detect-party", async (req, res) => {
 
 // Client Resend 2FA Email Code
 app.post("/api/client/resend-code", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
-  const session = clientSessions.get(token);
+  const resolvedAuth = await resolveClientSession(req);
+  if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
+  const session = resolvedAuth.session;
 
   try {
     const r = await fetch("https://lagoslife.app/api/auth/2fa", {
@@ -3769,49 +3803,69 @@ app.get("/api/client/history", async (req, res) => {
 
 // Client Stop Job
 app.post("/api/client/stop", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolvedAuth = await resolveClientSession(req);
+  if (!resolvedAuth) return res.status(401).json({ error: "Unauthenticated" });
   const { jobId } = req.body;
-  const session = clientSessions.get(token);
-  const job = session.jobs.find(j => j.id === jobId);
+  const session = resolvedAuth.session;
+  const job = await findClientJobForUser(session, jobId);
   if (!job) return res.status(404).json({ error: "Job not found" });
 
   job.status = "CANCELLED";
   job.needsTwoStep = false;
+  job.logs = job.logs || [];
   job.logs.push(`[${new Date().toLocaleTimeString()}] ⏹️ Transfer cancelled by user.`);
   if (activeJobs.has(jobId)) {
     activeJobs.get(jobId).cancelled = true;
     activeJobs.delete(jobId);
   }
+  await upsertClientJob(session.account.user, job).catch(() => {});
+  persistClientJob(job, session);
   res.json({ success: true, message: "Transfer cancelled", job });
 });
 
 // Client Dismiss Job
 app.post("/api/client/dismiss", async (req, res) => {
-  const token = req.headers["x-client-token"] || req.query.token;
-  if (!token || !clientSessions.has(token)) return res.status(401).json({ error: "Unauthenticated" });
+  const resolved = await resolveClientSession(req);
+  if (!resolved) return res.status(401).json({ error: "Unauthenticated" });
   const { jobId } = req.body;
-  const session = clientSessions.get(token);
-  const idx = session.jobs.findIndex(j => j.id === jobId);
-  if (idx !== -1) {
+  const { session } = resolved;
+  const job = await findClientJobForUser(session, jobId);
+  if (job) {
+    if (job.status === "RUNNING" || job.status === "PAUSED" || job.status === "WAITING_2FA" || job.status === "SCHEDULED") {
+      job.status = "CANCELLED";
+      job.needsTwoStep = false;
+      job.logs = job.logs || [];
+      job.logs.push(`[${new Date().toLocaleTimeString()}] 🗑️ Transfer dismissed by user.`);
+      await upsertClientJob(session.account.user, job).catch(() => {});
+      persistClientJob(job, session);
+    }
     if (activeJobs.has(jobId)) {
       activeJobs.get(jobId).cancelled = true;
       activeJobs.delete(jobId);
     }
-    session.jobs.splice(idx, 1);
+    const idx = session.jobs.findIndex(j => j.id === jobId);
+    if (idx !== -1) session.jobs.splice(idx, 1);
   }
   res.json({ success: true, message: "Job dismissed" });
 });
 
 // Client Logout
 app.post("/api/client/logout", async (req, res) => {
-  const token = req.headers["x-client-token"];
-  if (token && clientSessions.has(token)) {
-    const session = clientSessions.get(token);
+  const resolved = await resolveClientSession(req);
+  if (resolved) {
+    const { token, session } = resolved;
     for (const j of session.jobs) {
       if (activeJobs.has(j.id)) activeJobs.get(j.id).cancelled = true;
+      if (j.status === "RUNNING" || j.status === "WAITING_2FA" || j.status === "SCHEDULED") {
+        j.status = "PAUSED";
+        j.logs = j.logs || [];
+        j.logs.push(`[${new Date().toLocaleTimeString()}] ⏸️ Paused on logout.`);
+        await upsertClientJob(session.account.user, j).catch(() => {});
+        persistClientJob(j, session);
+      }
     }
     clientSessions.delete(token);
+    deleteClientSession(token).catch(() => {});
   }
   res.json({ success: true, message: "Session wiped" });
 });
@@ -5901,16 +5955,16 @@ async function resumeInterruptedJobsOnBoot() {
       if (!session.jobs.some((j) => j.id === job.id)) {
         session.jobs.unshift(job);
       }
-      if (job.status === "RUNNING" || job.status === "WAITING_2FA") {
-        job.status = "RUNNING";
+      if (job.status === "RUNNING") {
+        job.status = "PAUSED";
         job.logs = job.logs || [];
-        job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Server updated — seamlessly resuming from ₦${Number(job.remaining).toLocaleString()} remaining...`);
-        runClientWorker(job, session);
+        job.logs.push(`[${new Date().toLocaleTimeString()}] ⏸️ Server restarted — transfer safely paused with ₦${Number(job.remaining).toLocaleString()} remaining. Click Resume to continue.`);
+        await upsertClientJob(username, job).catch(() => {});
         resumedCount++;
       }
     }
     if (resumedCount > 0) {
-      console.log(`🔄 Auto-resumed ${resumedCount} interrupted transfer job(s) from database.`);
+      console.log(`⏸️ Safely paused ${resumedCount} interrupted transfer job(s) from database after server restart.`);
     }
   } catch (err) {
     console.error("⚠️ Failed to resume interrupted jobs on boot:", err.message);
