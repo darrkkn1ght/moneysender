@@ -440,7 +440,7 @@ function setupActions() {
     const rawAmtStr = $("bulk-amount-per").value.trim();
     const amountPer = parseAmount(rawAmtStr);
     if (rawLines.length === 0) return showToast("Paste at least one username", "error");
-    if (rawAmtStr && amountPer <= 0) return showToast("Invalid amount per person (e.g. 100B, 1T)", "error");
+    if (rawAmtStr && amountPer <= 0) return showToast("Invalid amount per person (e.g. 100B, 1T, 5T)", "error");
 
     let scheduledAt = null;
     const schedToggle = $("client-bulk-schedule-toggle");
