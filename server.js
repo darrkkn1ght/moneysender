@@ -48,7 +48,7 @@ function isLockedStudioText(val) {
   }
   return false;
 }
-const MAX_TRANSFER_CHUNK = 5_000_000_000_000; // 5 Trillion max per request enforced by LagosLife API
+const MAX_TRANSFER_CHUNK = 1_000_000_000_000; // 1 Trillion max per request enforced by LagosLife API
 
 app.use(cors());
 app.use(express.json({ limit: "50mb" }));
@@ -2243,7 +2243,7 @@ function runClientWorker(job, session) {
 
                 if (errLower.includes("100,000,000,000") || errLower.includes("at a time")) {
                   job.chunkSize = MAX_TRANSFER_CHUNK;
-                  job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically adjusted chunk to ₦5T. Retrying next chunk immediately...`);
+                  job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically adjusted chunk to ₦1T. Retrying next chunk immediately...`);
                   break;
                 }
 
@@ -2574,10 +2574,10 @@ function runClientWorker(job, session) {
               }
 
               // Auto-recover if chunk limit was exceeded
-              if (errLower.includes("100,000,000,000") || errLower.includes("at a time")) {
+              if (errLower.includes("1,000,000,000,000") || errLower.includes("100,000,000,000") || errLower.includes("at a time")) {
                 job.chunkSize = MAX_TRANSFER_CHUNK;
                 job.totalTxs = Math.ceil(job.total / job.chunkSize);
-                job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically clamped chunk to ₦5T per LagosLife rule. Retrying next chunk immediately...`);
+                job.logs.push(`[${new Date().toLocaleTimeString()}] 🔄 Automatically clamped chunk to ₦1T per LagosLife rule. Retrying next chunk immediately...`);
                 break;
               }
 
@@ -2948,7 +2948,7 @@ app.post("/api/client/resume", async (req, res) => {
     }
   }
 
-  // Enforce proper 5T max chunks on resume (skip for spray jobs so stack size & count stay intact)
+  // Enforce proper 1T max chunks on resume (skip for spray jobs so stack size & count stay intact)
   if (job.type !== "spray" && job.type !== "SPRAY") {
     job.chunkSize = Math.min(job.chunkSize || MAX_TRANSFER_CHUNK, MAX_TRANSFER_CHUNK);
     if (job.type !== "batch" && job.type !== "BATCH") {
