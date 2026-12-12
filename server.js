@@ -2976,7 +2976,8 @@ function resolveSprayStack(raw) {
     { id: "k500", amount: 500000, label: "₦500K" },
     { id: "m5", amount: 5000000, label: "₦5M" },
     { id: "m50", amount: 50000000, label: "₦50M" },
-    { id: "b1", amount: 1000000000, label: "₦1B" }
+    { id: "b1", amount: 1000000000, label: "₦1B" },
+    { id: "b50", amount: 50000000000, label: "₦50B" }
   ];
   if (typeof raw === "string") {
     const clean = raw.trim().toLowerCase();
