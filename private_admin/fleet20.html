@@ -44,7 +44,7 @@
       </div>
       <div class="row">
         <div style="text-align:right">
-          <div class="muted">Grand Total (20 accts)</div>
+          <div class="muted" id="grandTotalLbl">Grand Total (22 accts)</div>
           <div class="big" id="grandTotal">Loading...</div>
         </div>
         <button class="btn-sec" id="refreshBtn">↻ Refresh</button>
@@ -52,7 +52,7 @@
     </div>
 
     <div class="card">
-      <h2>Send Total Equally Across 20 Accounts</h2>
+      <h2>Send Total Equally Across Fleet Accounts</h2>
       <div class="row">
         <input id="targetInput" type="text" placeholder="@username (e.g. aremocash01)" style="flex:1;min-width:200px" />
         <button class="btn-sec" id="lookupBtn">Lookup Player</button>
@@ -84,7 +84,7 @@
     </div>
 
     <div class="card">
-      <h2>20 Accounts</h2>
+      <h2>Fleet Accounts (<span id="acctCountLbl">22</span>)</h2>
       <div style="overflow:auto">
         <table>
           <thead><tr><th>#</th><th>Username</th><th>Session</th><th class="num">Balance (₦)</th></tr></thead>

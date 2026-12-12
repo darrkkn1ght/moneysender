@@ -6344,6 +6344,7 @@ async function resumeInterruptedJobsOnBoot() {
 // Fleet 20 Equal-Split Vault (/fleet20)
 // -------------------------------------------------------------
 const FLEET20_USERS = [
+  "milespete", "kuronox",
   "topetoluru", "topetoluru01", "tolusuprat", "tolarsupra", "ridayatun",
   "assfatbeau", "assfatbeau1", "tolusupra1", "tolusupra2", "tolusupra3",
   "tolusupra4", "tolusupra5", "tolusupra6", "tolusupra7", "tolusupra8",
