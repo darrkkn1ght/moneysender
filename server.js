@@ -6599,6 +6599,31 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
 // -------------------------------------------------------------
 // Lagos Gist 100+ Studio (/gist100) — Mobile-First Light Theme
 // -------------------------------------------------------------
+const GIST100_PASSCODE = process.env.GIST100_PASSCODE || "3890";
+const gist100Sessions = new Map();
+
+function checkGist100Auth(req) {
+  const cookies = parseCookies(req);
+  const token = req.headers["x-gist100-token"] || cookies.ll_gist100_session;
+  return Boolean(token && gist100Sessions.has(token));
+}
+
+function requireGist100Auth(req, res, next) {
+  if (checkGist100Auth(req)) return next();
+  return res.status(401).json({ error: "Unauthorized" });
+}
+
+app.post("/api/gist100/login", (req, res) => {
+  const passcode = String(req.body?.passcode || "").trim();
+  if (!passcode || passcode !== GIST100_PASSCODE) {
+    return res.status(401).json({ error: "Invalid Gist Studio passcode." });
+  }
+  const token = "g100_" + crypto.randomBytes(24).toString("hex");
+  gist100Sessions.set(token, { createdAt: Date.now() });
+  res.setHeader("Set-Cookie", `ll_gist100_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}`);
+  res.json({ success: true });
+});
+
 async function loadGist100Pool() {
   const arr = await getJsonSetting("gist100_accounts", []);
   return Array.isArray(arr) ? arr : [];
@@ -6659,19 +6684,19 @@ async function gist100FetchWithRelogin(acc, bodyObj, poolDirtyRef) {
 
 app.get("/gist100", (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  if (checkAdminAuth(req)) {
+  if (checkGist100Auth(req)) {
     return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100.html"));
   }
   return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100_login.html"));
 });
 
-app.get("/api/gist100/accounts", requireAdminAuth, async (req, res) => {
+app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool();
   const safe = pool.map((a) => ({ username: a.username, uid: a.uid || "", ok: Boolean(a.cookie && a.ok !== false) }));
   res.json({ total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
 });
 
-app.post("/api/gist100/accounts/add", requireAdminAuth, async (req, res) => {
+app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
   const raw = String(req.body?.raw || "");
   const lines = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   if (!lines.length) return res.status(400).json({ error: "No accounts provided" });
@@ -6708,7 +6733,7 @@ app.post("/api/gist100/accounts/add", requireAdminAuth, async (req, res) => {
   res.json({ added, updated, failed, total: pool.length });
 });
 
-app.post("/api/gist100/accounts/refresh", requireAdminAuth, async (req, res) => {
+app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool();
   const batchSize = 15;
   for (let i = 0; i < pool.length; i += batchSize) {
@@ -6728,7 +6753,7 @@ app.post("/api/gist100/accounts/refresh", requireAdminAuth, async (req, res) => 
   res.json({ total: pool.length, ready: pool.filter((a) => a.ok).length });
 });
 
-app.get("/api/gist100/feed", requireAdminAuth, async (req, res) => {
+app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   const sort = req.query.sort === "hot" ? "hot" : "new";
   const pool = await loadGist100Pool();
   const active = pool.find((a) => a.cookie && a.ok !== false) || pool[0];
@@ -6744,7 +6769,7 @@ app.get("/api/gist100/feed", requireAdminAuth, async (req, res) => {
   }
 });
 
-app.post("/api/gist100/boost", requireAdminAuth, async (req, res) => {
+app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
   const postId = String(req.body?.postId || "").trim();
   const mode = String(req.body?.mode || "both");
   const pool = await loadGist100Pool();
@@ -6778,7 +6803,7 @@ app.post("/api/gist100/boost", requireAdminAuth, async (req, res) => {
   res.json({ postId, used: chosen.length, likesOk, registsOk, errors });
 });
 
-app.post("/api/gist100/trend", requireAdminAuth, async (req, res) => {
+app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
   const lines = Array.isArray(req.body?.lines) ? req.body.lines.map((s) => String(s || "").trim()).filter(Boolean) : [];
   if (!lines.length) return res.status(400).json({ error: "At least one post line required" });
   const delayMs = Math.min(5000, Math.max(0, Number(req.body?.delayMs) || 0));

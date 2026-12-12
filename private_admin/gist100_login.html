@@ -40,8 +40,8 @@
   <form class="card" id="f">
     <span class="badge">LAGOS GIST STUDIO</span>
     <h1>Unlock Gist Studio</h1>
-    <p>Enter your MoneySender Admin Passcode to manage your accounts, boosts &amp; trends.</p>
-    <input id="code" type="password" placeholder="Admin Passcode" autocomplete="current-password" required />
+    <p>Enter the Gist Studio Passcode to manage your 500+ accounts, boosts &amp; trends.</p>
+    <input id="code" type="password" placeholder="Gist Studio Passcode" autocomplete="current-password" required />
     <button type="submit">Unlock Studio</button>
     <div class="err" id="err"></div>
   </form>
@@ -51,7 +51,7 @@
       const err = document.getElementById('err');
       err.textContent = '';
       try {
-        const r = await fetch('/api/admin/login', {
+        const r = await fetch('/api/gist100/login', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ passcode: document.getElementById('code').value })
