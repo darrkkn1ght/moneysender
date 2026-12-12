@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lagos Gist 20-Account Booster</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#131a2a; --line:#24304a; --txt:#e5e7eb; --muted:#94a3b8; --acc:#ec4899; --ok:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:16px; }
+    .wrap { max-width:860px; margin:0 auto; display:grid; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+    h1 { margin:0 0 6px; font-size:1.25rem; }
+    h2 { margin:0 0 12px; font-size:1.05rem; }
+    .muted { color:var(--muted); font-size:.86rem; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, select { padding:11px 13px; border-radius:10px; border:1px solid #2c3a59; background:#0b0f19; color:#fff; font-size:.95rem; }
+    button { padding:11px 15px; border:0; border-radius:10px; font-weight:700; cursor:pointer; font-size:.94rem; }
+    .btn-primary { background:var(--acc); color:#fff; }
+    .btn-sec { background:#1e293b; color:#e2e8f0; border:1px solid #334155; }
+    .post-item { padding:10px 12px; border:1px solid #24304a; border-radius:10px; background:#0b0f19; margin-bottom:8px; cursor:pointer; }
+    .post-item:hover { border-color:var(--acc); }
+    .log-box { max-height:280px; overflow:auto; background:#0b0f19; border:1px solid #24304a; border-radius:10px; padding:10px; font-family:ui-monospace,monospace; font-size:.82rem; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Lagos Gist 20-Account Booster</h1>
+      <div class="muted">Likes &amp; Re-gists only — powered by your 20 accounts (no transfers)</div>
+    </div>
+
+    <div class="card">
+      <h2>Boost a Post</h2>
+      <div class="row">
+        <input id="postInput" type="text" placeholder="Paste Post ID or Lagos Gist URL" style="flex:1;min-width:220px" />
+        <select id="modeSel">
+          <option value="both">Like + Re-gist (20/20)</option>
+          <option value="like">Like Only (20/20)</option>
+          <option value="regist">Re-gist Only (20/20)</option>
+        </select>
+        <button class="btn-primary" id="boostBtn">Boost Now</button>
+      </div>
+      <div class="log-box" id="resultBox" style="margin-top:12px">Ready. Paste a post ID or pick one from recent posts below.</div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Recent Lagos Gist Posts (Click to Select)</h2>
+        <button class="btn-sec" id="loadFeedBtn">↻ Load Latest</button>
+      </div>
+      <div id="feedBox" class="muted">Click "Load Latest" or wait...</div>
+    </div>
+  </div>
+
+  <script>
+    function extractPostId(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/([a-f0-9]{20})/i);
+      return m ? m[1] : s;
+    }
+
+    async function loadFeed() {
+      const box = document.getElementById('feedBox');
+      box.textContent = 'Loading recent posts...';
+      try {
+        const r = await fetch('/api/gist20/feed');
+        if (r.status === 401) { location.reload(); return; }
+        const d = await r.json();
+        const posts = d.posts || [];
+        if (!posts.length) { box.textContent = 'No posts loaded.'; return; }
+        box.innerHTML = posts.map(p =>
+          `<div class="post-item" data-id="${p.id}">
+            <div><b>@${p.username}</b> <span class="muted">· ${p.likes || 0} likes · ${p.regists || 0} re-gists · <code>${p.id}</code></span></div>
+            <div style="margin-top:4px">${String(p.body || '').replace(/</g,'&lt;').slice(0, 180)}</div>
+          </div>`
+        ).join('');
+        box.querySelectorAll('.post-item').forEach(el => {
+          el.addEventListener('click', () => {
+            document.getElementById('postInput').value = el.dataset.id;
+          });
+        });
+      } catch (e) {
+        box.textContent = e.message;
+      }
+    }
+
+    document.getElementById('boostBtn').addEventListener('click', async () => {
+      const postId = extractPostId(document.getElementById('postInput').value);
+      const mode = document.getElementById('modeSel').value;
+      if (!postId) { alert('Enter a Post ID first'); return; }
+      const btn = document.getElementById('boostBtn');
+      const box = document.getElementById('resultBox');
+      btn.disabled = true;
+      box.textContent = `Boosting ${postId} (${mode}) across 20 accounts...`;
+      try {
+        const r = await fetch('/api/gist20/boost', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ postId, mode })
+        });
+        const d = await r.json();
+        if (!r.ok) { box.textContent = d.error || 'Failed'; return; }
+        box.textContent =
+          `Done! Post: ${d.postId}\n` +
+          `Likes: ${d.likesOk}/${d.total} · Re-gists: ${d.registsOk}/${d.total}\n\n` +
+          (d.details || []).join('\n');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('loadFeedBtn').addEventListener('click', loadFeed);
+    loadFeed();
+  </script>
+</body>
+</html>

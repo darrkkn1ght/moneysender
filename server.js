@@ -6527,6 +6527,75 @@ app.post("/api/fleet20/send", requireAdminAuth, async (req, res) => {
   res.json({ ok: true, jobId: job.id });
 });
 
+// -------------------------------------------------------------
+// Gist 20 Likes & Re-gists Only (/gist20)
+// -------------------------------------------------------------
+const GIST20_USERS = FLEET20_USERS.filter((u) => u !== "milespete" && u !== "kuronox");
+
+app.get("/gist20", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  if (checkAdminAuth(req)) {
+    return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist20.html"));
+  }
+  return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "fleet20_login.html"));
+});
+
+app.get("/api/gist20/feed", requireAdminAuth, async (req, res) => {
+  const sess = await loadLatestSessionByUser(GIST20_USERS[0]).catch(() => null);
+  const cookie = sess?.account?.cookie || "";
+  try {
+    const r = await fetch("https://lagoslife.app/api/gist?sort=new", {
+      headers: { ...(cookie ? { cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const d = await r.json();
+    res.json({ posts: (d?.posts || []).slice(0, 20) });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
+  const postId = String(req.body?.postId || "").trim();
+  const mode = String(req.body?.mode || "both");
+  if (!postId) return res.status(400).json({ error: "postId required" });
+
+  const doLike = mode === "both" || mode === "like";
+  const doRegist = mode === "both" || mode === "regist";
+  const sessions = await Promise.all(GIST20_USERS.map(async (u) => {
+    const s = await loadLatestSessionByUser(u).catch(() => null);
+    return { u, cookie: s?.account?.cookie || "" };
+  }));
+
+  let likesOk = 0;
+  let registsOk = 0;
+  const details = await Promise.all(sessions.map(async ({ u, cookie }) => {
+    if (!cookie) return `${u}: NO_SESSION`;
+    const parts = [];
+    if (doLike) {
+      const r = await fetch("https://lagoslife.app/api/gist", {
+        method: "POST",
+        headers: { cookie, "content-type": "application/json", accept: "application/json", origin: "https://lagoslife.app", referer: "https://lagoslife.app/", "user-agent": "Mozilla/5.0" },
+        body: JSON.stringify({ action: "like", id: postId, on: true }),
+        signal: AbortSignal.timeout(10000)
+      }).catch(() => null);
+      if (r && r.ok) { likesOk++; parts.push("like=OK"); } else { parts.push(`like=ERR(${r?.status || 0})`); }
+    }
+    if (doRegist) {
+      const r = await fetch("https://lagoslife.app/api/gist", {
+        method: "POST",
+        headers: { cookie, "content-type": "application/json", accept: "application/json", origin: "https://lagoslife.app", referer: "https://lagoslife.app/", "user-agent": "Mozilla/5.0" },
+        body: JSON.stringify({ action: "regist", id: postId, on: true }),
+        signal: AbortSignal.timeout(10000)
+      }).catch(() => null);
+      if (r && r.ok) { registsOk++; parts.push("regist=OK"); } else { parts.push(`regist=ERR(${r?.status || 0})`); }
+    }
+    return `${u}: ${parts.join(", ")}`;
+  }));
+
+  res.json({ postId, total: sessions.length, likesOk, registsOk, details });
+});
+
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
 app.listen(PORT, "0.0.0.0", () => {
   console.log("==================================================");
