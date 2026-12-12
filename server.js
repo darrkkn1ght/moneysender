@@ -6769,7 +6769,47 @@ app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   }
 });
 
+let gist100ActiveJob = null;
+
+app.get("/api/gist100/job", requireGist100Auth, (req, res) => {
+  res.json({ job: gist100ActiveJob });
+});
+
+app.post("/api/gist100/job/pause", requireGist100Auth, (req, res) => {
+  if (gist100ActiveJob && gist100ActiveJob.status === "RUNNING") {
+    gist100ActiveJob.paused = true;
+    gist100ActiveJob.status = "PAUSED";
+  }
+  res.json({ ok: true, job: gist100ActiveJob });
+});
+
+app.post("/api/gist100/job/resume", requireGist100Auth, (req, res) => {
+  if (gist100ActiveJob && gist100ActiveJob.status === "PAUSED") {
+    gist100ActiveJob.paused = false;
+    gist100ActiveJob.status = "RUNNING";
+  }
+  res.json({ ok: true, job: gist100ActiveJob });
+});
+
+app.post("/api/gist100/job/stop", requireGist100Auth, (req, res) => {
+  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+    gist100ActiveJob.stopped = true;
+    gist100ActiveJob.paused = false;
+    gist100ActiveJob.status = "STOPPED";
+  }
+  res.json({ ok: true, job: gist100ActiveJob });
+});
+
+async function waitWhilePaused(job) {
+  while (job.paused && !job.stopped) {
+    await new Promise((r) => setTimeout(r, 400));
+  }
+}
+
 app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
+  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+    return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
+  }
   const postId = String(req.body?.postId || "").trim();
   const mode = String(req.body?.mode || "both");
   const pool = await loadGist100Pool();
@@ -6780,30 +6820,69 @@ app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
   const chosen = ready.slice(0, count);
   const doLike = mode === "both" || mode === "like";
   const doRegist = mode === "both" || mode === "regist";
-  const poolDirtyRef = { dirty: false };
-  let likesOk = 0;
-  let registsOk = 0;
-  const errors = [];
+  const job = {
+    id: "g100b_" + Date.now(),
+    type: "boost",
+    postId,
+    mode,
+    status: "RUNNING",
+    phase: `Boosting 0/${chosen.length}`,
+    paused: false,
+    stopped: false,
+    done: 0,
+    total: chosen.length,
+    likesOk: 0,
+    registsOk: 0,
+    posted: 0,
+    errors: [],
+    sampleIds: [],
+    logs: [`[${new Date().toLocaleTimeString()}] Starting boost on ${postId} (${chosen.length} accounts)`]
+  };
+  gist100ActiveJob = job;
 
-  const batchSize = 20;
-  for (let i = 0; i < chosen.length; i += batchSize) {
-    await Promise.all(chosen.slice(i, i + batchSize).map(async (acc) => {
-      if (doLike) {
-        const r = await gist100FetchWithRelogin(acc, { action: "like", id: postId, on: true }, poolDirtyRef);
-        if (r && r.ok) likesOk++; else errors.push(`${acc.username}: like HTTP ${r?.status || 0}`);
-      }
-      if (doRegist) {
-        const r = await gist100FetchWithRelogin(acc, { action: "regist", id: postId, on: true }, poolDirtyRef);
-        if (r && r.ok) registsOk++; else errors.push(`${acc.username}: regist HTTP ${r?.status || 0}`);
-      }
-    }));
-  }
+  (async () => {
+    const pushLog = (msg) => {
+      job.logs.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+      if (job.logs.length > 40) job.logs.shift();
+    };
+    const poolDirtyRef = { dirty: false };
+    const batchSize = 10;
+    for (let i = 0; i < chosen.length; i += batchSize) {
+      await waitWhilePaused(job);
+      if (job.stopped) break;
+      await Promise.all(chosen.slice(i, i + batchSize).map(async (acc) => {
+        if (job.stopped) return;
+        if (doLike) {
+          const r = await gist100FetchWithRelogin(acc, { action: "like", id: postId, on: true }, poolDirtyRef);
+          if (r && r.ok) job.likesOk++; else if (job.errors.length < 30) job.errors.push(`${acc.username}: like HTTP ${r?.status || 0}`);
+        }
+        if (doRegist && !job.stopped) {
+          const r = await gist100FetchWithRelogin(acc, { action: "regist", id: postId, on: true }, poolDirtyRef);
+          if (r && r.ok) job.registsOk++; else if (job.errors.length < 30) job.errors.push(`${acc.username}: regist HTTP ${r?.status || 0}`);
+        }
+        job.done++;
+      }));
+      job.phase = `Boosting ${job.done}/${job.total}`;
+      pushLog(`Batch ${job.done}/${job.total} (❤️ ${job.likesOk} · 🔁 ${job.registsOk})`);
+    }
+    if (!job.stopped) {
+      job.status = "COMPLETED";
+      job.phase = `Completed (${job.done}/${job.total})`;
+      pushLog(`Finished boost: ❤️ ${job.likesOk}, 🔁 ${job.registsOk}`);
+    } else {
+      job.phase = `Stopped (${job.done}/${job.total})`;
+      pushLog(`Stopped by user at ${job.done}/${job.total}`);
+    }
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  })();
 
-  if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
-  res.json({ postId, used: chosen.length, likesOk, registsOk, errors });
+  res.json({ ok: true, job });
 });
 
 app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
+  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+    return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
+  }
   const lines = Array.isArray(req.body?.lines) ? req.body.lines.map((s) => String(s || "").trim()).filter(Boolean) : [];
   if (!lines.length) return res.status(400).json({ error: "At least one post line required" });
   const delayMs = Math.min(5000, Math.max(0, Number(req.body?.delayMs) || 0));
@@ -6813,36 +6892,87 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
   const ready = pool.filter((a) => a.cookie || a.password);
   const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || 10)));
   const chosen = ready.slice(0, count);
-  const poolDirtyRef = { dirty: false };
-  const created = [];
+  const job = {
+    id: "g100t_" + Date.now(),
+    type: "trend",
+    postId: "",
+    status: "RUNNING",
+    phase: `Posting 0/${chosen.length}`,
+    paused: false,
+    stopped: false,
+    done: 0,
+    total: chosen.length,
+    likesOk: 0,
+    registsOk: 0,
+    posted: 0,
+    errors: [],
+    sampleIds: [],
+    logs: [`[${new Date().toLocaleTimeString()}] Starting trend (${chosen.length} accounts)`]
+  };
+  gist100ActiveJob = job;
 
-  for (let i = 0; i < chosen.length; i++) {
-    const acc = chosen[i];
-    const text = lines[i % lines.length];
-    const r = await gist100FetchWithRelogin(acc, { action: "post", text, body: text }, poolDirtyRef);
-    if (r && r.ok) {
-      const d = await r.json().catch(() => ({}));
-      if (d?.post?.id) created.push({ id: d.post.id, username: acc.username });
+  (async () => {
+    const pushLog = (msg) => {
+      job.logs.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+      if (job.logs.length > 40) job.logs.shift();
+    };
+    const poolDirtyRef = { dirty: false };
+    const created = [];
+    for (let i = 0; i < chosen.length; i++) {
+      await waitWhilePaused(job);
+      if (job.stopped) break;
+      const acc = chosen[i];
+      const text = lines[i % lines.length];
+      job.phase = `Posting as @${acc.username} (${i + 1}/${chosen.length})`;
+      const r = await gist100FetchWithRelogin(acc, { action: "post", text, body: text }, poolDirtyRef);
+      if (r && r.ok) {
+        const d = await r.json().catch(() => ({}));
+        if (d?.post?.id) {
+          created.push({ id: d.post.id, username: acc.username });
+          job.posted++;
+          if (job.sampleIds.length < 20) job.sampleIds.push({ id: d.post.id, username: acc.username });
+          pushLog(`@${acc.username} posted (${d.post.id})`);
+        }
+      } else {
+        pushLog(`@${acc.username} failed (HTTP ${r?.status || 0})`);
+      }
+      job.done++;
+      if (delayMs > 0 && i < chosen.length - 1 && !job.stopped) {
+        await new Promise((res2) => setTimeout(res2, delayMs));
+      }
     }
-    if (delayMs > 0 && i < chosen.length - 1) await new Promise((res2) => setTimeout(res2, delayMs));
-  }
 
-  let boostLikes = 0;
-  let boostRegists = 0;
-  if (autoBoost && created.length) {
-    const boosters = ready.slice(0, Math.min(ready.length, 25));
-    for (const p of created.slice(0, 10)) {
-      await Promise.all(boosters.map(async (acc) => {
-        const rl = await gist100FetchWithRelogin(acc, { action: "like", id: p.id, on: true }, poolDirtyRef);
-        if (rl && rl.ok) boostLikes++;
-        const rr = await gist100FetchWithRelogin(acc, { action: "regist", id: p.id, on: true }, poolDirtyRef);
-        if (rr && rr.ok) boostRegists++;
-      }));
+    if (autoBoost && created.length && !job.stopped) {
+      const boosters = ready.slice(0, Math.min(ready.length, 25));
+      const boostTargets = created.slice(0, 10);
+      for (let bIdx = 0; bIdx < boostTargets.length; bIdx++) {
+        const p = boostTargets[bIdx];
+        await waitWhilePaused(job);
+        if (job.stopped) break;
+        job.phase = `Auto-boosting post ${bIdx + 1}/${boostTargets.length} (@${p.username})`;
+        await Promise.all(boosters.map(async (acc) => {
+          if (job.stopped) return;
+          const rl = await gist100FetchWithRelogin(acc, { action: "like", id: p.id, on: true }, poolDirtyRef);
+          if (rl && rl.ok) job.likesOk++;
+          const rr = await gist100FetchWithRelogin(acc, { action: "regist", id: p.id, on: true }, poolDirtyRef);
+          if (rr && rr.ok) job.registsOk++;
+        }));
+        pushLog(`Boosted @${p.username}'s post (total ❤️ ${job.likesOk}, 🔁 ${job.registsOk})`);
+      }
     }
-  }
 
-  if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
-  res.json({ requested: chosen.length, posted: created.length, boostLikes, boostRegists, sampleIds: created.slice(0, 15) });
+    if (!job.stopped) {
+      job.status = "COMPLETED";
+      job.phase = `Completed (${job.posted}/${job.total} posted)`;
+      pushLog(`Trend finished: ${job.posted} posts, ❤️ ${job.likesOk}, 🔁 ${job.registsOk}`);
+    } else {
+      job.phase = `Stopped (${job.done}/${job.total})`;
+      pushLog(`Stopped by user at ${job.done}/${job.total}`);
+    }
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  })();
+
+  res.json({ ok: true, job });
 });
 
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize

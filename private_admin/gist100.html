@@ -110,6 +110,23 @@
       <button type="button" class="tab" data-pane="acctsPane">Accounts</button>
     </div>
 
+    <div class="card hidden" id="jobBar" style="border-color:#c7d2fe;background:#eef2ff">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <div>
+          <b id="jobTitle">Running Job</b>
+          <div class="sub" id="jobPhase" style="color:#4338ca;font-weight:600">Preparing...</div>
+          <div class="sub" id="jobStats">0 / 0</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-sec" id="pauseResumeBtn">⏸ Pause</button>
+          <button type="button" class="btn btn-sec" id="stopJobBtn" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">🛑 Stop</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;height:10px;border-radius:999px;background:#dbeafe;overflow:hidden">
+        <div id="jobProgressFill" style="height:100%;width:0%;background:#4f46e5;transition:width .25s ease"></div>
+      </div>
+    </div>
+
     <!-- PANE 1: BOOST TARGET POST -->
     <div id="boostPane" class="grid2">
       <div class="card">
@@ -261,6 +278,63 @@
       });
     }
 
+    let jobTimer = null;
+
+    async function pollJob() {
+      const r = await fetch('/api/gist100/job');
+      if (!r.ok) return;
+      const d = await r.json();
+      const job = d.job;
+      const bar = document.getElementById('jobBar');
+      if (!job) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      const isRun = job.status === 'RUNNING';
+      const isPaused = job.status === 'PAUSED';
+      const pct = job.total > 0 ? Math.min(100, Math.round((job.done / job.total) * 100)) : 0;
+      document.getElementById('jobTitle').textContent = `${job.type === 'trend' ? 'Trend Setter' : 'Post Boost'} — ${job.status} (${pct}%)`;
+      document.getElementById('jobPhase').textContent = job.phase || job.status;
+      document.getElementById('jobProgressFill').style.width = pct + '%';
+      document.getElementById('jobStats').textContent =
+        job.type === 'trend'
+          ? `${job.done}/${job.total} accounts · Posts: ${job.posted} · ❤️ ${job.likesOk} · 🔁 ${job.registsOk}`
+          : `${job.done}/${job.total} accounts · ❤️ ${job.likesOk} · 🔁 ${job.registsOk}`;
+      const prBtn = document.getElementById('pauseResumeBtn');
+      const stBtn = document.getElementById('stopJobBtn');
+      prBtn.style.display = (isRun || isPaused) ? 'inline-block' : 'none';
+      stBtn.style.display = (isRun || isPaused) ? 'inline-block' : 'none';
+      prBtn.textContent = isPaused ? '▶ Resume' : '⏸ Pause';
+      prBtn.dataset.action = isPaused ? 'resume' : 'pause';
+
+      const logText = (job.logs || []).slice(-12).join('\n');
+      if (job.type === 'boost') {
+        document.getElementById('boostLog').textContent =
+          `Status: ${job.status} (${pct}%)\nLikes: ${job.likesOk} · Re-gists: ${job.registsOk}\n\n${logText}` +
+          ((job.errors || []).length ? `\n\nErrors:\n${job.errors.slice(0,10).join('\n')}` : '');
+      } else {
+        document.getElementById('trendLog').textContent =
+          `Status: ${job.status} (${pct}%)\nPosts: ${job.posted} · Auto-boost ❤️ ${job.likesOk} · 🔁 ${job.registsOk}\n\n${logText}`;
+      }
+
+      if (!isRun && !isPaused && jobTimer) {
+        clearInterval(jobTimer);
+        jobTimer = null;
+        document.getElementById('boostBtn').disabled = false;
+        document.getElementById('trendBtn').disabled = false;
+        if (job.type === 'trend') loadFeed('new');
+      }
+    }
+
+    document.getElementById('pauseResumeBtn').addEventListener('click', async () => {
+      const act = document.getElementById('pauseResumeBtn').dataset.action || 'pause';
+      await fetch('/api/gist100/job/' + act, { method: 'POST' });
+      pollJob();
+    });
+
+    document.getElementById('stopJobBtn').addEventListener('click', async () => {
+      await fetch('/api/gist100/job/stop', { method: 'POST' });
+      pollJob();
+    });
+
     document.getElementById('boostBtn').addEventListener('click', async () => {
       const postId = extractPostId(document.getElementById('postInput').value);
       const mode = document.getElementById('boostMode').value;
@@ -269,20 +343,16 @@
       const btn = document.getElementById('boostBtn');
       const log = document.getElementById('boostLog');
       btn.disabled = true;
-      log.textContent = `Boosting ${postId} with up to ${count} accounts (${mode})...`;
-      try {
-        const r = await fetch('/api/gist100/boost', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ postId, mode, count })
-        });
-        const d = await r.json();
-        log.textContent = r.ok
-          ? `Done! Post ${d.postId}\nLikes: ${d.likesOk}/${d.used} · Re-gists: ${d.registsOk}/${d.used}\n\n${(d.errors||[]).slice(0,15).join('\n')}`
-          : (d.error || 'Failed');
-      } finally {
-        btn.disabled = false;
-      }
+      log.textContent = `Starting boost on ${postId} (${count} accounts)...`;
+      const r = await fetch('/api/gist100/boost', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ postId, mode, count })
+      });
+      const d = await r.json();
+      if (!r.ok) { log.textContent = d.error || 'Failed'; btn.disabled = false; return; }
+      if (!jobTimer) jobTimer = setInterval(pollJob, 700);
+      pollJob();
     });
 
     document.getElementById('trendBtn').addEventListener('click', async () => {
@@ -294,21 +364,16 @@
       const btn = document.getElementById('trendBtn');
       const log = document.getElementById('trendLog');
       btn.disabled = true;
-      log.textContent = `Posting across ${count} accounts...`;
-      try {
-        const r = await fetch('/api/gist100/trend', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ lines, count, delayMs, autoBoost })
-        });
-        const d = await r.json();
-        log.textContent = r.ok
-          ? `Trend Launch Complete!\nPosts created: ${d.posted}/${d.requested}\nAuto-boost likes: ${d.boostLikes || 0}, re-gists: ${d.boostRegists || 0}\n\n${(d.sampleIds||[]).map(x => '@' + x.username + ': ' + x.id).join('\n')}`
-          : (d.error || 'Failed');
-        loadFeed('new');
-      } finally {
-        btn.disabled = false;
-      }
+      log.textContent = `Starting trend posts across ${count} accounts...`;
+      const r = await fetch('/api/gist100/trend', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ lines, count, delayMs, autoBoost })
+      });
+      const d = await r.json();
+      if (!r.ok) { log.textContent = d.error || 'Failed'; btn.disabled = false; return; }
+      if (!jobTimer) jobTimer = setInterval(pollJob, 700);
+      pollJob();
     });
 
     document.getElementById('addAcctsBtn').addEventListener('click', async () => {
@@ -356,6 +421,7 @@
 
     loadAccounts();
     loadFeed('new');
+    pollJob();
   </script>
 </body>
 </html>
