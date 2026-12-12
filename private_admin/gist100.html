@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lagos Gist Studio</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --card: #ffffff; --line: #e5e7eb; --txt: #0f172a;
+      --muted: #64748b; --acc: #4f46e5; --acc-soft: #eef2ff;
+      --pink: #e11d48; --pink-soft: #ffe4e6;
+      --ok: #059669; --ok-soft: #d1fae5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--txt); padding: 12px 12px 84px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+    .header {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+    .title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; background: var(--ok-soft); color: var(--ok);
+      font-weight: 700; font-size: 0.84rem;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #e9eef6; padding: 5px; border-radius: 14px;
+    }
+    .tab {
+      border: 0; background: transparent; color: #475569; font-weight: 700;
+      padding: 11px 8px; border-radius: 10px; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab.active { background: #fff; color: var(--acc); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin: 10px 0 6px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--txt);
+      font-size: 0.95rem; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--acc); background: #fff; }
+    textarea { min-height: 108px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid #dbe2ee;
+      background: #f8fafc; color: #334155; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.on { background: var(--acc-soft); color: var(--acc); border-color: #c7d2fe; }
+    .btn {
+      width: 100%; padding: 13px 16px; border: 0; border-radius: 12px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary { background: var(--acc); color: #fff; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; width: auto; margin-top: 0; padding: 9px 13px; font-size: 0.84rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .feed-list { display: grid; gap: 9px; max-height: 400px; overflow: auto; }
+    .post {
+      padding: 12px; border: 1px solid var(--line); border-radius: 13px;
+      background: #fafbfd; cursor: pointer; transition: border-color .15s;
+    }
+    .post:hover { border-color: var(--acc); }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .post-body { margin-top: 6px; font-size: 0.9rem; line-height: 1.4; color: #1e293b; word-break: break-word; }
+    .log {
+      margin-top: 12px; padding: 12px; border-radius: 12px; background: #f8fafc;
+      border: 1px solid var(--line); font-family: ui-monospace, monospace;
+      font-size: 0.8rem; max-height: 220px; overflow: auto; white-space: pre-wrap;
+    }
+    .hidden { display: none; }
+    .acct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow: auto; }
+    .acct-pill {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+      background: #fafbfd; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .dot.bad { background: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 class="title">Lagos Gist Studio</h1>
+        <div class="sub">Likes, Re-gists, Posts &amp; Trend Setter</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="stat-pill" id="poolPill">Loading...</span>
+        <button class="btn btn-sec" id="refreshPoolBtn">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-pane="boostPane">Boost Post</button>
+      <button type="button" class="tab" data-pane="trendPane">Trend Setter</button>
+      <button type="button" class="tab" data-pane="acctsPane">Accounts</button>
+    </div>
+
+    <!-- PANE 1: BOOST TARGET POST -->
+    <div id="boostPane" class="grid2">
+      <div class="card">
+        <h2>Target Post (Likes &amp; Re-gists)</h2>
+        <label>Post ID or Lagos Gist URL</label>
+        <input id="postInput" type="text" placeholder="Paste Post ID or URL (or tap a post →)" />
+
+        <div class="grid2">
+          <div>
+            <label>Action</label>
+            <select id="boostMode">
+              <option value="both">Like + Re-gist</option>
+              <option value="like">Like Only</option>
+              <option value="regist">Re-gist Only</option>
+            </select>
+          </div>
+          <div>
+            <label>Accounts to Use</label>
+            <input id="boostCount" type="number" min="1" value="98" />
+          </div>
+        </div>
+
+        <div class="chips" id="boostQuick">
+          <button type="button" class="chip" data-c="10">10</button>
+          <button type="button" class="chip" data-c="25">25</button>
+          <button type="button" class="chip" data-c="50">50</button>
+          <button type="button" class="chip on" data-c="all">All Ready</button>
+        </div>
+
+        <button class="btn btn-pink" id="boostBtn">Boost Target Post</button>
+        <div class="log" id="boostLog">Ready. Select a post or paste a Post ID.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">Live Lagos Gist Feed</h2>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sec" data-sort="new" id="feedNewBtn">New</button>
+            <button class="btn btn-sec" data-sort="hot" id="feedHotBtn">Hot</button>
+          </div>
+        </div>
+        <div class="feed-list" id="feedList"><div class="sub">Loading posts...</div></div>
+      </div>
+    </div>
+
+    <!-- PANE 2: TREND SETTER & MASS POST -->
+    <div id="trendPane" class="card hidden">
+      <h2>Trend Setter &amp; Mass Poster</h2>
+      <label>Post Variations (one per line — rotated across accounts so posts look natural)</label>
+      <textarea id="trendLines" placeholder="Example:&#10;Who else is outside tonight? #LagosWeekend&#10;Abuja vs Lagos who runs the night? #LagosWeekend&#10;Tonight is going to be a movie! #LagosWeekend"></textarea>
+
+      <div class="grid2">
+        <div>
+          <label>How Many Accounts Should Post</label>
+          <input id="trendCount" type="number" min="1" value="30" />
+        </div>
+        <div>
+          <label>Delay Between Posts (ms)</label>
+          <input id="trendDelay" type="number" min="0" value="300" />
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">
+        <input id="trendAutoBoost" type="checkbox" checked style="width:auto;margin:0" />
+        <span>Auto-boost each created post with Likes &amp; Re-gists from the pool</span>
+      </label>
+
+      <button class="btn btn-primary" id="trendBtn">Launch Trend Posts</button>
+      <div class="log" id="trendLog">Ready to post across your account pool.</div>
+    </div>
+
+    <!-- PANE 3: ACCOUNTS & ADD FRIENDS' ACCOUNTS -->
+    <div id="acctsPane" class="grid2 hidden">
+      <div class="card">
+        <h2>Add Friends' Accounts</h2>
+        <div class="sub" style="margin-bottom:8px">Paste <code>username password</code> (one per line). We'll log them in and add them to the studio pool.</div>
+        <textarea id="addAcctsInput" placeholder="username1 password123&#10;username2 password123"></textarea>
+        <button class="btn btn-primary" id="addAcctsBtn">Login &amp; Add Accounts</button>
+        <div class="log" id="addAcctsLog">Paste accounts above to add them.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">Pool (<span id="poolCountLbl">0</span>)</h2>
+          <button class="btn btn-sec" id="reloginBtn">↻ Re-check Sessions</button>
+        </div>
+        <div class="acct-grid" id="acctGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let readyCount = 98;
+
+    function extractPostId(raw) {
+      const m = String(raw || '').trim().match(/([a-f0-9]{20})/i);
+      return m ? m[1] : String(raw || '').trim();
+    }
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        ['boostPane', 'trendPane', 'acctsPane'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== t.dataset.pane);
+        });
+      });
+    });
+
+    document.querySelectorAll('#boostQuick .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#boostQuick .chip').forEach(x => x.classList.remove('on'));
+        c.classList.add('on');
+        document.getElementById('boostCount').value = c.dataset.c === 'all' ? readyCount : c.dataset.c;
+      });
+    });
+
+    async function loadAccounts() {
+      const r = await fetch('/api/gist100/accounts');
+      if (r.status === 401) { location.reload(); return; }
+      const d = await r.json();
+      readyCount = d.ready || 0;
+      document.getElementById('poolPill').textContent = `${readyCount}/${d.total} Ready`;
+      document.getElementById('poolCountLbl').textContent = `${readyCount}/${d.total}`;
+      if (document.querySelector('#boostQuick .chip.on')?.dataset.c === 'all') {
+        document.getElementById('boostCount').value = readyCount || d.total;
+      }
+      document.getElementById('acctGrid').innerHTML = (d.accounts || []).map(a =>
+        `<div class="acct-pill"><span>@${a.username}</span><span class="dot ${a.ok ? '' : 'bad'}"></span></div>`
+      ).join('');
+    }
+
+    async function loadFeed(sort = 'new') {
+      const list = document.getElementById('feedList');
+      list.innerHTML = '<div class="sub">Loading...</div>';
+      const r = await fetch('/api/gist100/feed?sort=' + sort);
+      const d = await r.json();
+      const posts = d.posts || [];
+      list.innerHTML = posts.map(p =>
+        `<div class="post" data-id="${p.id}">
+          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes||0} · 🔁 ${p.regists||0}</span></div>
+          <div class="post-body">${String(p.body||'').replace(/</g,'&lt;').slice(0,180)}</div>
+        </div>`
+      ).join('') || '<div class="sub">No posts found.</div>';
+      list.querySelectorAll('.post').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('postInput').value = el.dataset.id;
+        });
+      });
+    }
+
+    document.getElementById('boostBtn').addEventListener('click', async () => {
+      const postId = extractPostId(document.getElementById('postInput').value);
+      const mode = document.getElementById('boostMode').value;
+      const count = Math.max(1, Number(document.getElementById('boostCount').value) || readyCount);
+      if (!postId) { alert('Paste or select a Post ID first'); return; }
+      const btn = document.getElementById('boostBtn');
+      const log = document.getElementById('boostLog');
+      btn.disabled = true;
+      log.textContent = `Boosting ${postId} with up to ${count} accounts (${mode})...`;
+      try {
+        const r = await fetch('/api/gist100/boost', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ postId, mode, count })
+        });
+        const d = await r.json();
+        log.textContent = r.ok
+          ? `Done! Post ${d.postId}\nLikes: ${d.likesOk}/${d.used} · Re-gists: ${d.registsOk}/${d.used}\n\n${(d.errors||[]).slice(0,15).join('\n')}`
+          : (d.error || 'Failed');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('trendBtn').addEventListener('click', async () => {
+      const lines = document.getElementById('trendLines').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const count = Math.max(1, Number(document.getElementById('trendCount').value) || 10);
+      const delayMs = Math.max(0, Number(document.getElementById('trendDelay').value) || 0);
+      const autoBoost = document.getElementById('trendAutoBoost').checked;
+      if (!lines.length) { alert('Enter at least 1 post line'); return; }
+      const btn = document.getElementById('trendBtn');
+      const log = document.getElementById('trendLog');
+      btn.disabled = true;
+      log.textContent = `Posting across ${count} accounts...`;
+      try {
+        const r = await fetch('/api/gist100/trend', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ lines, count, delayMs, autoBoost })
+        });
+        const d = await r.json();
+        log.textContent = r.ok
+          ? `Trend Launch Complete!\nPosts created: ${d.posted}/${d.requested}\nAuto-boost likes: ${d.boostLikes || 0}, re-gists: ${d.boostRegists || 0}\n\n${(d.sampleIds||[]).map(x => '@' + x.username + ': ' + x.id).join('\n')}`
+          : (d.error || 'Failed');
+        loadFeed('new');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('addAcctsBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('addAcctsInput').value.trim();
+      if (!raw) return;
+      const btn = document.getElementById('addAcctsBtn');
+      const log = document.getElementById('addAcctsLog');
+      btn.disabled = true;
+      log.textContent = 'Logging into new accounts...';
+      try {
+        const r = await fetch('/api/gist100/accounts/add', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ raw })
+        });
+        const d = await r.json();
+        log.textContent = r.ok
+          ? `Added: ${d.added} · Updated: ${d.updated} · Failed: ${d.failed.length} · Total Pool: ${d.total}\n${d.failed.join('\n')}`
+          : (d.error || 'Failed');
+        if (r.ok) {
+          document.getElementById('addAcctsInput').value = '';
+          loadAccounts();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('reloginBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('reloginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Refreshing...';
+      try {
+        await fetch('/api/gist100/accounts/refresh', { method: 'POST' });
+        await loadAccounts();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Re-check Sessions';
+      }
+    });
+
+    document.getElementById('refreshPoolBtn').addEventListener('click', loadAccounts);
+    document.getElementById('feedNewBtn').addEventListener('click', () => loadFeed('new'));
+    document.getElementById('feedHotBtn').addEventListener('click', () => loadFeed('hot'));
+
+    loadAccounts();
+    loadFeed('new');
+  </script>
+</body>
+</html>

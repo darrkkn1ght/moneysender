@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gist Studio — Unlock</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      color: #0f172a; display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 380px; background: #fff;
+      border: 1px solid #e2e8f0; border-radius: 20px; padding: 26px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: #eef2ff; color: #4f46e5; font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.02em; }
+    p { margin: 0 0 18px; font-size: 0.9rem; color: #64748b; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      font-size: 1rem; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: #4f46e5; background: #fff; }
+    button {
+      width: 100%; padding: 13px; border: 0; border-radius: 12px;
+      background: #4f46e5; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .err { color: #dc2626; font-size: 0.86rem; margin-top: 10px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <form class="card" id="f">
+    <span class="badge">LAGOS GIST STUDIO</span>
+    <h1>Unlock Gist Studio</h1>
+    <p>Enter your MoneySender Admin Passcode to manage your accounts, boosts &amp; trends.</p>
+    <input id="code" type="password" placeholder="Admin Passcode" autocomplete="current-password" required />
+    <button type="submit">Unlock Studio</button>
+    <div class="err" id="err"></div>
+  </form>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('err');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ passcode: document.getElementById('code').value })
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent = d.error || 'Invalid passcode'; return; }
+        location.reload();
+      } catch (e2) {
+        err.textContent = e2.message;
+      }
+    });
+  </script>
+</body>
+</html>

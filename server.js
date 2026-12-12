@@ -6596,6 +6596,230 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
   res.json({ postId, total: sessions.length, likesOk, registsOk, details });
 });
 
+// -------------------------------------------------------------
+// Lagos Gist 100+ Studio (/gist100) — Mobile-First Light Theme
+// -------------------------------------------------------------
+async function loadGist100Pool() {
+  const arr = await getJsonSetting("gist100_accounts", []);
+  return Array.isArray(arr) ? arr : [];
+}
+
+async function saveGist100Pool(arr) {
+  await setJsonSetting("gist100_accounts", arr);
+}
+
+async function loginGist100Account(username, password) {
+  try {
+    const r = await fetch("https://lagoslife.app/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Mozilla/5.0" },
+      body: JSON.stringify({ username, password }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const cookie = (r.headers.getSetCookie?.() || []).map((c) => c.split(";")[0]).join("; ");
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && cookie) return { ok: true, cookie, uid: d?.user?.id || "" };
+    return { ok: false, error: d?.error || `HTTP ${r.status}` };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function gist100FetchWithRelogin(acc, bodyObj, poolDirtyRef) {
+  const call = (cookie) => fetch("https://lagoslife.app/api/gist", {
+    method: "POST",
+    headers: {
+      cookie,
+      "content-type": "application/json",
+      accept: "application/json",
+      origin: "https://lagoslife.app",
+      referer: "https://lagoslife.app/",
+      "user-agent": "Mozilla/5.0"
+    },
+    body: JSON.stringify(bodyObj),
+    signal: AbortSignal.timeout(12000)
+  });
+
+  let r = acc.cookie ? await call(acc.cookie).catch(() => null) : null;
+  if ((!r || r.status === 401) && acc.password) {
+    const rel = await loginGist100Account(acc.username, acc.password);
+    if (rel.ok) {
+      acc.cookie = rel.cookie;
+      if (rel.uid) acc.uid = rel.uid;
+      acc.ok = true;
+      poolDirtyRef.dirty = true;
+      r = await call(acc.cookie).catch(() => null);
+    } else {
+      acc.ok = false;
+      poolDirtyRef.dirty = true;
+    }
+  }
+  return r;
+}
+
+app.get("/gist100", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  if (checkAdminAuth(req)) {
+    return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100.html"));
+  }
+  return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100_login.html"));
+});
+
+app.get("/api/gist100/accounts", requireAdminAuth, async (req, res) => {
+  const pool = await loadGist100Pool();
+  const safe = pool.map((a) => ({ username: a.username, uid: a.uid || "", ok: Boolean(a.cookie && a.ok !== false) }));
+  res.json({ total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
+});
+
+app.post("/api/gist100/accounts/add", requireAdminAuth, async (req, res) => {
+  const raw = String(req.body?.raw || "");
+  const lines = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  if (!lines.length) return res.status(400).json({ error: "No accounts provided" });
+
+  const pool = await loadGist100Pool();
+  const byUser = new Map(pool.map((a) => [String(a.username || "").toLowerCase(), a]));
+  let added = 0;
+  let updated = 0;
+  const failed = [];
+
+  for (const line of lines) {
+    const parts = line.split(/[\s|:]+/).filter(Boolean);
+    if (parts.length < 2) { failed.push(`${line}: invalid format`); continue; }
+    const username = parts[0].replace(/^@/, "");
+    const password = parts[1];
+    const login = await loginGist100Account(username, password);
+    if (!login.ok) {
+      failed.push(`${username}: ${login.error}`);
+      continue;
+    }
+    const key = username.toLowerCase();
+    const rec = { username, password, uid: login.uid, cookie: login.cookie, ok: true };
+    if (byUser.has(key)) {
+      Object.assign(byUser.get(key), rec);
+      updated++;
+    } else {
+      pool.push(rec);
+      byUser.set(key, rec);
+      added++;
+    }
+  }
+
+  await saveGist100Pool(pool);
+  res.json({ added, updated, failed, total: pool.length });
+});
+
+app.post("/api/gist100/accounts/refresh", requireAdminAuth, async (req, res) => {
+  const pool = await loadGist100Pool();
+  const batchSize = 15;
+  for (let i = 0; i < pool.length; i += batchSize) {
+    await Promise.all(pool.slice(i, i + batchSize).map(async (a) => {
+      if (!a.password) return;
+      const login = await loginGist100Account(a.username, a.password);
+      if (login.ok) {
+        a.cookie = login.cookie;
+        if (login.uid) a.uid = login.uid;
+        a.ok = true;
+      } else {
+        a.ok = false;
+      }
+    }));
+  }
+  await saveGist100Pool(pool);
+  res.json({ total: pool.length, ready: pool.filter((a) => a.ok).length });
+});
+
+app.get("/api/gist100/feed", requireAdminAuth, async (req, res) => {
+  const sort = req.query.sort === "hot" ? "hot" : "new";
+  const pool = await loadGist100Pool();
+  const active = pool.find((a) => a.cookie && a.ok !== false) || pool[0];
+  try {
+    const r = await fetch(`https://lagoslife.app/api/gist?sort=${sort}`, {
+      headers: { ...(active?.cookie ? { cookie: active.cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const d = await r.json();
+    res.json({ posts: (d?.posts || []).slice(0, 25) });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/gist100/boost", requireAdminAuth, async (req, res) => {
+  const postId = String(req.body?.postId || "").trim();
+  const mode = String(req.body?.mode || "both");
+  const pool = await loadGist100Pool();
+  const ready = pool.filter((a) => a.cookie || a.password);
+  const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || ready.length)));
+  if (!postId) return res.status(400).json({ error: "postId required" });
+
+  const chosen = ready.slice(0, count);
+  const doLike = mode === "both" || mode === "like";
+  const doRegist = mode === "both" || mode === "regist";
+  const poolDirtyRef = { dirty: false };
+  let likesOk = 0;
+  let registsOk = 0;
+  const errors = [];
+
+  const batchSize = 20;
+  for (let i = 0; i < chosen.length; i += batchSize) {
+    await Promise.all(chosen.slice(i, i + batchSize).map(async (acc) => {
+      if (doLike) {
+        const r = await gist100FetchWithRelogin(acc, { action: "like", id: postId, on: true }, poolDirtyRef);
+        if (r && r.ok) likesOk++; else errors.push(`${acc.username}: like HTTP ${r?.status || 0}`);
+      }
+      if (doRegist) {
+        const r = await gist100FetchWithRelogin(acc, { action: "regist", id: postId, on: true }, poolDirtyRef);
+        if (r && r.ok) registsOk++; else errors.push(`${acc.username}: regist HTTP ${r?.status || 0}`);
+      }
+    }));
+  }
+
+  if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  res.json({ postId, used: chosen.length, likesOk, registsOk, errors });
+});
+
+app.post("/api/gist100/trend", requireAdminAuth, async (req, res) => {
+  const lines = Array.isArray(req.body?.lines) ? req.body.lines.map((s) => String(s || "").trim()).filter(Boolean) : [];
+  if (!lines.length) return res.status(400).json({ error: "At least one post line required" });
+  const delayMs = Math.min(5000, Math.max(0, Number(req.body?.delayMs) || 0));
+  const autoBoost = Boolean(req.body?.autoBoost);
+
+  const pool = await loadGist100Pool();
+  const ready = pool.filter((a) => a.cookie || a.password);
+  const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || 10)));
+  const chosen = ready.slice(0, count);
+  const poolDirtyRef = { dirty: false };
+  const created = [];
+
+  for (let i = 0; i < chosen.length; i++) {
+    const acc = chosen[i];
+    const text = lines[i % lines.length];
+    const r = await gist100FetchWithRelogin(acc, { action: "post", text, body: text }, poolDirtyRef);
+    if (r && r.ok) {
+      const d = await r.json().catch(() => ({}));
+      if (d?.post?.id) created.push({ id: d.post.id, username: acc.username });
+    }
+    if (delayMs > 0 && i < chosen.length - 1) await new Promise((res2) => setTimeout(res2, delayMs));
+  }
+
+  let boostLikes = 0;
+  let boostRegists = 0;
+  if (autoBoost && created.length) {
+    const boosters = ready.slice(0, Math.min(ready.length, 25));
+    for (const p of created.slice(0, 10)) {
+      await Promise.all(boosters.map(async (acc) => {
+        const rl = await gist100FetchWithRelogin(acc, { action: "like", id: p.id, on: true }, poolDirtyRef);
+        if (rl && rl.ok) boostLikes++;
+        const rr = await gist100FetchWithRelogin(acc, { action: "regist", id: p.id, on: true }, poolDirtyRef);
+        if (rr && rr.ok) boostRegists++;
+      }));
+    }
+  }
+
+  if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  res.json({ requested: chosen.length, posted: created.length, boostLikes, boostRegists, sampleIds: created.slice(0, 15) });
+});
+
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
 app.listen(PORT, "0.0.0.0", () => {
   console.log("==================================================");
