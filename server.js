@@ -6374,22 +6374,29 @@ app.get("/fleet20", (req, res) => {
 app.get("/api/fleet20/balances", requireAdminAuth, async (req, res) => {
   const accts = await loadFleet20Accounts();
   let grandTotal = 0;
-  const results = await Promise.all(accts.map(async (a) => {
-    if (!a.cookie) return { username: a.username, ok: false, money: 0, error: "NO_SESSION" };
-    try {
-      const r = await fetch("https://lagoslife.app/api/save", {
-        headers: { cookie: a.cookie, accept: "application/json", "user-agent": "Mozilla/5.0" },
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!r.ok) return { username: a.username, ok: false, money: 0, error: `HTTP_${r.status}` };
-      const d = await r.json();
-      const money = Number(d?.game?.money || 0);
-      grandTotal += money;
-      return { username: a.username, ok: true, money };
-    } catch {
-      return { username: a.username, ok: false, money: 0, error: "TIMEOUT" };
-    }
-  }));
+  const results = [];
+  const batchSize = 4;
+  for (let i = 0; i < accts.length; i += batchSize) {
+    const batch = await Promise.all(accts.slice(i, i + batchSize).map(async (a) => {
+      if (!a.cookie) return { username: a.username, ok: false, money: 0, error: "NO_SESSION" };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch("https://lagoslife.app/api/save", {
+            headers: { cookie: a.cookie, accept: "application/json", "user-agent": "Mozilla/5.0" },
+            signal: AbortSignal.timeout(20000)
+          });
+          if (!r.ok) return { username: a.username, ok: false, money: 0, error: `HTTP_${r.status}` };
+          const d = await r.json();
+          const money = Number(d?.game?.money || 0);
+          grandTotal += money;
+          return { username: a.username, ok: true, money };
+        } catch {
+          if (attempt === 1) return { username: a.username, ok: false, money: 0, error: "TIMEOUT" };
+        }
+      }
+    }));
+    results.push(...batch);
+  }
   res.json({ accounts: results, grandTotal });
 });
 
