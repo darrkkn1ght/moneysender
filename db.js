@@ -97,20 +97,20 @@ export async function initDb() {
       return;
     } catch (err) {
       console.error("⚠️ Postgres init failed, falling back to local JSON:", err.message);
-      if (pool) { try { await pool.end(); } catch {} }
+      if (pool) { try { await pool.end(); } catch { } }
       pool = null;
       dbMode = "local-json";
       // Keep retrying Neon Postgres in the background so a temporary cold-start/timeout doesn't trap the app in local-json
       setTimeout(() => {
         if (!pool && process.env.DATABASE_URL) {
           console.log("🔄 Retrying Neon Postgres connection...");
-          initDb().catch(() => {});
+          initDb().catch(() => { });
         }
       }, 60000);
     }
   }
 
-  await fs.mkdir(DATA_DIR, { recursive: true }).catch(() => {});
+  await fs.mkdir(DATA_DIR, { recursive: true }).catch(() => { });
   console.log("📁 Using local JSON fallback for receipts & settings (set DATABASE_URL for Neon Postgres).");
 }
 
@@ -124,7 +124,7 @@ async function readLocalJson(file, fallback) {
 }
 
 async function writeLocalJson(file, obj) {
-  await fs.mkdir(DATA_DIR, { recursive: true }).catch(() => {});
+  await fs.mkdir(DATA_DIR, { recursive: true }).catch(() => { });
   await fs.writeFile(file, JSON.stringify(obj, null, 2));
 }
 
@@ -286,6 +286,36 @@ export async function getAdminDailyStats() {
     allTime: sum(all),
     recent: all.sort((a, b) => Number(b.started_at || 0) - Number(a.started_at || 0)).slice(0, 15)
   };
+}
+
+export async function getJsonSetting(key, fallback = null) {
+  const k = String(key || "").trim();
+  if (!k) return fallback;
+  if (pool) {
+    const res = await pool.query(`SELECT value FROM ms_settings WHERE key = $1 LIMIT 1`, [k]);
+    if (!res.rows[0]) return fallback;
+    try { return JSON.parse(res.rows[0].value); } catch { return fallback; }
+  }
+  const s = await readLocalJson(SETTINGS_JSON, {});
+  return s[k] !== undefined ? s[k] : fallback;
+}
+
+export async function setJsonSetting(key, value) {
+  const k = String(key || "").trim();
+  if (!k) return value;
+  const serialized = JSON.stringify(value);
+  if (pool) {
+    await pool.query(
+      `INSERT INTO ms_settings (key, value) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [k, serialized]
+    );
+    return value;
+  }
+  const cur = await readLocalJson(SETTINGS_JSON, {});
+  cur[k] = value;
+  await writeLocalJson(SETTINGS_JSON, cur);
+  return value;
 }
 
 export async function getSiteSettings() {
@@ -615,7 +645,7 @@ export async function getFullAuditExport({ sinceHours = 0, limit = 5000 } = {}) 
     rawReceipts = recRes.rows || [];
     rawJobs = jobRes.rows.map((r) => {
       let parsed = null;
-      try { parsed = JSON.parse(r.job_json); } catch {}
+      try { parsed = JSON.parse(r.job_json); } catch { }
       return {
         job_id: r.job_id,
         username: r.username,

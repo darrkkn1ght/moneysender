@@ -25,7 +25,9 @@ import {
   listUserHistory,
   loadResumableJobs,
   loadLatestSessionByUser,
-  getFullAuditExport
+  getFullAuditExport,
+  getJsonSetting,
+  setJsonSetting
 } from "./db.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -6337,6 +6339,192 @@ async function resumeInterruptedJobsOnBoot() {
     console.error("⚠️ Failed to resume interrupted jobs on boot:", err.message);
   }
 }
+
+// -------------------------------------------------------------
+// Fleet 20 Equal-Split Vault (/fleet20)
+// -------------------------------------------------------------
+const FLEET20_USERS = [
+  "topetoluru", "topetoluru01", "tolusuprat", "tolarsupra", "ridayatun",
+  "assfatbeau", "assfatbeau1", "tolusupra1", "tolusupra2", "tolusupra3",
+  "tolusupra4", "tolusupra5", "tolusupra6", "tolusupra7", "tolusupra8",
+  "supratolu1", "supratolu2", "supratolu3", "supratolu4", "supratolu5"
+];
+
+let fleet20ActiveJob = null;
+
+async function loadFleet20Accounts() {
+  const rows = await Promise.all(FLEET20_USERS.map(async (u) => {
+    const sess = await loadLatestSessionByUser(u).catch(() => null);
+    const acc = sess?.account || null;
+    return { username: u, cookie: acc?.cookie || "", pin: acc?.pin || "4343", uid: acc?.uid || "" };
+  }));
+  return rows;
+}
+
+app.get("/fleet20", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  if (checkAdminAuth(req)) {
+    return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "fleet20.html"));
+  }
+  return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "fleet20_login.html"));
+});
+
+app.get("/api/fleet20/balances", requireAdminAuth, async (req, res) => {
+  const accts = await loadFleet20Accounts();
+  let grandTotal = 0;
+  const results = await Promise.all(accts.map(async (a) => {
+    if (!a.cookie) return { username: a.username, ok: false, money: 0, error: "NO_SESSION" };
+    try {
+      const r = await fetch("https://lagoslife.app/api/save", {
+        headers: { cookie: a.cookie, accept: "application/json", "user-agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!r.ok) return { username: a.username, ok: false, money: 0, error: `HTTP_${r.status}` };
+      const d = await r.json();
+      const money = Number(d?.game?.money || 0);
+      grandTotal += money;
+      return { username: a.username, ok: true, money };
+    } catch {
+      return { username: a.username, ok: false, money: 0, error: "TIMEOUT" };
+    }
+  }));
+  res.json({ accounts: results, grandTotal });
+});
+
+app.get("/api/fleet20/resolve", requireAdminAuth, async (req, res) => {
+  const q = String(req.query.q || "").trim().replace(/^@/, "");
+  if (!q) return res.status(400).json({ error: "Username required" });
+  const accts = await loadFleet20Accounts();
+  const withCookie = accts.find((a) => a.cookie);
+  if (!withCookie) return res.status(500).json({ error: "No fleet session available" });
+  try {
+    const r = await fetch(`https://lagoslife.app/api/players?q=${encodeURIComponent(q)}`, {
+      headers: { cookie: withCookie.cookie, accept: "application/json", "user-agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const d = await r.json();
+    const list = d?.players || [];
+    const exact = list.find((p) => String(p.username || "").toLowerCase() === q.toLowerCase()) || list[0];
+    if (!exact) return res.status(404).json({ error: "Player not found" });
+    res.json({ player: { id: exact.id, username: exact.username, name: exact.name || "" } });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get("/api/fleet20/status", requireAdminAuth, async (req, res) => {
+  const logs = await getJsonSetting("fleet20_logs", []);
+  res.json({ activeJob: fleet20ActiveJob, logs: Array.isArray(logs) ? logs : [] });
+});
+
+app.post("/api/fleet20/stop", requireAdminAuth, (req, res) => {
+  if (fleet20ActiveJob && fleet20ActiveJob.status === "RUNNING") {
+    fleet20ActiveJob.cancelled = true;
+    fleet20ActiveJob.status = "STOPPED";
+    fleet20ActiveJob.logs.push(`[${new Date().toLocaleTimeString()}] 🛑 Cancelled by user.`);
+  }
+  res.json({ ok: true });
+});
+
+app.post("/api/fleet20/send", requireAdminAuth, async (req, res) => {
+  if (fleet20ActiveJob && fleet20ActiveJob.status === "RUNNING") {
+    return res.status(409).json({ error: "A fleet send is already running. Stop it first." });
+  }
+  const toUid = String(req.body?.toUid || "").trim();
+  const toUsername = String(req.body?.toUsername || "").trim();
+  const totalAmount = Math.floor(Number(req.body?.totalAmount || 0));
+  const pin = String(req.body?.pin || "4343").trim();
+  if (!toUid || !totalAmount || totalAmount < 20) {
+    return res.status(400).json({ error: "Valid recipient and totalAmount (>= 20) required" });
+  }
+  const accts = (await loadFleet20Accounts()).filter((a) => a.cookie);
+  if (!accts.length) return res.status(400).json({ error: "No active fleet sessions found" });
+
+  const per = Math.floor(totalAmount / accts.length);
+  const rem = totalAmount % accts.length;
+  const job = {
+    id: "f20_" + Date.now(),
+    toUid,
+    toUsername,
+    totalAmount,
+    sentTotal: 0,
+    accountsCount: accts.length,
+    okAccounts: 0,
+    status: "RUNNING",
+    cancelled: false,
+    logs: [`[${new Date().toLocaleTimeString()}] 🚀 Starting ₦${totalAmount.toLocaleString()} -> @${toUsername} across ${accts.length} accounts (₦${per.toLocaleString()} each)`]
+  };
+  fleet20ActiveJob = job;
+
+  (async () => {
+    const CHUNK_MAX = 1_000_000_000_000;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    await Promise.all(accts.map(async (a, idx) => {
+      let remaining = per + (idx < rem ? 1 : 0);
+      let sentByAcct = 0;
+      let retries = 0;
+      while (remaining > 0 && !job.cancelled) {
+        const amt = Math.min(CHUNK_MAX, remaining);
+        try {
+          const sr = await fetch("https://lagoslife.app/api/send", {
+            method: "POST",
+            headers: {
+              cookie: a.cookie,
+              "content-type": "application/json",
+              accept: "application/json",
+              origin: "https://lagoslife.app",
+              referer: "https://lagoslife.app/",
+              "user-agent": "Mozilla/5.0"
+            },
+            body: JSON.stringify({ to: toUid, amount: amt, pin: pin || a.pin || "4343" }),
+            signal: AbortSignal.timeout(15000)
+          });
+          const txt = await sr.text();
+          let data = null;
+          try { data = JSON.parse(txt); } catch {}
+          if (sr.ok && data?.ok !== false) {
+            remaining -= amt;
+            sentByAcct += amt;
+            job.sentTotal += amt;
+            retries = 0;
+            if (remaining > 0 && !job.cancelled) await sleep(31000);
+            continue;
+          }
+          if (sr.status === 429 && retries < 5) {
+            retries++;
+            const waitMs = Math.max(5000, Number(data?.retryAfterMs || 31000)) + 600;
+            await sleep(waitMs);
+            continue;
+          }
+          job.logs.push(`[${a.username}] ❌ HTTP ${sr.status}: ${txt.slice(0, 100)}`);
+          break;
+        } catch (err) {
+          job.logs.push(`[${a.username}] ❌ ${err.message}`);
+          break;
+        }
+      }
+      if (remaining === 0) {
+        job.okAccounts += 1;
+        job.logs.push(`[${a.username}] ✅ Sent ₦${sentByAcct.toLocaleString()}`);
+      }
+    }));
+
+    if (!job.cancelled) {
+      job.status = job.okAccounts === job.accountsCount ? "COMPLETED" : "PARTIAL";
+    }
+    job.logs.push(`[${new Date().toLocaleTimeString()}] 🏁 Finished (${job.status}): ₦${job.sentTotal.toLocaleString()} / ₦${job.totalAmount.toLocaleString()}`);
+
+    const prevLogs = await getJsonSetting("fleet20_logs", []).catch(() => []);
+    const nextLogs = [
+      { at: Date.now(), status: job.status, toUsername, totalAmount, sentTotal: job.sentTotal, okAccounts: job.okAccounts, accountsCount: job.accountsCount },
+      ...(Array.isArray(prevLogs) ? prevLogs : [])
+    ].slice(0, 50);
+    await setJsonSetting("fleet20_logs", nextLogs).catch(() => {});
+  })();
+
+  res.json({ ok: true, jobId: job.id });
+});
 
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
 app.listen(PORT, "0.0.0.0", () => {

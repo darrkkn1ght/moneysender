@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet 20 Vault — Unlock</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0b0f19; color:#e5e7eb; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px; }
+    .card { width:100%; max-width:360px; background:#131a2a; border:1px solid #24304a; border-radius:16px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,.45); }
+    h1 { margin:0 0 8px; font-size:1.25rem; }
+    p { margin:0 0 16px; font-size:.9rem; color:#94a3b8; }
+    input { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:10px; border:1px solid #2c3a59; background:#0b0f19; color:#fff; font-size:1rem; margin-bottom:12px; }
+    button { width:100%; padding:12px; border:0; border-radius:10px; background:#22c55e; color:#052e16; font-weight:700; font-size:1rem; cursor:pointer; }
+    .err { color:#f87171; font-size:.85rem; margin-top:10px; min-height:18px; }
+  </style>
+</head>
+<body>
+  <form class="card" id="f">
+    <h1>20-Account Fleet Vault</h1>
+    <p>Enter your MoneySender Admin Passcode to unlock.</p>
+    <input id="code" type="password" placeholder="Admin Passcode" autocomplete="current-password" required />
+    <button type="submit">Unlock Vault</button>
+    <div class="err" id="err"></div>
+  </form>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('err');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ passcode: document.getElementById('code').value })
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent = d.error || 'Invalid passcode'; return; }
+        location.reload();
+      } catch (e2) {
+        err.textContent = e2.message;
+      }
+    });
+  </script>
+</body>
+</html>

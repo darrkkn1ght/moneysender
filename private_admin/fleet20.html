@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet 20 Equal Sender</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#131a2a; --line:#24304a; --txt:#e5e7eb; --muted:#94a3b8; --acc:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:16px; }
+    .wrap { max-width:980px; margin:0 auto; display:grid; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+    .top { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    h1 { margin:0; font-size:1.25rem; }
+    h2 { margin:0 0 12px; font-size:1.05rem; }
+    .muted { color:var(--muted); font-size:.86rem; }
+    .big { font-size:1.5rem; font-weight:800; color:var(--acc); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input { padding:11px 13px; border-radius:10px; border:1px solid #2c3a59; background:#0b0f19; color:#fff; font-size:.96rem; }
+    button { padding:11px 15px; border:0; border-radius:10px; font-weight:700; cursor:pointer; font-size:.94rem; }
+    .btn-primary { background:var(--acc); color:#052e16; }
+    .btn-sec { background:#1e293b; color:#e2e8f0; border:1px solid #334155; }
+    .btn-stop { background:var(--err); color:#fff; }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    .chip { padding:6px 12px; border-radius:999px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; font-size:.84rem; cursor:pointer; }
+    .preview { margin-top:12px; padding:12px; border-radius:12px; background:#0b0f19; border:1px solid #24304a; font-size:.9rem; line-height:1.5; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #1f2a44; }
+    th { color:var(--muted); font-weight:600; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.76rem; font-weight:700; }
+    .ok { background:rgba(34,197,94,.16); color:#4ade80; }
+    .bad { background:rgba(239,68,68,.16); color:#f87171; }
+    .run { background:rgba(245,158,11,.18); color:#fbbf24; }
+    .log-box { max-height:260px; overflow:auto; background:#0b0f19; border:1px solid #24304a; border-radius:10px; padding:10px; font-family:ui-monospace,monospace; font-size:.8rem; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card top">
+      <div>
+        <h1>20-Account Fleet Vault</h1>
+        <div class="muted">Live balances &amp; equal-split total sender</div>
+      </div>
+      <div class="row">
+        <div style="text-align:right">
+          <div class="muted">Grand Total (20 accts)</div>
+          <div class="big" id="grandTotal">Loading...</div>
+        </div>
+        <button class="btn-sec" id="refreshBtn">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Send Total Equally Across 20 Accounts</h2>
+      <div class="row">
+        <input id="targetInput" type="text" placeholder="@username (e.g. aremocash01)" style="flex:1;min-width:200px" />
+        <button class="btn-sec" id="lookupBtn">Lookup Player</button>
+        <input id="amountInput" type="text" placeholder="Total (e.g. 10T, 15T, 2T)" style="width:180px" />
+        <input id="pinInput" type="password" value="4343" placeholder="PIN" style="width:95px" />
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" data-amt="2T">2T Total</button>
+        <button type="button" class="chip" data-amt="5T">5T Total</button>
+        <button type="button" class="chip" data-amt="10T">10T Total</button>
+        <button type="button" class="chip" data-amt="15T">15T Total</button>
+        <button type="button" class="chip" data-amt="20T">20T Total</button>
+        <button type="button" class="chip" data-amt="40T">40T Total</button>
+      </div>
+      <div class="preview" id="previewBox">Enter a recipient and total amount to see the exact split.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn-primary" id="sendBtn" disabled>Send Total Equally</button>
+        <button class="btn-stop" id="stopBtn" style="display:none">Stop Active Send</button>
+      </div>
+    </div>
+
+    <div class="card" id="activeCard" style="display:none">
+      <div class="top">
+        <h2 style="margin:0">Active Transfer</h2>
+        <span class="pill run" id="activeBadge">RUNNING</span>
+      </div>
+      <div class="muted" id="activeMeta" style="margin:8px 0"></div>
+      <div class="log-box" id="activeLog"></div>
+    </div>
+
+    <div class="card">
+      <h2>20 Accounts</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>#</th><th>Username</th><th>Session</th><th class="num">Balance (₦)</th></tr></thead>
+          <tbody id="acctRows"><tr><td colspan="4" class="muted">Loading balances...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Fleet Logs</h2>
+      <div class="log-box" id="historyLog">No fleet sends logged yet.</div>
+    </div>
+  </div>
+
+  <script>
+    let resolvedTarget = null;
+    let activeCount = 20;
+    let pollTimer = null;
+
+    function parseAmount(raw) {
+      const s = String(raw || '').trim().toUpperCase().replace(/,/g, '');
+      const m = s.match(/^(\d+(?:\.\d+)?)\s*([KMBT]?)$/);
+      if (!m) return 0;
+      const mult = { '': 1, K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[m[2]];
+      return Math.floor(Number(m[1]) * mult);
+    }
+
+    function fmt(n) { return '₦' + Number(n || 0).toLocaleString(); }
+
+    function updatePreview() {
+      const total = parseAmount(document.getElementById('amountInput').value);
+      const box = document.getElementById('previewBox');
+      const btn = document.getElementById('sendBtn');
+      if (!resolvedTarget) {
+        box.innerHTML = '1) Click <b>Lookup Player</b> to verify the exact recipient.<br>2) Enter total amount (e.g. <b>10T</b>, <b>15T</b>, <b>2T</b>).';
+        btn.disabled = true;
+        return;
+      }
+      if (!total || total < 20) {
+        box.innerHTML = `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''})<br>Enter a valid total amount (minimum ₦20).`;
+        btn.disabled = true;
+        return;
+      }
+      const per = Math.floor(total / activeCount);
+      const rem = total % activeCount;
+      const rounds = Math.ceil((per + (rem ? 1 : 0)) / 1e12);
+      box.innerHTML =
+        `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''}, ID: <code>${resolvedTarget.id}</code>)<br>` +
+        `Total to send: <b>${fmt(total)}</b><br>` +
+        `Split equally across <b>${activeCount}</b> accounts: <b>${fmt(per)}</b> each` +
+        (rem ? ` (+₦1 on first ${rem} accounts)` : '') +
+        ` · Est. rounds: <b>${rounds}</b> (~${rounds === 1 ? '2s' : ((rounds - 1) * 31 + 3) + 's'})`;
+      btn.disabled = false;
+    }
+
+    async function loadBalances() {
+      document.getElementById('refreshBtn').disabled = true;
+      try {
+        const r = await fetch('/api/fleet20/balances');
+        if (r.status === 401) { location.reload(); return; }
+        const d = await r.json();
+        document.getElementById('grandTotal').textContent = fmt(d.grandTotal || 0);
+        const rows = (d.accounts || []);
+        const ready = rows.filter(a => a.ok).length;
+        if (ready > 0) activeCount = ready;
+        document.getElementById('acctRows').innerHTML = rows.map((a, i) =>
+          `<tr><td>${i + 1}</td><td>@${a.username}</td><td><span class="pill ${a.ok ? 'ok' : 'bad'}">${a.ok ? 'READY' : (a.error || 'ERR')}</span></td><td class="num">${a.ok ? Number(a.money).toLocaleString() : '-'}</td></tr>`
+        ).join('');
+        updatePreview();
+      } finally {
+        document.getElementById('refreshBtn').disabled = false;
+      }
+    }
+
+    async function loadStatus() {
+      const r = await fetch('/api/fleet20/status');
+      if (!r.ok) return;
+      const d = await r.json();
+      const job = d.activeJob;
+      const card = document.getElementById('activeCard');
+      const stopBtn = document.getElementById('stopBtn');
+      if (job) {
+        card.style.display = 'block';
+        document.getElementById('activeBadge').textContent = job.status;
+        document.getElementById('activeMeta').textContent = `@${job.toUsername} — Sent ${fmt(job.sentTotal)} / ${fmt(job.totalAmount)}`;
+        document.getElementById('activeLog').textContent = (job.logs || []).join('\n');
+        stopBtn.style.display = job.status === 'RUNNING' ? 'inline-block' : 'none';
+        if (job.status !== 'RUNNING' && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          loadBalances();
+        }
+      } else {
+        stopBtn.style.display = 'none';
+      }
+      const hist = d.logs || [];
+      document.getElementById('historyLog').textContent = hist.length
+        ? hist.map(h => `[${new Date(h.at).toLocaleString()}] ${h.status} | @${h.toUsername} | ${fmt(h.sentTotal)} / ${fmt(h.totalAmount)} (${h.okAccounts}/${h.accountsCount} accts)`).join('\n')
+        : 'No fleet sends logged yet.';
+    }
+
+    document.getElementById('lookupBtn').addEventListener('click', async () => {
+      const q = document.getElementById('targetInput').value.trim().replace(/^@/, '');
+      if (!q) return;
+      const r = await fetch('/api/fleet20/resolve?q=' + encodeURIComponent(q));
+      const d = await r.json();
+      if (!r.ok || !d.player) {
+        resolvedTarget = null;
+        alert(d.error || 'Player not found');
+      } else {
+        resolvedTarget = d.player;
+      }
+      updatePreview();
+    });
+
+    document.getElementById('targetInput').addEventListener('input', () => { resolvedTarget = null; updatePreview(); });
+    document.getElementById('amountInput').addEventListener('input', updatePreview);
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+      document.getElementById('amountInput').value = c.dataset.amt;
+      updatePreview();
+    }));
+
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+      const totalAmount = parseAmount(document.getElementById('amountInput').value);
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!resolvedTarget || !totalAmount) return;
+      const per = Math.floor(totalAmount / activeCount);
+      if (!confirm(`Confirm Equal Fleet Send?\n\nTo: @${resolvedTarget.username} (${resolvedTarget.name || ''})\nTotal: ${fmt(totalAmount)}\nPer account (${activeCount}): ${fmt(per)}`)) return;
+      const r = await fetch('/api/fleet20/send', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ toUid: resolvedTarget.id, toUsername: resolvedTarget.username, toName: resolvedTarget.name || '', totalAmount, pin })
+      });
+      const d = await r.json();
+      if (!r.ok) { alert(d.error || 'Failed to start'); return; }
+      if (!pollTimer) pollTimer = setInterval(loadStatus, 1500);
+      loadStatus();
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', async () => {
+      await fetch('/api/fleet20/stop', { method: 'POST' });
+      loadStatus();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadBalances);
+    loadBalances();
+    loadStatus();
+    pollTimer = setInterval(loadStatus, 3000);
+  </script>
+</body>
+</html>
