@@ -31,12 +31,12 @@
       font-weight: 700; font-size: 0.84rem;
     }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: flex; gap: 6px; overflow-x: auto;
       background: #e9eef6; padding: 5px; border-radius: 14px;
     }
     .tab {
-      border: 0; background: transparent; color: #475569; font-weight: 700;
-      padding: 11px 8px; border-radius: 10px; font-size: 0.88rem; cursor: pointer;
+      flex: 1; min-width: 82px; border: 0; background: transparent; color: #475569; font-weight: 700;
+      padding: 10px 8px; border-radius: 10px; font-size: 0.84rem; cursor: pointer; white-space: nowrap;
     }
     .tab.active { background: #fff; color: var(--acc); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
     .card {
@@ -105,8 +105,10 @@
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab active" data-pane="boostPane">Boost Post</button>
-      <button type="button" class="tab" data-pane="trendPane">Trend Setter</button>
+      <button type="button" class="tab active" data-pane="boostPane">Gist Boost</button>
+      <button type="button" class="tab" data-pane="vgramPane">Vgram</button>
+      <button type="button" class="tab" data-pane="followPane">Followers</button>
+      <button type="button" class="tab" data-pane="trendPane">Trends</button>
       <button type="button" class="tab" data-pane="acctsPane">Accounts</button>
     </div>
 
@@ -161,15 +163,67 @@
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h2 style="margin:0">Live Lagos Gist Feed</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Live Feed &amp; User Search</h2>
           <div style="display:flex;gap:6px">
             <button class="btn btn-sec" data-sort="new" id="feedNewBtn">New</button>
             <button class="btn btn-sec" data-sort="hot" id="feedHotBtn">Hot</button>
+            <button class="btn btn-sec" data-sort="vgram" id="feedVgramBtn">Vgram</button>
           </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <input id="userSearchInput" type="text" placeholder="Search @username to see all their posts..." style="flex:1" />
+          <button class="btn btn-sec" id="userSearchBtn">Find Posts</button>
         </div>
         <div class="feed-list" id="feedList"><div class="sub">Loading posts...</div></div>
       </div>
+    </div>
+
+    <!-- PANE: VGRAM BOOST -->
+    <div id="vgramPane" class="grid2 hidden">
+      <div class="card">
+        <h2>Vgram Likes &amp; Comments</h2>
+        <label>Vgram Post ID or URL</label>
+        <input id="vgramPostInput" type="text" placeholder="Paste Vgram Post ID or tap a Vgram post →" />
+        <label>Accounts to Use</label>
+        <input id="vgramCount" type="number" min="1" value="100" />
+        <label>Optional Comments (one per line, rotated)</label>
+        <textarea id="vgramComments" placeholder="Fire 🔥🔥&#10;Too clean!&#10;Omo!! 🙌"></textarea>
+        <button class="btn btn-pink" id="vgramBoostBtn">Boost Vgram Post</button>
+        <div class="log" id="vgramLog">Ready. Select a Vgram post or paste its ID.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">Live Vgram Feed (Everyone)</h2>
+          <button class="btn btn-sec" id="vgramFeedBtn">↻ Refresh Vgram</button>
+        </div>
+        <div class="feed-list" id="vgramFeedList"><div class="sub">Click Refresh Vgram or open tab...</div></div>
+      </div>
+    </div>
+
+    <!-- PANE: FOLLOWERS BOOST -->
+    <div id="followPane" class="card hidden">
+      <h2>Lagos Gist Follower Booster</h2>
+      <div class="grid2">
+        <div>
+          <label>Target @username</label>
+          <input id="followUserInput" type="text" placeholder="e.g. milespete" />
+        </div>
+        <div>
+          <label>Number of Followers to Send</label>
+          <input id="followCount" type="number" min="1" value="100" />
+        </div>
+      </div>
+      <div class="chips" id="followQuick">
+        <button type="button" class="chip" data-fc="25">25</button>
+        <button type="button" class="chip" data-fc="50">50</button>
+        <button type="button" class="chip" data-fc="100">100</button>
+        <button type="button" class="chip" data-fc="250">250</button>
+        <button type="button" class="chip on" data-fc="all">All Ready</button>
+      </div>
+      <button class="btn btn-primary" id="followBtn">Boost Followers</button>
+      <div class="log" id="followLog">Ready. Enter any @username to boost their Lagos Gist followers.</div>
     </div>
 
     <!-- PANE 2: TREND SETTER & MASS POST -->
@@ -230,9 +284,10 @@
       t.addEventListener('click', () => {
         document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
         t.classList.add('active');
-        ['boostPane', 'trendPane', 'acctsPane'].forEach(id => {
+        ['boostPane', 'vgramPane', 'followPane', 'trendPane', 'acctsPane'].forEach(id => {
           document.getElementById(id).classList.toggle('hidden', id !== t.dataset.pane);
         });
+        if (t.dataset.pane === 'vgramPane') loadVgramFeed();
       });
     });
 
@@ -259,22 +314,47 @@
       ).join('');
     }
 
-    async function loadFeed(sort = 'new') {
+    async function loadFeed(sort = 'new', username = '') {
       const list = document.getElementById('feedList');
       list.innerHTML = '<div class="sub">Loading...</div>';
-      const r = await fetch('/api/gist100/feed?sort=' + sort);
+      const qs = username ? `username=${encodeURIComponent(username)}` : `sort=${encodeURIComponent(sort)}`;
+      const r = await fetch('/api/gist100/feed?' + qs);
+      const d = await r.json();
+      if (!r.ok) { list.innerHTML = `<div class="sub">${d.error || 'Error'}</div>`; return; }
+      const posts = d.posts || [];
+      list.innerHTML = (d.player ? `<div class="sub" style="margin-bottom:6px">Showing ${posts.length} post(s) for <b>@${d.player.username}</b></div>` : '') +
+        (posts.map(p =>
+          `<div class="post" data-id="${p.id}" data-plat="${p.platform || 'gist'}">
+            <div class="post-top"><b>@${p.username} <span class="sub">[${(p.platform||'gist').toUpperCase()}]</span></b><span class="sub">❤️ ${p.likes||0} · 🔁 ${p.regists||0}</span></div>
+            <div class="post-body">${String(p.body||'').replace(/</g,'&lt;').slice(0,180)}</div>
+          </div>`
+        ).join('') || '<div class="sub">No posts found.</div>');
+      list.querySelectorAll('.post').forEach(el => {
+        el.addEventListener('click', () => {
+          if (el.dataset.plat === 'vgram') {
+            document.getElementById('vgramPostInput').value = el.dataset.id;
+            document.querySelector('.tab[data-pane="vgramPane"]').click();
+          } else {
+            document.getElementById('postInput').value = el.dataset.id;
+          }
+        });
+      });
+    }
+
+    async function loadVgramFeed() {
+      const list = document.getElementById('vgramFeedList');
+      list.innerHTML = '<div class="sub">Loading Vgram...</div>';
+      const r = await fetch('/api/gist100/feed?sort=vgram');
       const d = await r.json();
       const posts = d.posts || [];
       list.innerHTML = posts.map(p =>
         `<div class="post" data-id="${p.id}">
-          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes||0} · 🔁 ${p.regists||0}</span></div>
+          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes||0} · 💬 ${p.regists||0}</span></div>
           <div class="post-body">${String(p.body||'').replace(/</g,'&lt;').slice(0,180)}</div>
         </div>`
-      ).join('') || '<div class="sub">No posts found.</div>';
+      ).join('') || '<div class="sub">No Vgram posts found.</div>';
       list.querySelectorAll('.post').forEach(el => {
-        el.addEventListener('click', () => {
-          document.getElementById('postInput').value = el.dataset.id;
-        });
+        el.addEventListener('click', () => { document.getElementById('vgramPostInput').value = el.dataset.id; });
       });
     }
 
@@ -306,10 +386,18 @@
       prBtn.dataset.action = isPaused ? 'resume' : 'pause';
 
       const logText = (job.logs || []).slice(-12).join('\n');
+      const titleMap = { trend: 'Trend Setter', boost: 'Post Boost', vgram: 'Vgram Boost', follow: 'Follower Boost' };
+      document.getElementById('jobTitle').textContent = `${titleMap[job.type] || 'Job'} — ${job.status} (${pct}%)`;
       if (job.type === 'boost') {
         document.getElementById('boostLog').textContent =
           `Status: ${job.status} (${pct}%)\nLikes: ${job.likesOk} · Re-gists: ${job.registsOk}\n\n${logText}` +
           ((job.errors || []).length ? `\n\nErrors:\n${job.errors.slice(0,10).join('\n')}` : '');
+      } else if (job.type === 'vgram') {
+        document.getElementById('vgramLog').textContent =
+          `Status: ${job.status} (${pct}%)\nVgram Likes: ${job.likesOk} · Comments: ${job.registsOk}\n\n${logText}`;
+      } else if (job.type === 'follow') {
+        document.getElementById('followLog').textContent =
+          `Status: ${job.status} (${pct}%)\nFollowed: ${job.likesOk}/${job.total}\n\n${logText}`;
       } else {
         document.getElementById('trendLog').textContent =
           `Status: ${job.status} (${pct}%)\nPosts: ${job.posted} · Auto-boost ❤️ ${job.likesOk} · 🔁 ${job.registsOk}\n\n${logText}`;
@@ -320,6 +408,8 @@
         jobTimer = null;
         document.getElementById('boostBtn').disabled = false;
         document.getElementById('trendBtn').disabled = false;
+        if (document.getElementById('vgramBoostBtn')) document.getElementById('vgramBoostBtn').disabled = false;
+        if (document.getElementById('followBtn')) document.getElementById('followBtn').disabled = false;
         if (job.type === 'trend') loadFeed('new');
       }
     }
@@ -418,6 +508,51 @@
     document.getElementById('refreshPoolBtn').addEventListener('click', loadAccounts);
     document.getElementById('feedNewBtn').addEventListener('click', () => loadFeed('new'));
     document.getElementById('feedHotBtn').addEventListener('click', () => loadFeed('hot'));
+    document.getElementById('feedVgramBtn').addEventListener('click', () => loadFeed('vgram'));
+    document.getElementById('userSearchBtn').addEventListener('click', () => {
+      const u = document.getElementById('userSearchInput').value.trim();
+      if (u) loadFeed('new', u);
+    });
+    document.getElementById('vgramFeedBtn').addEventListener('click', loadVgramFeed);
+
+    document.querySelectorAll('#followQuick .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#followQuick .chip').forEach(x => x.classList.remove('on'));
+        c.classList.add('on');
+        document.getElementById('followCount').value = c.dataset.fc === 'all' ? readyCount : c.dataset.fc;
+      });
+    });
+
+    document.getElementById('vgramBoostBtn').addEventListener('click', async () => {
+      const postId = extractPostId(document.getElementById('vgramPostInput').value);
+      const count = Math.max(1, Number(document.getElementById('vgramCount').value) || 100);
+      const comments = document.getElementById('vgramComments').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!postId) { alert('Paste or select a Vgram Post ID first'); return; }
+      document.getElementById('vgramBoostBtn').disabled = true;
+      const r = await fetch('/api/gist100/vgram-boost', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ postId, count, comments })
+      });
+      const d = await r.json();
+      if (!r.ok) { document.getElementById('vgramLog').textContent = d.error || 'Failed'; document.getElementById('vgramBoostBtn').disabled = false; return; }
+      if (!jobTimer) jobTimer = setInterval(pollJob, 700);
+      pollJob();
+    });
+
+    document.getElementById('followBtn').addEventListener('click', async () => {
+      const username = document.getElementById('followUserInput').value.trim().replace(/^@/, '');
+      const count = Math.max(1, Number(document.getElementById('followCount').value) || readyCount);
+      if (!username) { alert('Enter a @username first'); return; }
+      document.getElementById('followBtn').disabled = true;
+      const r = await fetch('/api/gist100/follow', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username, count })
+      });
+      const d = await r.json();
+      if (!r.ok) { document.getElementById('followLog').textContent = d.error || 'Failed'; document.getElementById('followBtn').disabled = false; return; }
+      if (!jobTimer) jobTimer = setInterval(pollJob, 700);
+      pollJob();
+    });
 
     loadAccounts();
     loadFeed('new');

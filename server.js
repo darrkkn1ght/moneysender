@@ -6762,16 +6762,51 @@ app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) =
 });
 
 app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
-  const sort = req.query.sort === "hot" ? "hot" : "new";
+  const sort = String(req.query.sort || "new");
+  const qUser = String(req.query.username || "").trim().replace(/^@/, "");
   const pool = await loadGist100Pool();
   const active = pool.find((a) => a.cookie && a.ok !== false) || pool[0];
+  const headers = { ...(active?.cookie ? { cookie: active.cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" };
   try {
-    const r = await fetch(`https://lagoslife.app/api/gist?sort=${sort}`, {
-      headers: { ...(active?.cookie ? { cookie: active.cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" },
-      signal: AbortSignal.timeout(10000)
-    });
+    if (qUser) {
+      const pr = await fetch(`https://lagoslife.app/api/players?q=${encodeURIComponent(qUser)}`, { headers, signal: AbortSignal.timeout(10000) });
+      const pd = await pr.json().catch(() => ({}));
+      const match = (pd?.players || []).find((p) => String(p.username || "").toLowerCase() === qUser.toLowerCase()) || (pd?.players || [])[0];
+      if (!match) return res.status(404).json({ error: `Player @${qUser} not found` });
+
+      const [gr, vr] = await Promise.all([
+        fetch(`https://lagoslife.app/api/gist?tab=profile&user=${encodeURIComponent(match.id)}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null),
+        fetch("https://lagoslife.app/api/vgram?view=everyone", { headers, signal: AbortSignal.timeout(10000) }).catch(() => null)
+      ]);
+      const gd = gr ? await gr.json().catch(() => ({})) : {};
+      const vd = vr ? await vr.json().catch(() => ({})) : {};
+      const gistPosts = (gd?.posts || [])
+        .filter((p) => String(p.userId || "") === match.id || String(p.username || "").toLowerCase() === match.username.toLowerCase())
+        .map((p) => ({ ...p, platform: "gist" }));
+      const vgramPosts = (vd?.everyone || [])
+        .filter((p) => String(p.userId || "") === match.id || String(p.username || "").toLowerCase() === match.username.toLowerCase())
+        .map((p) => ({ id: p.id, username: p.username, body: p.caption || p.text || p.note || "(Vgram photo post)", likes: p.likes || 0, regists: p.comments || 0, platform: "vgram" }));
+      return res.json({ player: { id: match.id, username: match.username, name: match.name || "" }, posts: [...gistPosts, ...vgramPosts] });
+    }
+
+    if (sort === "vgram") {
+      const vr = await fetch("https://lagoslife.app/api/vgram?view=everyone", { headers, signal: AbortSignal.timeout(10000) });
+      const vd = await vr.json().catch(() => ({}));
+      const posts = (vd?.everyone || []).slice(0, 30).map((p) => ({
+        id: p.id,
+        username: p.username,
+        body: p.caption || p.text || p.note || "(Vgram photo post)",
+        likes: p.likes || 0,
+        regists: p.comments || 0,
+        platform: "vgram"
+      }));
+      return res.json({ posts });
+    }
+
+    const gSort = sort === "hot" ? "hot" : "new";
+    const r = await fetch(`https://lagoslife.app/api/gist?sort=${gSort}`, { headers, signal: AbortSignal.timeout(10000) });
     const d = await r.json();
-    res.json({ posts: (d?.posts || []).slice(0, 25) });
+    res.json({ posts: (d?.posts || []).slice(0, 25).map((p) => ({ ...p, platform: "gist" })) });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -6981,6 +7016,152 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
   })();
 
   res.json({ ok: true, job });
+});
+
+app.post("/api/gist100/vgram-boost", requireGist100Auth, async (req, res) => {
+  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+    return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
+  }
+  const postId = String(req.body?.postId || "").trim();
+  const comments = Array.isArray(req.body?.comments) ? req.body.comments.map((s) => String(s || "").trim()).filter(Boolean) : [];
+  if (!postId) return res.status(400).json({ error: "Vgram postId required" });
+
+  const pool = await loadGist100Pool();
+  const ready = pool.filter((a) => a.cookie || a.password);
+  const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || ready.length)));
+  const chosen = ready.slice(0, count);
+  const job = {
+    id: "g100v_" + Date.now(),
+    type: "vgram",
+    postId,
+    status: "RUNNING",
+    phase: `Vgram boosting 0/${chosen.length}`,
+    paused: false,
+    stopped: false,
+    done: 0,
+    total: chosen.length,
+    likesOk: 0,
+    registsOk: 0,
+    posted: 0,
+    errors: [],
+    sampleIds: [],
+    logs: [`[${new Date().toLocaleTimeString()}] Starting Vgram boost on ${postId} (${chosen.length} accounts)`]
+  };
+  gist100ActiveJob = job;
+
+  (async () => {
+    const pushLog = (msg) => {
+      job.logs.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+      if (job.logs.length > 40) job.logs.shift();
+    };
+    const callVgram = async (acc, bodyObj, poolDirtyRef) => {
+      const doPost = (cookie) => fetch("https://lagoslife.app/api/vgram", {
+        method: "POST",
+        headers: { cookie, "content-type": "application/json", accept: "application/json", origin: "https://lagoslife.app", referer: "https://lagoslife.app/", "user-agent": "Mozilla/5.0" },
+        body: JSON.stringify(bodyObj),
+        signal: AbortSignal.timeout(12000)
+      });
+      let r = acc.cookie ? await doPost(acc.cookie).catch(() => null) : null;
+      if ((!r || r.status === 401) && acc.password) {
+        const rel = await loginGist100Account(acc.username, acc.password);
+        if (rel.ok) { acc.cookie = rel.cookie; acc.ok = true; poolDirtyRef.dirty = true; r = await doPost(acc.cookie).catch(() => null); }
+      }
+      return r;
+    };
+
+    const poolDirtyRef = { dirty: false };
+    const batchSize = 10;
+    for (let i = 0; i < chosen.length; i += batchSize) {
+      await waitWhilePaused(job);
+      if (job.stopped) break;
+      await Promise.all(chosen.slice(i, i + batchSize).map(async (acc, bIdx) => {
+        if (job.stopped) return;
+        const rl = await callVgram(acc, { a: "like", id: postId }, poolDirtyRef);
+        if (rl && rl.ok) job.likesOk++;
+        if (comments.length && !job.stopped) {
+          const text = comments[(i + bIdx) % comments.length];
+          const rc = await callVgram(acc, { a: "comment", id: postId, text }, poolDirtyRef);
+          if (rc && rc.ok) job.registsOk++;
+        }
+        job.done++;
+      }));
+      job.phase = `Vgram ${job.done}/${job.total}`;
+      pushLog(`Batch ${job.done}/${job.total} (❤️ ${job.likesOk} · 💬 ${job.registsOk})`);
+    }
+    job.status = job.stopped ? "STOPPED" : "COMPLETED";
+    job.phase = `${job.status} (${job.done}/${job.total})`;
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  })();
+
+  res.json({ ok: true, job });
+});
+
+app.post("/api/gist100/follow", requireGist100Auth, async (req, res) => {
+  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+    return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
+  }
+  const targetUser = String(req.body?.username || "").trim().replace(/^@/, "");
+  if (!targetUser) return res.status(400).json({ error: "username required" });
+
+  const pool = await loadGist100Pool();
+  const ready = pool.filter((a) => a.cookie || a.password);
+  const active = ready.find((a) => a.cookie) || ready[0];
+  if (!active) return res.status(400).json({ error: "No active accounts in pool" });
+
+  const pr = await fetch(`https://lagoslife.app/api/players?q=${encodeURIComponent(targetUser)}`, {
+    headers: { cookie: active.cookie, accept: "application/json" },
+    signal: AbortSignal.timeout(10000)
+  }).catch(() => null);
+  const pd = pr ? await pr.json().catch(() => ({})) : {};
+  const match = (pd?.players || []).find((p) => String(p.username || "").toLowerCase() === targetUser.toLowerCase()) || (pd?.players || [])[0];
+  if (!match) return res.status(404).json({ error: `Player @${targetUser} not found` });
+
+  const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || ready.length)));
+  const chosen = ready.slice(0, count);
+  const job = {
+    id: "g100f_" + Date.now(),
+    type: "follow",
+    postId: match.id,
+    status: "RUNNING",
+    phase: `Following @${match.username} 0/${chosen.length}`,
+    paused: false,
+    stopped: false,
+    done: 0,
+    total: chosen.length,
+    likesOk: 0,
+    registsOk: 0,
+    posted: 0,
+    errors: [],
+    sampleIds: [],
+    logs: [`[${new Date().toLocaleTimeString()}] Following @${match.username} (${match.id}) with ${chosen.length} accounts`]
+  };
+  gist100ActiveJob = job;
+
+  (async () => {
+    const pushLog = (msg) => {
+      job.logs.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+      if (job.logs.length > 40) job.logs.shift();
+    };
+    const poolDirtyRef = { dirty: false };
+    const batchSize = 15;
+    for (let i = 0; i < chosen.length; i += batchSize) {
+      await waitWhilePaused(job);
+      if (job.stopped) break;
+      await Promise.all(chosen.slice(i, i + batchSize).map(async (acc) => {
+        if (job.stopped) return;
+        const r = await gist100FetchWithRelogin(acc, { action: "follow", id: match.id, on: true }, poolDirtyRef);
+        if (r && r.ok) job.likesOk++; else if (job.errors.length < 30) job.errors.push(`${acc.username}: follow HTTP ${r?.status || 0}`);
+        job.done++;
+      }));
+      job.phase = `Followed @${match.username}: ${job.likesOk}/${job.total}`;
+      pushLog(`Batch ${job.done}/${job.total} (👥 ${job.likesOk} followed)`);
+    }
+    job.status = job.stopped ? "STOPPED" : "COMPLETED";
+    job.phase = `${job.status} (${job.likesOk}/${job.total} followed)`;
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+  })();
+
+  res.json({ ok: true, job, player: { id: match.id, username: match.username } });
 });
 
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
