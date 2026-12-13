@@ -307,6 +307,7 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <span class="stat-pill" id="poolPill">Loading...</span>
+        <button class="btn btn-sec hidden" id="setPassBtn">🔑 Set Password</button>
         <button class="btn btn-sec" id="refreshPoolBtn">↻ Refresh</button>
       </div>
     </div>
@@ -518,6 +519,9 @@
       readyCount = d.ready || 0;
       document.getElementById('poolPill').textContent = `${readyCount}/${d.total} Ready`;
       document.getElementById('poolCountLbl').textContent = `${readyCount}/${d.total}`;
+      if (d.scope === 'vip1000') {
+        document.getElementById('setPassBtn').classList.remove('hidden');
+      }
       if (document.querySelector('#boostQuick .chip.on')?.dataset.c === 'all') {
         document.getElementById('boostCount').value = readyCount || d.total;
       }
@@ -769,6 +773,19 @@
     loadAccounts();
     loadFeed('new');
     pollJob();
+
+    document.getElementById('setPassBtn').addEventListener('click', async () => {
+      const next = prompt('Enter your new custom passcode (minimum 4 characters):');
+      if (!next) return;
+      const r = await fetch('/api/gist100/set-passcode', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ newPasscode: next.trim() })
+      });
+      const d = await r.json();
+      if (!r.ok) { alert(d.error || 'Could not update passcode'); return; }
+      alert('Your custom passcode has been updated! Use your new passcode next time you unlock.');
+    });
   </script>
 </body>
 

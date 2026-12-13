@@ -6605,13 +6605,20 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// Lagos Gist 100+ Studio (/gist100 & /mygist) — Mobile-First Light Theme
+// Lagos Gist 100+ Studio (/gist100, /mygist, /vipgist) — Mobile-First Light Theme
 // -------------------------------------------------------------
 const GIST100_PASSCODE = process.env.GIST100_PASSCODE || "3890";
 const GIST_PERSONAL_PASSCODE = process.env.GIST_PERSONAL_PASSCODE || "2029";
+const GIST_VIP1000_DEFAULT_PASSCODE = process.env.GIST_VIP1000_PASSCODE || "1000";
 const GIST100_CLIENT_CAP = 500;
+const GIST_VIP1000_CAP = 1000;
 const gist100Sessions = new Map();
 let gistSplitDone = false;
+
+async function getVip1000Passcode() {
+  const custom = await getJsonSetting("gist_vip1000_passcode", null).catch(() => null);
+  return (typeof custom === "string" && custom.trim().length >= 4) ? custom.trim() : GIST_VIP1000_DEFAULT_PASSCODE;
+}
 
 function getGistSession(req) {
   const cookies = parseCookies(req);
@@ -6633,11 +6640,12 @@ function requireGist100Auth(req, res, next) {
   return res.status(401).json({ error: "Unauthorized" });
 }
 
-app.post("/api/gist100/login", (req, res) => {
+app.post("/api/gist100/login", async (req, res) => {
   const passcode = String(req.body?.passcode || "").trim();
   let scope = null;
   if (passcode && passcode === GIST100_PASSCODE) scope = "client";
   else if (passcode && passcode === GIST_PERSONAL_PASSCODE) scope = "personal";
+  else if (passcode && passcode === (await getVip1000Passcode())) scope = "vip1000";
   if (!scope) {
     return res.status(401).json({ error: "Invalid Gist Studio passcode." });
   }
@@ -6647,8 +6655,25 @@ app.post("/api/gist100/login", (req, res) => {
   res.json({ success: true, scope });
 });
 
+app.post("/api/gist100/set-passcode", requireGist100Auth, async (req, res) => {
+  if (req.gistScope !== "vip1000") {
+    return res.status(403).json({ error: "Custom password change is only enabled on the VIP 1000 workspace." });
+  }
+  const nextCode = String(req.body?.newPasscode || "").trim();
+  if (nextCode.length < 4 || nextCode.length > 64) {
+    return res.status(400).json({ error: "Passcode must be 4 to 64 characters." });
+  }
+  if (nextCode === GIST100_PASSCODE || nextCode === GIST_PERSONAL_PASSCODE) {
+    return res.status(400).json({ error: "Please choose a different passcode." });
+  }
+  await setJsonSetting("gist_vip1000_passcode", nextCode);
+  res.json({ ok: true, message: "Your custom password has been saved." });
+});
+
 function gistSettingKey(scope) {
-  return scope === "personal" ? "gist_personal_accounts" : "gist100_accounts";
+  if (scope === "personal") return "gist_personal_accounts";
+  if (scope === "vip1000") return "gist_vip1000_accounts";
+  return "gist100_accounts";
 }
 
 async function ensureGistPoolSplit() {
@@ -6682,7 +6707,9 @@ async function loadGist100Pool(scope = "client") {
 }
 
 async function saveGist100Pool(arr, scope = "client") {
-  const next = scope === "client" ? arr.slice(0, GIST100_CLIENT_CAP) : arr;
+  let next = arr;
+  if (scope === "client") next = arr.slice(0, GIST100_CLIENT_CAP);
+  else if (scope === "vip1000") next = arr.slice(0, GIST_VIP1000_CAP);
   await setJsonSetting(gistSettingKey(scope), next);
 }
 
@@ -6744,6 +6771,7 @@ function serveGistStudio(req, res) {
 }
 app.get("/gist100", serveGistStudio);
 app.get("/mygist", serveGistStudio);
+app.get("/vipgist", serveGistStudio);
 
 app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool(req.gistScope);
@@ -6779,7 +6807,7 @@ app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
       Object.assign(byUser.get(key), rec);
       updated++;
     } else {
-      if (scope === "client" && pool.length >= GIST100_CLIENT_CAP) {
+      if ((scope === "client" && pool.length >= GIST100_CLIENT_CAP) || (scope === "vip1000" && pool.length >= GIST_VIP1000_CAP)) {
         continue;
       }
       pool.push(rec);
@@ -6864,7 +6892,7 @@ app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   }
 });
 
-const gist100ActiveJobs = { client: null, personal: null };
+const gist100ActiveJobs = { client: null, personal: null, vip1000: null };
 
 app.get("/api/gist100/job", requireGist100Auth, (req, res) => {
   res.json({ job: gist100ActiveJobs[req.gistScope] });
