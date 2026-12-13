@@ -6605,40 +6605,85 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// Lagos Gist 100+ Studio (/gist100) — Mobile-First Light Theme
+// Lagos Gist 100+ Studio (/gist100 & /mygist) — Mobile-First Light Theme
 // -------------------------------------------------------------
 const GIST100_PASSCODE = process.env.GIST100_PASSCODE || "3890";
+const GIST_PERSONAL_PASSCODE = process.env.GIST_PERSONAL_PASSCODE || "2029";
+const GIST100_CLIENT_CAP = 500;
 const gist100Sessions = new Map();
+let gistSplitDone = false;
 
-function checkGist100Auth(req) {
+function getGistSession(req) {
   const cookies = parseCookies(req);
   const token = req.headers["x-gist100-token"] || cookies.ll_gist100_session;
-  return Boolean(token && gist100Sessions.has(token));
+  if (!token) return null;
+  return gist100Sessions.get(token) || null;
+}
+
+function checkGist100Auth(req) {
+  return Boolean(getGistSession(req));
 }
 
 function requireGist100Auth(req, res, next) {
-  if (checkGist100Auth(req)) return next();
+  const sess = getGistSession(req);
+  if (sess) {
+    req.gistScope = sess.scope || "client";
+    return next();
+  }
   return res.status(401).json({ error: "Unauthorized" });
 }
 
 app.post("/api/gist100/login", (req, res) => {
   const passcode = String(req.body?.passcode || "").trim();
-  if (!passcode || passcode !== GIST100_PASSCODE) {
+  let scope = null;
+  if (passcode && passcode === GIST100_PASSCODE) scope = "client";
+  else if (passcode && passcode === GIST_PERSONAL_PASSCODE) scope = "personal";
+  if (!scope) {
     return res.status(401).json({ error: "Invalid Gist Studio passcode." });
   }
   const token = "g100_" + crypto.randomBytes(24).toString("hex");
-  gist100Sessions.set(token, { createdAt: Date.now() });
+  gist100Sessions.set(token, { scope, createdAt: Date.now() });
   res.setHeader("Set-Cookie", `ll_gist100_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}`);
-  res.json({ success: true });
+  res.json({ success: true, scope });
 });
 
-async function loadGist100Pool() {
-  const arr = await getJsonSetting("gist100_accounts", []);
+function gistSettingKey(scope) {
+  return scope === "personal" ? "gist_personal_accounts" : "gist100_accounts";
+}
+
+async function ensureGistPoolSplit() {
+  if (gistSplitDone) return;
+  gistSplitDone = true;
+  try {
+    const clientArr = await getJsonSetting("gist100_accounts", []);
+    if (!Array.isArray(clientArr) || clientArr.length <= GIST100_CLIENT_CAP) return;
+    const keep500 = clientArr.slice(0, GIST100_CLIENT_CAP);
+    const overflow = clientArr.slice(GIST100_CLIENT_CAP);
+    const personalArr = await getJsonSetting("gist_personal_accounts", []);
+    const mergedMap = new Map((Array.isArray(personalArr) ? personalArr : []).map((a) => [String(a.username || "").toLowerCase(), a]));
+    for (const acc of overflow) {
+      const k = String(acc?.username || "").toLowerCase();
+      if (k && !mergedMap.has(k)) mergedMap.set(k, acc);
+    }
+    const nextPersonal = [...mergedMap.values()];
+    await setJsonSetting("gist100_accounts", keep500);
+    await setJsonSetting("gist_personal_accounts", nextPersonal);
+    console.log(`✂️ Split gist100_accounts: kept ${keep500.length} in client (3890), moved ${overflow.length} to personal (2029, total ${nextPersonal.length}).`);
+  } catch (e) {
+    gistSplitDone = false;
+    console.error("⚠️ ensureGistPoolSplit error:", e.message);
+  }
+}
+
+async function loadGist100Pool(scope = "client") {
+  await ensureGistPoolSplit();
+  const arr = await getJsonSetting(gistSettingKey(scope), []);
   return Array.isArray(arr) ? arr : [];
 }
 
-async function saveGist100Pool(arr) {
-  await setJsonSetting("gist100_accounts", arr);
+async function saveGist100Pool(arr, scope = "client") {
+  const next = scope === "client" ? arr.slice(0, GIST100_CLIENT_CAP) : arr;
+  await setJsonSetting(gistSettingKey(scope), next);
 }
 
 async function loginGist100Account(username, password) {
@@ -6690,26 +6735,29 @@ async function gist100FetchWithRelogin(acc, bodyObj, poolDirtyRef) {
   return r;
 }
 
-app.get("/gist100", (req, res) => {
+function serveGistStudio(req, res) {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   if (checkGist100Auth(req)) {
     return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100.html"));
   }
   return res.sendFile(path.join(PRIVATE_ADMIN_DIR, "gist100_login.html"));
-});
+}
+app.get("/gist100", serveGistStudio);
+app.get("/mygist", serveGistStudio);
 
 app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(req.gistScope);
   const safe = pool.map((a) => ({ username: a.username, uid: a.uid || "", ok: Boolean(a.cookie && a.ok !== false) }));
-  res.json({ total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
+  res.json({ scope: req.gistScope, total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
 });
 
 app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
+  const scope = req.gistScope;
   const raw = String(req.body?.raw || "");
   const lines = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   if (!lines.length) return res.status(400).json({ error: "No accounts provided" });
 
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(scope);
   const byUser = new Map(pool.map((a) => [String(a.username || "").toLowerCase(), a]));
   let added = 0;
   let updated = 0;
@@ -6731,18 +6779,22 @@ app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
       Object.assign(byUser.get(key), rec);
       updated++;
     } else {
+      if (scope === "client" && pool.length >= GIST100_CLIENT_CAP) {
+        continue;
+      }
       pool.push(rec);
       byUser.set(key, rec);
       added++;
     }
   }
 
-  await saveGist100Pool(pool);
-  res.json({ added, updated, failed, total: pool.length });
+  await saveGist100Pool(pool, scope);
+  res.json({ added, updated, failed, total: pool.length, scope });
 });
 
 app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) => {
-  const pool = await loadGist100Pool();
+  const scope = req.gistScope;
+  const pool = await loadGist100Pool(scope);
   const batchSize = 15;
   for (let i = 0; i < pool.length; i += batchSize) {
     await Promise.all(pool.slice(i, i + batchSize).map(async (a) => {
@@ -6757,14 +6809,14 @@ app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) =
       }
     }));
   }
-  await saveGist100Pool(pool);
-  res.json({ total: pool.length, ready: pool.filter((a) => a.ok).length });
+  await saveGist100Pool(pool, scope);
+  res.json({ total: pool.length, ready: pool.filter((a) => a.ok).length, scope });
 });
 
 app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   const sort = String(req.query.sort || "new");
   const qUser = String(req.query.username || "").trim().replace(/^@/, "");
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(req.gistScope);
   const active = pool.find((a) => a.cookie && a.ok !== false) || pool[0];
   const headers = { ...(active?.cookie ? { cookie: active.cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" };
   try {
@@ -6812,35 +6864,38 @@ app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   }
 });
 
-let gist100ActiveJob = null;
+const gist100ActiveJobs = { client: null, personal: null };
 
 app.get("/api/gist100/job", requireGist100Auth, (req, res) => {
-  res.json({ job: gist100ActiveJob });
+  res.json({ job: gist100ActiveJobs[req.gistScope] });
 });
 
 app.post("/api/gist100/job/pause", requireGist100Auth, (req, res) => {
-  if (gist100ActiveJob && gist100ActiveJob.status === "RUNNING") {
-    gist100ActiveJob.paused = true;
-    gist100ActiveJob.status = "PAUSED";
+  const active = gist100ActiveJobs[req.gistScope];
+  if (active && active.status === "RUNNING") {
+    active.paused = true;
+    active.status = "PAUSED";
   }
-  res.json({ ok: true, job: gist100ActiveJob });
+  res.json({ ok: true, job: active });
 });
 
 app.post("/api/gist100/job/resume", requireGist100Auth, (req, res) => {
-  if (gist100ActiveJob && gist100ActiveJob.status === "PAUSED") {
-    gist100ActiveJob.paused = false;
-    gist100ActiveJob.status = "RUNNING";
+  const active = gist100ActiveJobs[req.gistScope];
+  if (active && active.status === "PAUSED") {
+    active.paused = false;
+    active.status = "RUNNING";
   }
-  res.json({ ok: true, job: gist100ActiveJob });
+  res.json({ ok: true, job: active });
 });
 
 app.post("/api/gist100/job/stop", requireGist100Auth, (req, res) => {
-  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
-    gist100ActiveJob.stopped = true;
-    gist100ActiveJob.paused = false;
-    gist100ActiveJob.status = "STOPPED";
+  const active = gist100ActiveJobs[req.gistScope];
+  if (active && (active.status === "RUNNING" || active.status === "PAUSED")) {
+    active.stopped = true;
+    active.paused = false;
+    active.status = "STOPPED";
   }
-  res.json({ ok: true, job: gist100ActiveJob });
+  res.json({ ok: true, job: active });
 });
 
 async function waitWhilePaused(job) {
@@ -6850,12 +6905,14 @@ async function waitWhilePaused(job) {
 }
 
 app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
-  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+  const scope = req.gistScope;
+  const curJob = gist100ActiveJobs[scope];
+  if (curJob && (curJob.status === "RUNNING" || curJob.status === "PAUSED")) {
     return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
   }
   const postId = String(req.body?.postId || "").trim();
   const mode = String(req.body?.mode || "both");
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(scope);
   const ready = pool.filter((a) => a.cookie || a.password);
   const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || ready.length)));
   if (!postId) return res.status(400).json({ error: "postId required" });
@@ -6881,7 +6938,7 @@ app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
     sampleIds: [],
     logs: [`[${new Date().toLocaleTimeString()}] Starting boost on ${postId} (${chosen.length} accounts)`]
   };
-  gist100ActiveJob = job;
+  gist100ActiveJobs[scope] = job;
 
   (async () => {
     const pushLog = (msg) => {
@@ -6916,14 +6973,16 @@ app.post("/api/gist100/boost", requireGist100Auth, async (req, res) => {
       job.phase = `Stopped (${job.done}/${job.total})`;
       pushLog(`Stopped by user at ${job.done}/${job.total}`);
     }
-    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool, scope).catch(() => {});
   })();
 
   res.json({ ok: true, job });
 });
 
 app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
-  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+  const scope = req.gistScope;
+  const curJob = gist100ActiveJobs[scope];
+  if (curJob && (curJob.status === "RUNNING" || curJob.status === "PAUSED")) {
     return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
   }
   const lines = Array.isArray(req.body?.lines) ? req.body.lines.map((s) => String(s || "").trim()).filter(Boolean) : [];
@@ -6931,7 +6990,7 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
   const delayMs = Math.min(5000, Math.max(0, Number(req.body?.delayMs) || 0));
   const autoBoost = Boolean(req.body?.autoBoost);
 
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(scope);
   const ready = pool.filter((a) => a.cookie || a.password);
   const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || 10)));
   const chosen = ready.slice(0, count);
@@ -6952,7 +7011,7 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
     sampleIds: [],
     logs: [`[${new Date().toLocaleTimeString()}] Starting trend (${chosen.length} accounts)`]
   };
-  gist100ActiveJob = job;
+  gist100ActiveJobs[scope] = job;
 
   (async () => {
     const pushLog = (msg) => {
@@ -7012,21 +7071,23 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
       job.phase = `Stopped (${job.done}/${job.total})`;
       pushLog(`Stopped by user at ${job.done}/${job.total}`);
     }
-    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool, scope).catch(() => {});
   })();
 
   res.json({ ok: true, job });
 });
 
 app.post("/api/gist100/vgram-boost", requireGist100Auth, async (req, res) => {
-  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+  const scope = req.gistScope;
+  const curJob = gist100ActiveJobs[scope];
+  if (curJob && (curJob.status === "RUNNING" || curJob.status === "PAUSED")) {
     return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
   }
   const postId = String(req.body?.postId || "").trim();
   const comments = Array.isArray(req.body?.comments) ? req.body.comments.map((s) => String(s || "").trim()).filter(Boolean) : [];
   if (!postId) return res.status(400).json({ error: "Vgram postId required" });
 
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(scope);
   const ready = pool.filter((a) => a.cookie || a.password);
   const count = Math.min(ready.length, Math.max(1, Math.floor(Number(req.body?.count) || ready.length)));
   const chosen = ready.slice(0, count);
@@ -7047,7 +7108,7 @@ app.post("/api/gist100/vgram-boost", requireGist100Auth, async (req, res) => {
     sampleIds: [],
     logs: [`[${new Date().toLocaleTimeString()}] Starting Vgram boost on ${postId} (${chosen.length} accounts)`]
   };
-  gist100ActiveJob = job;
+  gist100ActiveJobs[scope] = job;
 
   (async () => {
     const pushLog = (msg) => {
@@ -7090,20 +7151,22 @@ app.post("/api/gist100/vgram-boost", requireGist100Auth, async (req, res) => {
     }
     job.status = job.stopped ? "STOPPED" : "COMPLETED";
     job.phase = `${job.status} (${job.done}/${job.total})`;
-    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool, scope).catch(() => {});
   })();
 
   res.json({ ok: true, job });
 });
 
 app.post("/api/gist100/follow", requireGist100Auth, async (req, res) => {
-  if (gist100ActiveJob && (gist100ActiveJob.status === "RUNNING" || gist100ActiveJob.status === "PAUSED")) {
+  const scope = req.gistScope;
+  const curJob = gist100ActiveJobs[scope];
+  if (curJob && (curJob.status === "RUNNING" || curJob.status === "PAUSED")) {
     return res.status(409).json({ error: "A job is already running. Pause or Stop it first." });
   }
   const targetUser = String(req.body?.username || "").trim().replace(/^@/, "");
   if (!targetUser) return res.status(400).json({ error: "username required" });
 
-  const pool = await loadGist100Pool();
+  const pool = await loadGist100Pool(scope);
   const ready = pool.filter((a) => a.cookie || a.password);
   const active = ready.find((a) => a.cookie) || ready[0];
   if (!active) return res.status(400).json({ error: "No active accounts in pool" });
@@ -7135,7 +7198,7 @@ app.post("/api/gist100/follow", requireGist100Auth, async (req, res) => {
     sampleIds: [],
     logs: [`[${new Date().toLocaleTimeString()}] Following @${match.username} (${match.id}) with ${chosen.length} accounts`]
   };
-  gist100ActiveJob = job;
+  gist100ActiveJobs[scope] = job;
 
   (async () => {
     const pushLog = (msg) => {
@@ -7158,7 +7221,7 @@ app.post("/api/gist100/follow", requireGist100Auth, async (req, res) => {
     }
     job.status = job.stopped ? "STOPPED" : "COMPLETED";
     job.phase = `${job.status} (${job.likesOk}/${job.total} followed)`;
-    if (poolDirtyRef.dirty) await saveGist100Pool(pool).catch(() => {});
+    if (poolDirtyRef.dirty) await saveGist100Pool(pool, scope).catch(() => {});
   })();
 
   res.json({ ok: true, job, player: { id: match.id, username: match.username } });
@@ -7366,13 +7429,17 @@ app.get("/team/creator.user.js", (req, res) => {
 
 app.get("/api/gist100/team-stats", async (req, res) => {
   const counts = await getJsonSetting("gist100_team_counts", {});
-  const pool = await loadGist100Pool();
-  res.json({ counts: counts || {}, totalPool: pool.length });
+  const clientPool = await loadGist100Pool("client");
+  const personalPool = await loadGist100Pool("personal");
+  res.json({ counts: counts || {}, totalPool: clientPool.length, personalPool: personalPool.length });
 });
 
 app.post("/api/gist100/team-submit", async (req, res) => {
   const teamKey = String(req.body?.teamKey || "").trim();
-  if (!teamKey || teamKey !== GIST100_PASSCODE) {
+  let scope = null;
+  if (teamKey === GIST100_PASSCODE) scope = "client";
+  else if (teamKey === GIST_PERSONAL_PASSCODE) scope = "personal";
+  if (!scope) {
     return res.status(401).json({ error: "Invalid team code" });
   }
   const username = String(req.body?.username || "").trim().replace(/^@/, "");
@@ -7382,7 +7449,11 @@ app.post("/api/gist100/team-submit", async (req, res) => {
   if (!username || !password) return res.status(400).json({ error: "username and password required" });
 
   const login = await loginGist100Account(username, password);
-  const pool = await loadGist100Pool();
+  let pool = await loadGist100Pool(scope);
+  if (scope === "client" && pool.length >= GIST100_CLIENT_CAP) {
+    scope = "personal";
+    pool = await loadGist100Pool("personal");
+  }
   const map = new Map(pool.map((a) => [String(a.username || "").toLowerCase(), a]));
   map.set(username.toLowerCase(), {
     username,
@@ -7393,14 +7464,14 @@ app.post("/api/gist100/team-submit", async (req, res) => {
     teamMember
   });
   const merged = [...map.values()];
-  await saveGist100Pool(merged);
+  await saveGist100Pool(merged, scope);
 
   const counts = await getJsonSetting("gist100_team_counts", {});
   const nextCounts = (counts && typeof counts === "object") ? counts : {};
   nextCounts[teamMember] = Number(nextCounts[teamMember] || 0) + 1;
   await setJsonSetting("gist100_team_counts", nextCounts);
 
-  res.json({ ok: true, totalPool: merged.length, count: nextCounts[teamMember] });
+  res.json({ ok: true, scope, totalPool: merged.length, count: nextCounts[teamMember] });
 });
 
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
@@ -7412,5 +7483,6 @@ app.listen(PORT, "0.0.0.0", () => {
 });
 
 initDb()
+  .then(() => ensureGistPoolSplit())
   .then(() => resumeInterruptedJobsOnBoot())
   .catch((err) => console.error("⚠️ Startup DB/recovery error:", err.message));

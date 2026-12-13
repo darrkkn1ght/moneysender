@@ -1,96 +1,303 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lagos Gist Studio</title>
   <style>
     :root {
-      --bg: #f5f7fb; --card: #ffffff; --line: #e5e7eb; --txt: #0f172a;
-      --muted: #64748b; --acc: #4f46e5; --acc-soft: #eef2ff;
-      --pink: #e11d48; --pink-soft: #ffe4e6;
-      --ok: #059669; --ok-soft: #d1fae5;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #e5e7eb;
+      --txt: #0f172a;
+      --muted: #64748b;
+      --acc: #4f46e5;
+      --acc-soft: #eef2ff;
+      --pink: #e11d48;
+      --pink-soft: #ffe4e6;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--txt); padding: 12px 12px 84px;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      padding: 12px 12px 84px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
     .header {
-      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-      padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
-    .title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-    .sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
-    .stat-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
-      border-radius: 999px; background: var(--ok-soft); color: var(--ok);
-      font-weight: 700; font-size: 0.84rem;
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
     }
+
+    .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
     .tabs {
       display: flex; gap: 6px; overflow-x: auto;
       background: #e9eef6; padding: 5px; border-radius: 14px;
     }
+
     .tab {
       flex: 1; min-width: 82px; border: 0; background: transparent; color: #475569; font-weight: 700;
       padding: 10px 8px; border-radius: 10px; font-size: 0.84rem; cursor: pointer; white-space: nowrap;
     }
-    .tab.active { background: #fff; color: var(--acc); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+
+    .tab.active {
+      background: #fff;
+      color: var(--acc);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-      padding: 16px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin: 10px 0 6px; }
-    input, select, textarea {
-      width: 100%; padding: 12px 13px; border-radius: 12px;
-      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--txt);
-      font-size: 0.95rem; font-family: inherit; outline: none;
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--acc); background: #fff; }
-    textarea { min-height: 108px; resize: vertical; }
-    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 680px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 10px 0 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--txt);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--acc);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .grid2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
     .chip {
-      padding: 7px 12px; border-radius: 999px; border: 1px solid #dbe2ee;
-      background: #f8fafc; color: #334155; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #dbe2ee;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .chip.on { background: var(--acc-soft); color: var(--acc); border-color: #c7d2fe; }
+
+    .chip.on {
+      background: var(--acc-soft);
+      color: var(--acc);
+      border-color: #c7d2fe;
+    }
+
     .btn {
-      width: 100%; padding: 13px 16px; border: 0; border-radius: 12px;
-      font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 10px;
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 10px;
     }
-    .btn-primary { background: var(--acc); color: #fff; }
-    .btn-pink { background: var(--pink); color: #fff; }
-    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; width: auto; margin-top: 0; padding: 9px 13px; font-size: 0.84rem; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .feed-list { display: grid; gap: 9px; max-height: 400px; overflow: auto; }
+
+    .btn-primary {
+      background: var(--acc);
+      color: #fff;
+    }
+
+    .btn-pink {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .btn-sec {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      width: auto;
+      margin-top: 0;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .feed-list {
+      display: grid;
+      gap: 9px;
+      max-height: 400px;
+      overflow: auto;
+    }
+
     .post {
-      padding: 12px; border: 1px solid var(--line); border-radius: 13px;
-      background: #fafbfd; cursor: pointer; transition: border-color .15s;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fafbfd;
+      cursor: pointer;
+      transition: border-color .15s;
     }
-    .post:hover { border-color: var(--acc); }
-    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
-    .post-body { margin-top: 6px; font-size: 0.9rem; line-height: 1.4; color: #1e293b; word-break: break-word; }
+
+    .post:hover {
+      border-color: var(--acc);
+    }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .post-body {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #1e293b;
+      word-break: break-word;
+    }
+
     .log {
-      margin-top: 12px; padding: 12px; border-radius: 12px; background: #f8fafc;
-      border: 1px solid var(--line); font-family: ui-monospace, monospace;
-      font-size: 0.8rem; max-height: 220px; overflow: auto; white-space: pre-wrap;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
     }
-    .hidden { display: none; }
-    .acct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow: auto; }
+
+    .hidden {
+      display: none;
+    }
+
+    .acct-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
     .acct-pill {
-      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
-      background: #fafbfd; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fafbfd;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
-    .dot.bad { background: #ef4444; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .dot.bad {
+      background: #ef4444;
+    }
   </style>
 </head>
+
 <body>
   <div class="wrap">
     <div class="header">
@@ -121,7 +328,8 @@
         </div>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn btn-sec" id="pauseResumeBtn">⏸ Pause</button>
-          <button type="button" class="btn btn-sec" id="stopJobBtn" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">🛑 Stop</button>
+          <button type="button" class="btn btn-sec" id="stopJobBtn"
+            style="background:#fee2e2;color:#b91c1c;border-color:#fecaca">🛑 Stop</button>
         </div>
       </div>
       <div style="margin-top:10px;height:10px;border-radius:999px;background:#dbeafe;overflow:hidden">
@@ -175,7 +383,9 @@
           <input id="userSearchInput" type="text" placeholder="Search @username to see all their posts..." style="flex:1" />
           <button class="btn btn-sec" id="userSearchBtn">Find Posts</button>
         </div>
-        <div class="feed-list" id="feedList"><div class="sub">Loading posts...</div></div>
+        <div class="feed-list" id="feedList">
+          <div class="sub">Loading posts...</div>
+        </div>
       </div>
     </div>
 
@@ -230,7 +440,8 @@
     <div id="trendPane" class="card hidden">
       <h2>Trend Setter &amp; Mass Poster</h2>
       <label>Post Variations (one per line — rotated across accounts so posts look natural)</label>
-      <textarea id="trendLines" placeholder="Example:&#10;Who else is outside tonight? #LagosWeekend&#10;Abuja vs Lagos who runs the night? #LagosWeekend&#10;Tonight is going to be a movie! #LagosWeekend"></textarea>
+      <textarea id="trendLines"
+        placeholder="Example:&#10;Who else is outside tonight? #LagosWeekend&#10;Abuja vs Lagos who runs the night? #LagosWeekend&#10;Tonight is going to be a movie! #LagosWeekend"></textarea>
 
       <div class="grid2">
         <div>
@@ -256,7 +467,8 @@
     <div id="acctsPane" class="grid2 hidden">
       <div class="card">
         <h2>Add Friends' Accounts</h2>
-        <div class="sub" style="margin-bottom:8px">Paste <code>username password</code> (one per line). We'll log them in and add them to the studio pool.</div>
+        <div class="sub" style="margin-bottom:8px">Paste <code>username password</code> (one per line). We'll log them
+          in and add them to the studio pool.</div>
         <textarea id="addAcctsInput" placeholder="username1 password123&#10;username2 password123"></textarea>
         <button class="btn btn-primary" id="addAcctsBtn">Login &amp; Add Accounts</button>
         <div class="log" id="addAcctsLog">Paste accounts above to add them.</div>
@@ -391,7 +603,7 @@
       if (job.type === 'boost') {
         document.getElementById('boostLog').textContent =
           `Status: ${job.status} (${pct}%)\nLikes: ${job.likesOk} · Re-gists: ${job.registsOk}\n\n${logText}` +
-          ((job.errors || []).length ? `\n\nErrors:\n${job.errors.slice(0,10).join('\n')}` : '');
+          ((job.errors || []).length ? `\n\nErrors:\n${job.errors.slice(0, 10).join('\n')}` : '');
       } else if (job.type === 'vgram') {
         document.getElementById('vgramLog').textContent =
           `Status: ${job.status} (${pct}%)\nVgram Likes: ${job.likesOk} · Comments: ${job.registsOk}\n\n${logText}`;
@@ -559,4 +771,5 @@
     pollJob();
   </script>
 </body>
+
 </html>
