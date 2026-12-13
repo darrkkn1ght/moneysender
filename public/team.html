@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Account Creator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f5f7fb; color: #0f172a; padding: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 20px; box-shadow: 0 4px 18px rgba(15,23,42,.04); }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .sub { color: #64748b; font-size: 0.9rem; line-height: 1.5; }
+    .step { padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-top: 10px; }
+    .btn {
+      display: inline-block; padding: 12px 18px; border-radius: 12px; border: 0;
+      background: #4f46e5; color: #fff; font-weight: 700; text-decoration: none;
+      font-size: 0.95rem; cursor: pointer; margin-top: 8px;
+    }
+    .btn-green { background: #059669; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+    th { color: #64748b; }
+    .num { text-align: right; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Team Account Creator</h1>
+      <div class="sub">No files or coding needed. Install once in Chrome/Edge on PC, open <b>vatarverse.com</b>, and just click the human verification box — everything else is automatic.</div>
+
+      <div class="step">
+        <b>Step 1:</b> Install <b>Tampermonkey</b> from the Chrome Web Store.<br>
+        <a class="btn" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">Get Tampermonkey Extension</a>
+      </div>
+
+      <div class="step">
+        <b>Step 2:</b> Click below to install the Auto-Creator Script into Tampermonkey:<br>
+        <a class="btn btn-green" href="/team/creator.user.js">Install Creator Script</a>
+      </div>
+
+      <div class="step">
+        <b>Step 3:</b> Open <a href="https://vatarverse.com/" target="_blank" rel="noopener">https://vatarverse.com/</a>, enter your <b>Team Name</b> &amp; Team Code (<code>3890</code>) in the corner box, and turn it <b>ON</b>.<br>
+        Each time you click the human verification box, it auto-submits, saves the account straight to the team pool, logs out, and opens the next one immediately.
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Team Leaderboard</h2>
+        <button class="btn" style="margin:0;padding:8px 12px;font-size:.82rem" onclick="loadStats()">↻ Refresh</button>
+      </div>
+      <div class="sub" id="poolTot" style="margin-top:4px">Loading...</div>
+      <table>
+        <thead><tr><th>Teammate</th><th class="num">Created</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="2" class="sub">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    async function loadStats() {
+      const r = await fetch('/api/gist100/team-stats');
+      const d = await r.json();
+      document.getElementById('poolTot').textContent = `Total Pool Accounts: ${d.totalPool || 0}`;
+      const entries = Object.entries(d.counts || {}).sort((a, b) => b[1] - a[1]);
+      document.getElementById('rows').innerHTML = entries.length
+        ? entries.map(([name, cnt]) => `<tr><td>${name.replace(/</g,'&lt;')}</td><td class="num">${cnt}</td></tr>`).join('')
+        : '<tr><td colspan="2" class="sub">No team submissions yet.</td></tr>';
+    }
+    loadStats();
+  </script>
+</body>
+</html>

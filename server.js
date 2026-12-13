@@ -7164,6 +7164,245 @@ app.post("/api/gist100/follow", requireGist100Auth, async (req, res) => {
   res.json({ ok: true, job, player: { id: match.id, username: match.username } });
 });
 
+// -------------------------------------------------------------
+// Team Creator Userscript & Auto-Submit (/team)
+// -------------------------------------------------------------
+app.get("/team", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "team.html"));
+});
+
+app.get("/team/creator.user.js", (req, res) => {
+  const host = req.get("host") || "moneysender.onrender.com";
+  const proto = req.get("x-forwarded-proto") || req.protocol || "https";
+  const baseUrl = `${proto}://${host}`;
+  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.send(`// ==UserScript==
+// @name         VatarVerse Team Auto-Creator
+// @namespace    ${baseUrl}
+// @version      1.0.0
+// @description  Auto-fills creative signups, auto-submits after Turnstile, uploads to team pool, and resets for the next account.
+// @match        https://vatarverse.com/*
+// @match        https://lagoslife.app/*
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @connect      moneysender.onrender.com
+// @connect      send.tomiwabuilds.online
+// @connect      localhost
+// @run-at       document-start
+// ==/UserScript==
+
+(function () {
+  'use strict';
+  const API_SUBMIT = '${baseUrl}/api/gist100/team-submit';
+  const PASS = 'A12d3f4g5h6';
+  const DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'proton.me', 'mail.com'];
+  const W1 = ['tunde','segun','chidi','kemi','bola','zainab','femi','amaka','dare','yemi','sadiq','ifeanyi','tobi','korede','damilola','ifeoma','gbenga','kunle','temi','ayo','nosa','efosa','ebuka','chinedu','sola','wale','bisi','ronke','deji','lara','eniola','ore','fisayo','kayode','seun','funke','kofi','kwame','ama','kojo','amina'];
+  const W2 = ['vibes','wave','gold','spark','flash','nova','blaze','pulse','zen','lux','prime','royal','ace','star','drip','crown','glow','swift','bold','pure','rich','flex','king','boss','chief','pro','mint','sky','reef','jade','opal','onyx','storm','drift','echo','peak','edge','core','flux','halo'];
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const genUser = () => {
+    const a = pick(W1), b = pick(W2), sep = Math.random() < 0.45 ? '_' : '';
+    const cap = Math.random() < 0.5 ? a[0].toUpperCase() + a.slice(1) : a;
+    return cap + sep + b + Math.floor(1000 + Math.random() * 8999);
+  };
+  const genEmail = () => pick(W1) + '.' + pick(W2) + Math.random().toString(36).slice(2, 5) + Math.floor(1000 + Math.random() * 8999) + '@' + pick(DOMAINS);
+
+  let enabled = GM_getValue('ll_team_on', false);
+  let teamName = GM_getValue('ll_team_name', '');
+  let teamKey = GM_getValue('ll_team_key', '');
+  let myCount = GM_getValue('ll_team_cnt', 0);
+  let currentCreds = null;
+  let filledOnce = false;
+  let handlingSuccess = false;
+
+  // Hook fetch immediately to detect /api/auth/register 200 OK
+  const origFetch = window.fetch;
+  window.fetch = async function (...args) {
+    const res = await origFetch.apply(this, args);
+    try {
+      const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
+      const method = (args[1]?.method || 'GET').toUpperCase();
+      if (enabled && !handlingSuccess && url.includes('/api/auth/register') && method === 'POST' && res.ok) {
+        handlingSuccess = true;
+        const clone = res.clone();
+        const data = await clone.json().catch(() => ({}));
+        const creds = currentCreds || { username: data?.user?.username || '', email: '', password: PASS };
+        myCount++;
+        GM_setValue('ll_team_cnt', myCount);
+        GM_xmlhttpRequest({
+          method: 'POST',
+          url: API_SUBMIT,
+          headers: { 'Content-Type': 'application/json' },
+          data: JSON.stringify({
+            username: data?.user?.username || creds.username,
+            password: creds.password,
+            email: creds.email,
+            uid: data?.user?.id || '',
+            teamMember: teamName || 'Team',
+            teamKey
+          }),
+          onload: async () => {
+            await origFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+            try { localStorage.clear(); sessionStorage.clear(); } catch {}
+            location.replace('https://vatarverse.com/');
+          },
+          onerror: async () => {
+            await origFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+            try { localStorage.clear(); sessionStorage.clear(); } catch {}
+            location.replace('https://vatarverse.com/');
+          }
+        });
+      }
+    } catch {}
+    return res;
+  };
+
+  function setVal(el, val) {
+    if (!el) return;
+    const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    const desc = Object.getOwnPropertyDescriptor(proto, 'value');
+    desc.set.call(el, val);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function renderPanel() {
+    if (document.getElementById('ll-team-panel') || !document.body) return;
+    const box = document.createElement('div');
+    box.id = 'll-team-panel';
+    box.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;padding:12px;width:230px;font:12px/1.4 system-ui,sans-serif;box-shadow:0 10px 28px rgba(15,23,42,.16)';
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Team Creator</b><span id="ll-cnt" style="background:#eef2ff;color:#4f46e5;padding:2px 8px;border-radius:999px;font-weight:700">' + myCount + '</span></div>' +
+      '<input id="ll-tn" placeholder="Your Name" value="' + (teamName || '') + '" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:5px;font-size:12px"/>' +
+      '<input id="ll-tk" type="password" placeholder="Team Code (3890)" value="' + (teamKey || '') + '" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;font-size:12px"/>' +
+      '<button id="ll-tog" style="width:100%;padding:8px;border:0;border-radius:8px;font-weight:700;cursor:pointer;color:#fff;background:' + (enabled ? '#059669' : '#4f46e5') + '">' + (enabled ? 'RUNNING (Click to Stop)' : 'START AUTO-CREATOR') + '</button>';
+    document.body.appendChild(box);
+    document.getElementById('ll-tog').onclick = () => {
+      teamName = document.getElementById('ll-tn').value.trim();
+      teamKey = document.getElementById('ll-tk').value.trim();
+      if (!teamName || !teamKey) { alert('Enter Your Name and Team Code first'); return; }
+      enabled = !enabled;
+      GM_setValue('ll_team_name', teamName);
+      GM_setValue('ll_team_key', teamKey);
+      GM_setValue('ll_team_on', enabled);
+      location.reload();
+    };
+  }
+
+  setInterval(() => {
+    renderPanel();
+    if (!enabled || handlingSuccess) return;
+
+    const btns = [...document.querySelectorAll('button, a, [role="button"]')];
+    const accept = btns.find((b) => /^accept$/i.test((b.textContent || '').trim()));
+    if (accept) accept.click();
+
+    const pw = document.querySelector('input[type="password"]');
+    if (!pw || pw.offsetParent === null) {
+      const signup = btns.find((b) => /^sign\\s*up(\\s*free)?$/i.test((b.textContent || '').trim()));
+      if (signup) signup.click();
+      return;
+    }
+
+    if (!filledOnce) {
+      filledOnce = true;
+      const username = genUser();
+      const email = genEmail();
+      currentCreds = { username, email, password: PASS };
+      const inputs = [...document.querySelectorAll('input')];
+      for (const el of inputs) {
+        if (el.offsetParent === null) continue;
+        const k = ((el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || '') + ' ' + (el.type || '')).toLowerCase();
+        if (el.type === 'password') setVal(el, PASS);
+        else if (el.type === 'email' || k.includes('email')) setVal(el, email);
+        else if (k.includes('user') || k.includes('handle')) setVal(el, username);
+        else if (k.includes('name')) setVal(el, username);
+        else if (el.type === 'checkbox' && !el.checked) el.click();
+      }
+      const selects = [...document.querySelectorAll('select')].filter((s) => s.offsetParent !== null);
+      for (const sel of selects) {
+        const opts = [...sel.options].filter((o) => o.value && !o.disabled);
+        if (!opts.length) continue;
+        const ft = (sel.options[0]?.textContent || '').toLowerCase();
+        if (ft.includes('year') || opts.some((o) => /^(19\\d\\d|20\\d\\d)$/.test(o.value))) {
+          const yrs = opts.filter((o) => Number(o.value) >= 1990 && Number(o.value) <= 2004);
+          setVal(sel, pick(yrs.length ? yrs : opts).value);
+        } else if (ft.includes('day') || opts.length >= 28) {
+          const days = opts.filter((o) => Number(o.value) >= 1 && Number(o.value) <= 28);
+          setVal(sel, pick(days.length ? days : opts).value);
+        } else {
+          setVal(sel, pick(opts).value);
+        }
+      }
+      window.scrollTo(0, document.body.scrollHeight);
+      document.querySelectorAll('div, form, main').forEach((el) => {
+        if (el.scrollHeight > el.clientHeight + 20) el.scrollTop = el.scrollHeight;
+      });
+    }
+
+    // Watch for human-completed Turnstile -> auto-click Create account & Confirm
+    const visBtns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null && !b.disabled);
+    const confirmBtn = visBtns.find((b) => /^confirm\\b|yes,?\\s*confirm/i.test((b.textContent || '').trim()));
+    if (confirmBtn && !confirmBtn.dataset.llC) {
+      confirmBtn.dataset.llC = '1';
+      confirmBtn.click();
+      return;
+    }
+    const cf = document.querySelector('input[name="cf-turnstile-response"]');
+    if (cf && cf.value && cf.value.trim().length > 10) {
+      const createBtn = visBtns.find((b) => /create\\s*account/i.test((b.textContent || '').trim()));
+      if (createBtn && !createBtn.dataset.llC) {
+        createBtn.dataset.llC = '1';
+        createBtn.click();
+        setTimeout(() => { delete createBtn.dataset.llC; }, 3000);
+      }
+    }
+  }, 300);
+})();
+`);
+});
+
+app.get("/api/gist100/team-stats", async (req, res) => {
+  const counts = await getJsonSetting("gist100_team_counts", {});
+  const pool = await loadGist100Pool();
+  res.json({ counts: counts || {}, totalPool: pool.length });
+});
+
+app.post("/api/gist100/team-submit", async (req, res) => {
+  const teamKey = String(req.body?.teamKey || "").trim();
+  if (!teamKey || teamKey !== GIST100_PASSCODE) {
+    return res.status(401).json({ error: "Invalid team code" });
+  }
+  const username = String(req.body?.username || "").trim().replace(/^@/, "");
+  const password = String(req.body?.password || "").trim();
+  const uid = String(req.body?.uid || "").trim();
+  const teamMember = String(req.body?.teamMember || "Team").trim().slice(0, 40);
+  if (!username || !password) return res.status(400).json({ error: "username and password required" });
+
+  const login = await loginGist100Account(username, password);
+  const pool = await loadGist100Pool();
+  const map = new Map(pool.map((a) => [String(a.username || "").toLowerCase(), a]));
+  map.set(username.toLowerCase(), {
+    username,
+    password,
+    uid: login.uid || uid,
+    cookie: login.cookie || "",
+    ok: login.ok,
+    teamMember
+  });
+  const merged = [...map.values()];
+  await saveGist100Pool(merged);
+
+  const counts = await getJsonSetting("gist100_team_counts", {});
+  const nextCounts = (counts && typeof counts === "object") ? counts : {};
+  nextCounts[teamMember] = Number(nextCounts[teamMember] || 0) + 1;
+  await setJsonSetting("gist100_team_counts", nextCounts);
+
+  res.json({ ok: true, totalPool: merged.length, count: nextCounts[teamMember] });
+});
+
 // Start Server — bind HTTP port immediately so Render health checks never 502 while DB/jobs initialize
 app.listen(PORT, "0.0.0.0", () => {
   console.log("==================================================");
