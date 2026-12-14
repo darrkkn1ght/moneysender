@@ -6404,7 +6404,7 @@ app.get("/api/fleet20/resolve", requireAdminAuth, async (req, res) => {
   const q = String(req.query.q || "").trim().replace(/^@/, "");
   if (!q) return res.status(400).json({ error: "Username required" });
   const accts = await loadFleet20Accounts();
-  const withCookie = accts.find((a) => a.cookie);
+  const withCookie = accts.find((a) => a.cookie && String(a.username || "").toLowerCase() !== q.toLowerCase()) || accts.find((a) => a.cookie);
   if (!withCookie) return res.status(500).json({ error: "No fleet session available" });
   try {
     const r = await fetch(`https://lagoslife.app/api/players?q=${encodeURIComponent(q)}`, {
@@ -6446,7 +6446,7 @@ app.post("/api/fleet20/send", requireAdminAuth, async (req, res) => {
   if (!toUid || !totalAmount || totalAmount < 20) {
     return res.status(400).json({ error: "Valid recipient and totalAmount (>= 20) required" });
   }
-  const accts = (await loadFleet20Accounts()).filter((a) => a.cookie);
+  const accts = (await loadFleet20Accounts()).filter((a) => a.cookie && String(a.username || "").toLowerCase() !== toUsername.replace(/^@/, "").toLowerCase());
   if (!accts.length) return res.status(400).json({ error: "No active fleet sessions found" });
 
   const per = Math.floor(totalAmount / accts.length);
