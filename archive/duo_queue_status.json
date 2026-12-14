@@ -1,0 +1,34 @@
+{
+  "startedAt": "2026-10-24T09:31:48.457Z",
+  "currentTargetIndex": 1,
+  "targets": [
+    {
+      "username": "mr_who",
+      "uid": "d4f4aed94d6e491989cf",
+      "target": 1000000000000,
+      "status": "completed",
+      "delivered": 1000000000000
+    },
+    {
+      "username": "blaqdiamond",
+      "uid": "ad90bca228584ee9abb7",
+      "target": 1000000000000,
+      "status": "in_progress",
+      "delivered": 810000000000
+    },
+    {
+      "username": "KURONOX",
+      "uid": "a62685dc667d402ebc32",
+      "target": 1000000000000,
+      "status": "pending",
+      "delivered": 0
+    },
+    {
+      "username": "rezeeeee",
+      "uid": "820c0b7936564872bb43",
+      "target": 1000000000000,
+      "status": "pending",
+      "delivered": 0
+    }
+  ]
+}

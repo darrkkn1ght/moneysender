@@ -1,0 +1,21 @@
+{
+  "term": {
+    "id": 2,
+    "ends": 1793544796570
+  },
+  "governor": null,
+  "election": {
+    "term": 3,
+    "closes": 1793544796570,
+    "paused": "Elections are paused by the CBN Governor",
+    "candidates": [],
+    "myVote": null,
+    "recast": null,
+    "running": false,
+    "mine": null,
+    "canRun": "Elections are paused by the CBN Governor",
+    "canVote": "Elections are paused by the CBN Governor"
+  },
+  "isGovernor": false,
+  "party": true
+}

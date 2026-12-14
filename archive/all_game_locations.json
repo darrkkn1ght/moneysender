@@ -1,0 +1,714 @@
+{
+  "lagos": [],
+  "abuja": [
+    {
+      "id": "abjAirport",
+      "name": "Nnamdi Azikiwe International Airport",
+      "area": "Airport Road",
+      "emoji": "🛫",
+      "blurb": "Abuja's airport, out on the Airport Road. Book a flight at check-in, charter a chopper from the helipad, relax in the premium lounge, browse duty free and watch the jets climb over the savannah."
+    },
+    {
+      "id": "abjAsoRock",
+      "name": "Aso Rock",
+      "area": "Three Arms Zone",
+      "emoji": "🪨",
+      "blurb": "The giant granite rock that towers over the Presidential Villa. You can't go in the Villa, but the view from the road is something else."
+    },
+    {
+      "id": "abjAssembly",
+      "name": "National Assembly",
+      "area": "Three Arms Zone",
+      "emoji": "🏛️",
+      "blurb": "Inside the green dome: the red Senate chamber, the green House of Reps, the marble rotunda and the members' lobby. Take the tour, watch both houses sit and gist with the aides."
+    },
+    {
+      "id": "abjEagleSquare",
+      "name": "Eagle Square",
+      "area": "Central Business District",
+      "emoji": "🦅",
+      "blurb": "The giant parade ground with the covered grandstand. Independence parades, inaugurations, concerts, and a lot of space to jog."
+    },
+    {
+      "id": "abjMosque",
+      "name": "Abuja National Mosque",
+      "area": "Central Business District",
+      "emoji": "🕌",
+      "blurb": "The golden dome and four minarets on Independence Avenue, with white arcades round a marble courtyard. Pray, read in the shade, and don't miss Jumu'ah on Friday."
+    },
+    {
+      "id": "abjChristianCentre",
+      "name": "National Christian Centre",
+      "area": "Central Business District",
+      "emoji": "⛪",
+      "blurb": "The tall white church across the road from the National Mosque: stained glass, a pipe organ and a mass choir that fills the whole hall. A Sunday Service you won't forget."
+    },
+    {
+      "id": "abjMillenniumPark",
+      "name": "Millennium Park",
+      "area": "Maitama",
+      "emoji": "🌳",
+      "blurb": "Abuja's biggest park: lawns, the long water channel, a cascade and the Aso hills behind. Bring a picnic, bring bae, bring your camera."
+    },
+    {
+      "id": "abjJabiLake",
+      "name": "Jabi Lake Mall",
+      "area": "Jabi",
+      "emoji": "🛍️",
+      "blurb": "The biggest mall in Abuja, right on the lake: two floors of shops, the cinema, a supermarket, the food court, ice cream, and a boat ride on Jabi Lake at sunset."
+    },
+    {
+      "id": "abjWuseMarket",
+      "name": "Wuse Market",
+      "area": "Wuse Zone 5",
+      "emoji": "🧺",
+      "blurb": "Abuja's busiest market. Foodstuff, fabrics, kilishi from the North and fura da nono in a calabash. Haggle well."
+    },
+    {
+      "id": "abjTranscorp",
+      "name": "Transcorp Hilton Abuja",
+      "area": "Maitama",
+      "emoji": "🏨",
+      "blurb": "Where the deals are made: a marble lobby under the chandelier, the pool, the famous buffet, the piano bar, the spa and a deluxe room upstairs. Senators everywhere."
+    },
+    {
+      "id": "abjSilverbird",
+      "name": "Silverbird Entertainment Centre",
+      "area": "Central Business District",
+      "emoji": "🎬",
+      "blurb": "The glass tower on Constitution Avenue: the cinemas, red-carpet premieres, a bowling alley, arcade games and popcorn by the bucket."
+    },
+    {
+      "id": "abjMagicLand",
+      "name": "Magic Land",
+      "area": "Kukwaba",
+      "emoji": "🎢",
+      "blurb": "Nigeria's oldest big amusement park, by the National Stadium. The big wheel, the carousel, bumper cars and candy floss. You're never too old."
+    },
+    {
+      "id": "abjZumaRock",
+      "name": "Zuma Rock",
+      "area": "Madalla",
+      "emoji": "⛰️",
+      "blurb": "The huge monolith at the edge of the FCT, on the road to Kaduna. Hike the foothills and find the face in the rock."
+    },
+    {
+      "id": "abjUnityFountain",
+      "name": "Unity Fountain",
+      "area": "Maitama",
+      "emoji": "⛲",
+      "blurb": "The fountain with every state's name around it, by the Transcorp. Abuja's favourite evening hangout."
+    },
+    {
+      "id": "abjBanex",
+      "name": "Banex Plaza",
+      "area": "Wuse 2",
+      "emoji": "📱",
+      "blurb": "Phones, laptops, chargers and screen repairs by day. Suya smoke and gist out front by night."
+    },
+    {
+      "id": "abjLounge",
+      "name": "Kryxtal Lounge",
+      "area": "Wuse 2",
+      "emoji": "🪩",
+      "blurb": "The 24-hour lounge on Aminu Kano Crescent: Afrobeats, bottles with sparklers and goat meat pepper soup at 3am. The big boys of Abuja are here."
+    },
+    {
+      "id": "abjSecretariat",
+      "name": "Federal Secretariat",
+      "area": "Shehu Shagari Way",
+      "emoji": "🗂️",
+      "blurb": "The ministries' long blocks by Eagle Square. Files, queues, the Permanent Secretary's door and tea at the mai shayi. Where the Civil Service works."
+    },
+    {
+      "id": "abjArtsVillage",
+      "name": "Arts & Crafts Village",
+      "area": "Central Business District",
+      "emoji": "🎭",
+      "blurb": "Thatched huts full of carvings, masks, beads and bronze, behind Silverbird. Watch the carvers, catch a cultural dance, and haggle for art."
+    },
+    {
+      "id": "abjStadium",
+      "name": "Moshood Abiola National Stadium",
+      "area": "Kukwaba",
+      "emoji": "🏟️",
+      "blurb": "The big national stadium on the Airport Road. Watch a match from the stands, play five-a-side, jog the track and eat suya at the gate."
+    },
+    {
+      "id": "abjGwagwalada",
+      "name": "Gwagwalada Market & Motor Park",
+      "area": "Gwagwalada",
+      "emoji": "🚌",
+      "blurb": "Gwagwalada town, down the Lokoja road past the airport: a big market, the motor park where the buses load for Lokoja and Lafia, and masa frying at every corner."
+    },
+    {
+      "id": "abjUniAbuja",
+      "name": "University of Abuja",
+      "area": "Gwagwalada",
+      "emoji": "🎓",
+      "blurb": "UniAbuja's main campus off the airport road: lectures in the faculty blocks, the library, the buka, football on the pitch and gist under the trees."
+    },
+    {
+      "id": "abjMotors",
+      "name": "Capital Motors",
+      "area": "Airport Road",
+      "emoji": "🚘",
+      "blurb": "Abuja's biggest car showroom, on the Airport Road: a G-Wagon on the turntable, bulletproof SUVs on gold plinths, the supercar corner and a test-drive bay. Browse, test drive and drive your new whip home."
+    },
+    {
+      "id": "abjCeddi",
+      "name": "Ceddi Plaza",
+      "area": "Central Business District",
+      "emoji": "🏬",
+      "blurb": "The plaza on Tafawa Balewa Way since 2003: a supermarket, the cinema, a bookshop, salons and a food court under one roof. The Central Area's Saturday spot."
+    },
+    {
+      "id": "abjNovare",
+      "name": "Novare Central",
+      "area": "Wuse Zone 5",
+      "emoji": "🛍️",
+      "blurb": "Three floors of shops off Michael Okpara Way: the cinema, fashion, ice cream and the fun zone for the kids. Air-con and escalators all the way up."
+    },
+    {
+      "id": "abjHospital",
+      "name": "National Hospital Abuja",
+      "area": "Central Area",
+      "emoji": "🏥",
+      "blurb": "The big federal hospital in the Central Area. Check-ups at reception, the pharmacy and the wards, with nurses who have seen everything."
+    },
+    {
+      "id": "abjGolf",
+      "name": "IBB International Golf & Country Club",
+      "area": "Maitama",
+      "emoji": "⛳",
+      "blurb": "Eighteen holes in Maitama with the hills behind. Retired generals, senators, single malts and quiet deals on the terrace."
+    },
+    {
+      "id": "abjCityGate",
+      "name": "Abuja City Gate",
+      "area": "Airport Road",
+      "emoji": "🛣️",
+      "blurb": "The white-and-green arch where the airport road comes into the city. Everybody arriving stops for a photo; roasted plantain and groundnut by the roadside."
+    },
+    {
+      "id": "abjZoo",
+      "name": "National Children's Park & Zoo",
+      "area": "Asokoro",
+      "emoji": "🦒",
+      "blurb": "Behind the Presidential Villa in Asokoro: giraffes, zebras, ostriches, crocodiles and tortoises, a playground with a zipline, and picnics on the lawns."
+    },
+    {
+      "id": "abjSupremeCourt",
+      "name": "Supreme Court of Nigeria",
+      "area": "Three Arms Zone",
+      "emoji": "⚖️",
+      "blurb": "The country's highest court, in the Three Arms Zone. Watch a hearing from the public gallery, take the tour and say hello to Lady Justice."
+    },
+    {
+      "id": "abjTechHub",
+      "name": "Ventures Park",
+      "area": "Maitama",
+      "emoji": "💡",
+      "blurb": "Abuja's best-known innovation hub, off Kwaji Close in Maitama: hot desks, focus pods, demo days and the founders who'll tell you who just raised."
+    },
+    {
+      "id": "abjClub",
+      "name": "Hustle & Bustle",
+      "area": "Wuse 2",
+      "emoji": "🪩",
+      "blurb": "The giant club in the House of Cubana on Aminu Kano Crescent. Two dance floors under the light rig, sparklers on the bottles, VIP tables and Abuja's biggest spenders, round the clock."
+    },
+    {
+      "id": "abjRooftop",
+      "name": "Lupita Rooftop",
+      "area": "Maitama",
+      "emoji": "🌇",
+      "blurb": "The rooftop lounge on Lualaba Close, Maitama: candlelit tables, cocktails and Afro house with the whole city lit up below. Book ahead."
+    },
+    {
+      "id": "abjIdu",
+      "name": "Idu Railway Station",
+      "area": "Idu",
+      "emoji": "🚆",
+      "blurb": "Where the Abuja–Kaduna train starts, out west in the Idu industrial area. The green-and-white standard gauge train to Kaduna, the light rail out to the airport, and moi moi sellers on the platform."
+    },
+    {
+      "id": "abjJabiPark",
+      "name": "Jabi Motor Park",
+      "area": "Jabi",
+      "emoji": "🚌",
+      "blurb": "The big interstate park by Jabi Lake. Buses load for Lagos, Kaduna, Kano, Jos and Port Harcourt, conductors shout the routes, and the night buses roll out after dark."
+    },
+    {
+      "id": "abj345",
+      "name": "345 Nightlife",
+      "area": "Wuse 2",
+      "emoji": "🌅",
+      "blurb": "The after-party club on Aminu Kano Crescent: doors open when the other clubs close, and nobody leaves before breakfast. Amapiano, sparklers on the bottles, and the sun coming up over Wuse 2."
+    },
+    {
+      "id": "abjPlay",
+      "name": "Play Imperial Lounge",
+      "area": "Wuse 2",
+      "emoji": "🎶",
+      "blurb": "The lounge and club on Adetokunbo Ademola Crescent where Abuja goes out without breaking the bank: a packed dance floor, Afrobeats and amapiano, karaoke on Wednesdays and bottles that don't cost a salary."
+    },
+    {
+      "id": "abjMoscow",
+      "name": "Moscow Underground",
+      "area": "Wuse 2",
+      "emoji": "🧊",
+      "blurb": "The most expensive club in Abuja, down the stairs at 35 Adetokunbo Ademola Crescent: an ice-blue room, a monster sound system, the best DJs in the city and tables that start at six figures."
+    },
+    {
+      "id": "abjTokyo",
+      "name": "Tokyo Nightlife",
+      "area": "Wuse 2",
+      "emoji": "🏮",
+      "blurb": "On Lobito Crescent: a neon club under red lanterns that turns into a breakfast spot at dawn. Dance till five, then pancakes, eggs and coffee before you go home."
+    },
+    {
+      "id": "abjMagicCity",
+      "name": "Magic City",
+      "area": "Wuse 2",
+      "emoji": "🔞",
+      "blurb": "18+ only. The late-night lounge in Discovery Mall on Adetokunbo Ademola Crescent: ID checked at the door, red and purple lights, VIP booths, loud Afrobeats and amapiano, and notes flying when the big boys arrive."
+    },
+    {
+      "id": "abjAbujaCar",
+      "name": "AbujaCar",
+      "area": "Kado",
+      "emoji": "🏎️",
+      "blurb": "The smart auto gallery at 102 Ahmadu Bello Way, Kado: Rolls-Royces, Lamborghinis and armoured G-Wagons under gallery lights, screens to spec your car, and delivery to your gate."
+    },
+    {
+      "id": "abjKefiano",
+      "name": "Kefiano Autos",
+      "area": "Central Business District",
+      "emoji": "🚙",
+      "blurb": "The big dealer on Muhammadu Buhari Way: rows of Lexus, Land Cruisers, Range Rovers and Benz, brand new and foreign used, and salesmen who know every senator's favourite."
+    },
+    {
+      "id": "abjSarkinmota",
+      "name": "Sarkinmota Autos",
+      "area": "Olusegun Obasanjo Way",
+      "emoji": "🚘",
+      "blurb": "The 'King of Cars' beside the NNPC Mega Station on Olusegun Obasanjo Way: brand-new SUVs on the forecourt, armoured options for the big men, and tea with dates before the haggling starts."
+    },
+    {
+      "id": "abjCentralPark",
+      "name": "Central Park Abuja",
+      "area": "Garki",
+      "emoji": "🎯",
+      "blurb": "The fun park on Kur Mohammed Avenue: paintball battles, go-karts round the tyre track, pizza under the trees and a playground for the small ones. Entry is free; the karts are not."
+    },
+    {
+      "id": "abjCityPark",
+      "name": "City Park",
+      "area": "Wuse 2",
+      "emoji": "🌴",
+      "blurb": "The leafy park on Ahmadu Bello Way: grills and small chops under fairy lights, a playground, football on the lawn and a live band on weekend nights."
+    },
+    {
+      "id": "abjMonoliza",
+      "name": "Monoliza Park",
+      "area": "Area 11, Garki",
+      "emoji": "🎡",
+      "blurb": "The sports and fun park off R.B. Dikko Street in Area 11: five-a-side pitches under floodlights, paintball, rides for the children and suya by the gate."
+    },
+    {
+      "id": "abjWTC",
+      "name": "World Trade Center Abuja",
+      "area": "Central Business District",
+      "emoji": "🏙️",
+      "blurb": "The twin glass towers on Constitution Avenue: offices for the big firms, flats at the top, a polished lobby with a café and luxury boutiques, and a sky lounge with the whole city at your feet."
+    },
+    {
+      "id": "abjICC",
+      "name": "International Conference Centre",
+      "area": "Central Business District",
+      "emoji": "🎙️",
+      "blurb": "The grand conference centre on Herbert Macaulay Way: summits, award nights, convocations and expos in the great plenary hall, with the flags of the world out front."
+    },
+    {
+      "id": "abjBarYucca",
+      "name": "Bar Yucca",
+      "area": "Central Area",
+      "emoji": "🍹",
+      "blurb": "The rooftop bar and restaurant on top of Ceddi Plaza: cocktails at sunset, grills and small plates, soft Afro house, and the National Mosque's golden dome glowing across the road."
+    },
+    {
+      "id": "abjBoto",
+      "name": "BOTO",
+      "area": "Wuse 2",
+      "emoji": "🍽️",
+      "blurb": "Fine dining on Yalinga Street: African classics done the international way and plated like art, with low lights, a wine wall and a piano in the corner."
+    },
+    {
+      "id": "abjHavana",
+      "name": "Havana",
+      "area": "Wuse 2",
+      "emoji": "💃🏾",
+      "blurb": "Latin-American fusion fine dining on Adetokunbo Ademola Crescent: chandeliers under high ceilings, ceviche and steaks, mojitos, and a salsa night that gets the senators dancing."
+    },
+    {
+      "id": "abjBarracuda",
+      "name": "Barracuda Rooftop Lounge",
+      "area": "Wuse 2",
+      "emoji": "🍣",
+      "blurb": "Up on the roof at 111 Adetokunbo Ademola Crescent: fresh sushi, Asian small plates and signature cocktails, with Wuse 2 lit up all around. From 5pm on weekdays, from noon at the weekend."
+    },
+    {
+      "id": "abjPappies",
+      "name": "Papiee's Meatro",
+      "area": "Wuse 2",
+      "emoji": "🥩",
+      "blurb": "The cabin restaurant and garden in Wuse 2: grilled meat by the kilo, peppered goat, cold drinks under the garden lights and a crowd that stays late."
+    },
+    {
+      "id": "abjTulip",
+      "name": "Tulip Bistro",
+      "area": "Wuse 2",
+      "emoji": "🌷",
+      "blurb": "A cosy bistro on Adetokunbo Ademola Crescent: pastas, burgers and brunch plates, good coffee and quiet corners for a first date."
+    },
+    {
+      "id": "abjMarks",
+      "name": "Marks at the Park",
+      "area": "Wuse 2",
+      "emoji": "🥢",
+      "blurb": "Japanese and pan-Asian fine dining at 163 Adetokunbo Ademola Crescent: sushi, chicken katsu and shrimp gyoza, with a garden view."
+    },
+    {
+      "id": "abjMars",
+      "name": "Mar's Café",
+      "area": "Wuse 2",
+      "emoji": "☕",
+      "blurb": "The pretty café on the ground floor of Natsu Mall, off Adetokunbo Ademola Crescent: brunch, pastries, iced lattes and pastel walls made for photos."
+    },
+    {
+      "id": "abjPalmAve",
+      "name": "Palm Ave",
+      "area": "Wuse 2",
+      "emoji": "🍝",
+      "blurb": "Inside River Plate Park on Ahmadu Bello Way: pastas, grills and mocktails at fair prices, with tables indoors or outside under the palms."
+    },
+    {
+      "id": "abjEscape",
+      "name": "Escape House",
+      "area": "Maitama",
+      "emoji": "🧖🏾",
+      "blurb": "The spa on Usuma Street, Maitama: Thai and Balinese therapists, hot stones, facials and scrubs, open round the clock for when Abuja wears you out."
+    },
+    {
+      "id": "abjLuxeSpa",
+      "name": "Abuja Luxe Spa",
+      "area": "Wuse 2",
+      "emoji": "💆🏾",
+      "blurb": "The 24-hour massage spa on Bawku Street, Wuse 2: deep tissue, a couples' room, mani-pedis and a quiet lounge with cucumber water."
+    },
+    {
+      "id": "abjEfcc",
+      "name": "EFCC Headquarters",
+      "area": "Jabi",
+      "emoji": "🕵🏾",
+      "blurb": "The Economic and Financial Crimes Commission's glass headquarters in Jabi, opposite the National Open University. Petitions at the front desk, press briefings on the steps, and nobody wants to be invited inside."
+    },
+    {
+      "id": "abjGarkiPolice",
+      "name": "Garki Police Division",
+      "area": "Garki II",
+      "emoji": "🚓",
+      "blurb": "The divisional police headquarters in Garki II, where anyone arrested in Abuja ends up. Pay your fine, pay bail, or wait it out in the cell."
+    },
+    {
+      "id": "abjGarkiMarket",
+      "name": "Garki Market",
+      "area": "Garki",
+      "emoji": "🧺",
+      "blurb": "Garki's big market: foodstuff, fabrics and shoes, tailors bent over their machines, and zobo and puff-puff for the walk home."
+    },
+    {
+      "id": "abjFraser",
+      "name": "Fraser Suites Abuja",
+      "area": "Central Business District",
+      "emoji": "🏨",
+      "blurb": "The five-star serviced suites on Leventis Close: a pool deck, a quiet lounge, a big Sunday brunch, and suites with their own kitchens for the long stays."
+    },
+    {
+      "id": "abjEcoFitness",
+      "name": "Ecofitness Hub",
+      "area": "Gwarinpa",
+      "emoji": "🏋🏾",
+      "blurb": "The big gym in Aki Cube Mall on 3rd Avenue, Gwarinpa: weights, treadmills, HIIT classes that leave you flat on the floor, and a smoothie bar."
+    },
+    {
+      "id": "abjIFitness",
+      "name": "i-Fitness Guzape",
+      "area": "Guzape",
+      "emoji": "💪🏾",
+      "blurb": "i-Fitness's gym on Babagana Kingibe Street, Guzape: rows of machines, a spin studio, yoga, and the Asokoro hills out of the window."
+    },
+    {
+      "id": "abjTrukadero",
+      "name": "Trukadero by CityBowl",
+      "area": "Wuse 2",
+      "emoji": "🎳",
+      "blurb": "Bowling, pool tables and chilling at 131B Adetokunbo Ademola Crescent: the lanes, a bar, burgers and a terrace for the after-work crowd."
+    },
+    {
+      "id": "abjPolo",
+      "name": "Guards Polo Club",
+      "area": "Maitama–Asokoro",
+      "emoji": "🐎",
+      "blurb": "Off the Murtala Mohammed Expressway by the Maitama–Asokoro road: chukkas on the green, ponies in the stables, emirs and generals in the members' tent, and champagne when the home team scores."
+    },
+    {
+      "id": "abjNile",
+      "name": "Nile University of Nigeria",
+      "area": "Jabi Airport Bypass",
+      "emoji": "🎓",
+      "blurb": "The private university in the Research and Institution Area off the Airport Road: glass faculty blocks, a big library, the cafeteria, and students in very good sneakers."
+    },
+    {
+      "id": "abjBaze",
+      "name": "Baze University",
+      "area": "Kuchigoro, Airport Road",
+      "emoji": "🏫",
+      "blurb": "Off the Airport Road in Kuchigoro, behind the National Judicial Institute: lecture theatres, the law faculty's moot court, a sports field and a canteen everybody argues about."
+    },
+    {
+      "id": "abjFmc",
+      "name": "Federal Medical Centre Jabi",
+      "area": "Jabi",
+      "emoji": "🏥",
+      "blurb": "The federal hospital in Jabi: the outpatient clinic, the pharmacy and the wards, with nurses who keep the whole place running."
+    }
+  ],
+  "ph": [
+    {
+      "id": "phAirport",
+      "name": "Port Harcourt International Airport",
+      "area": "Omagwa",
+      "emoji": "🛬",
+      "blurb": "Where flights from Lagos land. Book your next flight at check-in, suya at arrivals, a cool departure lounge, and planes coming in low over the bush."
+    },
+    {
+      "id": "phBole",
+      "name": "Mama Ibiba's Bole Spot",
+      "area": "Rumuokoro",
+      "emoji": "🐟",
+      "blurb": "Roasted plantain, grilled fish and the pepper sauce Port Harcourt is famous for. Palm wine on the side."
+    },
+    {
+      "id": "phMileOne",
+      "name": "Mile One Market",
+      "area": "Diobu",
+      "emoji": "🧺",
+      "blurb": "Crayfish, periwinkle, okrika bales and everything in between. Bring cash and your best haggling face."
+    },
+    {
+      "id": "phPleasurePark",
+      "name": "Port Harcourt Pleasure Park",
+      "area": "Rumuola",
+      "emoji": "🎡",
+      "blurb": "Rides, a boating lake, lawns and the big Ferris wheel. Port Harcourt's favourite day out."
+    },
+    {
+      "id": "phOilBase",
+      "name": "Trans-Amadi Oil Base",
+      "area": "Trans-Amadi",
+      "emoji": "🛢️",
+      "blurb": "Hard hats, pipe yards and the offshore crew bus. Where the Oil & Gas people work."
+    },
+    {
+      "id": "phMall",
+      "name": "Port Harcourt Mall",
+      "area": "Azikiwe Road",
+      "emoji": "🛍️",
+      "blurb": "The cinema, a big supermarket, a food court and air-con. Where the whole city goes on a Saturday."
+    },
+    {
+      "id": "phPresidential",
+      "name": "Hotel Presidential",
+      "area": "Old GRA",
+      "emoji": "🏨",
+      "blurb": "The grand old hotel of the Garden City. A pool, a native soup buffet and a soft bed for the night."
+    },
+    {
+      "id": "phLounge",
+      "name": "Orange Room Lounge",
+      "area": "New GRA",
+      "emoji": "🪩",
+      "blurb": "King Perekule Street's orange-lit lounge. PH rap, Afrobeats and catfish pepper soup at 2am."
+    },
+    {
+      "id": "phUniport",
+      "name": "University of Port Harcourt",
+      "area": "Choba",
+      "emoji": "🎓",
+      "blurb": "Uniport, out at Choba by the New Calabar River. Lectures in the big theatres, the library, the buka, and gist at Abuja Park."
+    },
+    {
+      "id": "phObiWali",
+      "name": "Dr. Obi Wali International Cultural Centre",
+      "area": "GRA Phase 1",
+      "emoji": "🎭",
+      "blurb": "The big conference and cultural centre named after Senator Obi Wali. Owu masquerades, Kalabari drums, art shows and craft stalls."
+    },
+    {
+      "id": "phLiberation",
+      "name": "Liberation Stadium",
+      "area": "Elekahia",
+      "emoji": "🏟️",
+      "blurb": "The old Yakubu Gowon Stadium in Elekahia. Rivers United home games, joggers on the track at dawn, and suya at the gate."
+    },
+    {
+      "id": "phZoo",
+      "name": "Port Harcourt Zoo",
+      "area": "Trans-Amadi",
+      "emoji": "🦁",
+      "blurb": "Lions, chimps, ostriches, crocodiles and peacocks off Peter Odili Road, open since 1975. The kids' favourite Saturday."
+    },
+    {
+      "id": "phGolf",
+      "name": "Port Harcourt Golf Club",
+      "area": "Old GRA",
+      "emoji": "⛳",
+      "blurb": "Eighteen holes on Forces Avenue since 1928. Oil money, single malts and slow rounds under old trees."
+    },
+    {
+      "id": "phGovtHouse",
+      "name": "Rivers State Government House",
+      "area": "Old GRA",
+      "emoji": "🏛️",
+      "blurb": "The Brick House, seat of the Rivers State Government. Photos at the gates, a tour of the grounds, and convoys rolling out."
+    },
+    {
+      "id": "phIsaacBoro",
+      "name": "Isaac Boro Park",
+      "area": "Old Township",
+      "emoji": "🌳",
+      "blurb": "Big lawns and shady walks round the memorial to Major Isaac Adaka Boro. Picnics, morning workouts and evening strolls."
+    },
+    {
+      "id": "phTouristBeach",
+      "name": "Port Harcourt Tourist Beach",
+      "area": "Kaduna Street",
+      "emoji": "🏖️",
+      "blurb": "Sand, beach chairs and live music on the bank of the Bonny River. Suya, chapman and the sunset over the water."
+    },
+    {
+      "id": "phCreekRoad",
+      "name": "Creek Road Market",
+      "area": "Old Township",
+      "emoji": "🐟",
+      "blurb": "The waterside market where the canoes come in: fresh fish, crayfish, periwinkle and the best haggling in Port Harcourt."
+    },
+    {
+      "id": "phBonny",
+      "name": "Bonny Jetty",
+      "area": "Bonny Waterside",
+      "emoji": "🚤",
+      "blurb": "Where the speedboats leave for Bonny Island. Life jackets on, fresh prawns on the grill, and boats coming and going all day."
+    },
+    {
+      "id": "phRumuokoroMarket",
+      "name": "Rumuokoro Market",
+      "area": "Rumuokoro",
+      "emoji": "🛒",
+      "blurb": "The huge market at the Rumuokoro junction: yams, garri, wrappers, keke horns and traders calling from every side."
+    },
+    {
+      "id": "phUPTH",
+      "name": "University of Port Harcourt Teaching Hospital",
+      "area": "Alakahia",
+      "emoji": "🏥",
+      "blurb": "UPTH on the East-West Road: doctors, nurses, a pharmacy and a canteen. Get checked, or visit somebody on the ward."
+    },
+    {
+      "id": "phRSU",
+      "name": "Rivers State University",
+      "area": "Nkpolu-Oroworukwo",
+      "emoji": "🎓",
+      "blurb": "RSU, the old Rivers State University of Science and Technology. Engineering lectures, the library, the sports field and the buka."
+    },
+    {
+      "id": "phAbonnemaWharf",
+      "name": "Abonnema Wharf",
+      "area": "Old Township",
+      "emoji": "⚓",
+      "blurb": "The waterfront at the bottom of the Ikwerre Road where boats leave for Abonnema. Periwinkle, oysters, starch and owo soup."
+    },
+    {
+      "id": "phMosque",
+      "name": "Port Harcourt Central Mosque",
+      "area": "Township",
+      "emoji": "🕌",
+      "blurb": "The oldest mosque in Rivers State, in the old town. Daily prayers, Jumu'ah on Fridays, and the Imam's lectures."
+    },
+    {
+      "id": "phChurch",
+      "name": "Corpus Christi Cathedral",
+      "area": "D-Line",
+      "emoji": "⛪",
+      "blurb": "The cathedral of the Catholic Diocese of Port Harcourt. Mass every day, a big Sunday Mass, the choir and quiet candles."
+    },
+    {
+      "id": "phClub",
+      "name": "Playhouse",
+      "area": "New GRA",
+      "emoji": "🎧",
+      "blurb": "King Perekule Street's big night out: sparklers, VIP tables and PH's finest DJs till 5am. Quilox money, Garden City style."
+    },
+    {
+      "id": "phNembeWaterside",
+      "name": "Nembe Waterside",
+      "area": "Township",
+      "emoji": "🦀",
+      "blurb": "Smoke from the fish racks, crayfish by the basin, and canoes nosing in from the creeks. Port Harcourt's busiest waterfront."
+    },
+    {
+      "id": "phOkrika",
+      "name": "Okrika Jetty",
+      "area": "Abuloma",
+      "emoji": "⛴️",
+      "blurb": "The jetty on the Abuloma waterfront where the boats cross to Okrika Island. Fisherman soup, fresh fish and ferries all day."
+    },
+    {
+      "id": "phKidneyIsland",
+      "name": "Kidney Island",
+      "area": "Bonny River",
+      "emoji": "🏝️",
+      "blurb": "The island across the water from the old town, once an oil company base. Boat out, fish off the old jetty and watch the city."
+    },
+    {
+      "id": "phPoloClub",
+      "name": "Port Harcourt Polo Club",
+      "area": "Old GRA",
+      "emoji": "🐎",
+      "blurb": "On Tombia Street since 1972, one of the best polo fields in the country. Chukkas, ponies, champagne in the members' tent."
+    },
+    {
+      "id": "phRefinery",
+      "name": "Port Harcourt Refinery",
+      "area": "Alesa-Eleme",
+      "emoji": "🏭",
+      "blurb": "The refinery at Eleme: tank farms, towers and the flare you see from miles away. Hard hats on for the guided tour."
+    },
+    {
+      "id": "phOnnePort",
+      "name": "Onne Port",
+      "area": "Onne, Eleme",
+      "emoji": "🚢",
+      "blurb": "Ships from all over the world, cranes as tall as towers and containers stacked like Lego. The oil and gas port of the Niger Delta."
+    },
+    {
+      "id": "phWaterlines",
+      "name": "Waterlines Motor Park",
+      "area": "Waterlines, Olu Obasanjo Road",
+      "emoji": "🚌",
+      "blurb": "Port Harcourt's interstate park at Waterlines junction, where the Aba Road meets Olu Obasanjo Road: luxury coaches for Lagos and Abuja, roasted corn and ube by the gate, and conductors who know every pothole to Owerri."
+    }
+  ]
+}

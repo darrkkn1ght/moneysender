@@ -1,0 +1,436 @@
+{
+  "timestamp": "2026-11-09T17:37:34.835Z",
+  "totalAccounts": 2004,
+  "activeValidSessions": 2001,
+  "expiredSessions": 3,
+  "totalNaira": "548104409777",
+  "totalTrillion": "0.5481",
+  "totalBillion": "548.10",
+  "fundedCount": 2000,
+  "topFunded": [
+    {
+      "user": "milespete",
+      "name": "Miles Peter (@milespete)",
+      "money": 344911451973,
+      "level": 1,
+      "job": {
+        "career": "aviation",
+        "level": 4,
+        "performance": 100,
+        "daysWorked": 26,
+        "lastWorkedDay": 1044,
+        "missedCheckDay": 1009,
+        "reminderDay": -1,
+        "promoBlockedDay": 1035,
+        "grade": 0,
+        "gradeAt": 20,
+        "rankDay": 1036,
+        "turnedBackDay": 1033
+      }
+    },
+    {
+      "user": "mr_who",
+      "name": "mr_who (Idkwetulma)",
+      "money": 118014070485,
+      "level": 1,
+      "job": {
+        "career": "doctor",
+        "level": 1,
+        "performance": 100,
+        "daysWorked": 4,
+        "lastWorkedDay": 1023,
+        "missedCheckDay": 1008,
+        "reminderDay": -1,
+        "promoBlockedDay": 1023,
+        "grade": 3,
+        "gradeAt": 1,
+        "rankDay": 1010
+      }
+    },
+    {
+      "user": "danyeko",
+      "name": "Danny (@danyeko)",
+      "money": 40781157372,
+      "level": 1,
+      "job": {
+        "career": "tech",
+        "level": 1,
+        "performance": 100,
+        "daysWorked": 7,
+        "lastWorkedDay": 1037,
+        "missedCheckDay": 1007,
+        "reminderDay": -1,
+        "promoBlockedDay": 1043,
+        "grade": 2,
+        "gradeAt": 6,
+        "rankDay": 1020
+      }
+    },
+    {
+      "user": "rezeeeee",
+      "name": "Reze (@rezeeeee)",
+      "money": 22008944592,
+      "level": 1,
+      "job": {
+        "career": "banking",
+        "level": 3,
+        "performance": 100,
+        "daysWorked": 14,
+        "lastWorkedDay": 1037,
+        "missedCheckDay": 1007,
+        "reminderDay": -1,
+        "promoBlockedDay": 1038,
+        "grade": 3,
+        "gradeAt": 4,
+        "rankDay": 1012
+      }
+    },
+    {
+      "user": "KURONOX",
+      "name": "KURONOX (@KURONOX)",
+      "money": 12880963850,
+      "level": 1,
+      "job": {
+        "career": "banking",
+        "level": 4,
+        "performance": 100,
+        "daysWorked": 3,
+        "lastWorkedDay": 1011,
+        "missedCheckDay": 1006,
+        "reminderDay": -1,
+        "promoBlockedDay": -1,
+        "grade": 3,
+        "gradeAt": 3,
+        "rankDay": 1011,
+        "turnedBackDay": 1025
+      }
+    },
+    {
+      "user": "tayoobi",
+      "name": "tayoobi (@tayoobi)",
+      "money": 999721561,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "princedavid",
+      "name": "PrinceDavid (@princedavid)",
+      "money": 460335518,
+      "level": 1,
+      "job": {
+        "career": "banking",
+        "level": 4,
+        "performance": 100,
+        "daysWorked": 410,
+        "lastWorkedDay": 1030,
+        "missedCheckDay": 1010,
+        "reminderDay": -1,
+        "promoBlockedDay": -1,
+        "grade": 3,
+        "gradeAt": 401,
+        "rankDay": 1012
+      }
+    },
+    {
+      "user": "IbrahimOlawale007",
+      "name": "IbrahimOlawale007 (@IbrahimOlawale007)",
+      "money": 104969550,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "chukwuemekaX",
+      "name": "chukwuemeka (@chukwuemekaX)",
+      "money": 54521550,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Ronke39",
+      "name": "Ronke akindele (@Ronke39)",
+      "money": 16233250,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Precious_ibrahim",
+      "name": "Precious_ibrahim (@Precious_ibrahim)",
+      "money": 8255450,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ObiEgwu2026",
+      "name": "ObiEgwu2026 (@ObiEgwu2026)",
+      "money": 7252800,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Zainab_ogundele",
+      "name": "RonkeBello01 (@Zainab_ogundele)",
+      "money": 7243450,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "chinazanwosu007",
+      "name": "Funkeomotola2 (@chinazanwosu007)",
+      "money": 7200050,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Divineomo0",
+      "name": "oluwaseunola248 (@Divineomo0)",
+      "money": 7105800,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Divineomo1",
+      "name": "Divineomo1 (@Divineomo1)",
+      "money": 6779000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "nnamdi_chukwu",
+      "name": "GiftAdebayo2025 (@nnamdi_chukwu)",
+      "money": 6718250,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ifeoma_x",
+      "name": "ifeoma_x (@ifeoma_x)",
+      "money": 6306250,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ifeoma_suleiman751",
+      "name": "ifeoma_suleiman751 (@ifeoma_suleiman751)",
+      "money": 6199850,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ademola_nwankwo887",
+      "name": "ademola_nwankwo887 (@ademola_nwankwo887)",
+      "money": 6199800,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Bisi95",
+      "name": "bamidelebalogun (@Bisi95)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "bolanwosu",
+      "name": "bolanwosu (@bolanwosu)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Nkechi_suleiman",
+      "name": "Nkechi_suleiman (@Nkechi_suleiman)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "nnamdiNwa123",
+      "name": "nnamdiNwa123 (@nnamdiNwa123)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "chukwuemeka63",
+      "name": "Ekeneade11 (@chukwuemeka63)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "SuccessNwo_01",
+      "name": "bukolabakare (@SuccessNwo_01)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "nnamdi_Oyelaran",
+      "name": "Tayo67 (@nnamdi_Oyelaran)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Aishayusuf22",
+      "name": "bukolaObi640 (@Aishayusuf22)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "bamideleObi2",
+      "name": "bamideleObi2 (@bamideleObi2)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Bola_Okonkwo",
+      "name": "Obiola80 (@Bola_Okonkwo)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "nnamdinwankwo2025",
+      "name": "Ekeneogu2 (@nnamdinwankwo2025)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "chukwuemekanwosuX",
+      "name": "Damilola_olayinka (@chukwuemekanwosuX)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ifeoma_ezeani",
+      "name": "ifeoma_ezeani (@ifeoma_ezeani)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Kelechisuleiman1",
+      "name": "Kelechisuleiman1 (@Kelechisuleiman1)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "VictoryOko2",
+      "name": "Gift_Oyelaran (@VictoryOko2)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Amaka_Ibrahim",
+      "name": "chukwuemeka_chukwu (@Amaka_Ibrahim)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "bamidelebalogun",
+      "name": "bamidelebalogun (@bamidelebalogun)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Halimanwosu2025",
+      "name": "Halimanwosu2025 (@Halimanwosu2025)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "VictoryBak_01",
+      "name": "VictoryBak_01 (@VictoryBak_01)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Preciousolayinka_x",
+      "name": "VictoryBak_01 (@Preciousolayinka_x)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Tayo67",
+      "name": "Tayo67 (@Tayo67)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "preciousolawale923",
+      "name": "Suleade725 (@preciousolawale923)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ademolaolayinka266",
+      "name": "Folakex (@ademolaolayinka266)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "ZainabNwachukwu981",
+      "name": "ZainabNwachukwu981 (@ZainabNwachukwu981)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Musa_Nwosu635",
+      "name": "Musa_Nwosu635 (@Musa_Nwosu635)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Preciousibrahim643",
+      "name": "Preciousibrahim643 (@Preciousibrahim643)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Suleade725",
+      "name": "Suleade725 (@Suleade725)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "BolaIbrahim204",
+      "name": "BolaIbrahim204 (@BolaIbrahim204)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "Zainabyusuf22",
+      "name": "Zainabyusuf22 (@Zainabyusuf22)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    },
+    {
+      "user": "femiokonkwo708",
+      "name": "yetunde80 (@femiokonkwo708)",
+      "money": 6192000,
+      "level": 1,
+      "job": "Unemployed"
+    }
+  ]
+}

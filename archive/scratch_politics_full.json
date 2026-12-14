@@ -1,0 +1,47 @@
+{
+  "term": {
+    "id": 2,
+    "ends": 1793543599614
+  },
+  "cabinet": [],
+  "managers": {},
+  "offices": {
+    "senate": {
+      "holder": null,
+      "election": {
+        "term": 3,
+        "closes": 1793543599614,
+        "paused": "Elections are paused by the CBN Governor",
+        "candidates": [],
+        "myVote": null,
+        "recast": null,
+        "running": false,
+        "mine": null,
+        "canRun": "Elections are paused by the CBN Governor",
+        "canVote": "Elections are paused by the CBN Governor"
+      }
+    },
+    "president": {
+      "holder": null,
+      "election": {
+        "term": 3,
+        "closes": 1793543599614,
+        "paused": "Elections are paused by the CBN Governor",
+        "candidates": [],
+        "myVote": null,
+        "recast": null,
+        "running": false,
+        "mine": null,
+        "canRun": "Elections are paused by the CBN Governor",
+        "canVote": "Elections are paused by the CBN Governor"
+      }
+    }
+  },
+  "seats": [],
+  "parties": true,
+  "partyMode": {
+    "gov": true,
+    "senate": true,
+    "president": true
+  }
+}

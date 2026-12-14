@@ -1,0 +1,176 @@
+{
+  "on": true,
+  "parties": [
+    {
+      "id": "21d732c088c34fee8624",
+      "name": "National Integrity Party",
+      "acronym": "NIP",
+      "color": "#0f8a4f",
+      "color2": null,
+      "manifesto": "For a better Lagos",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194448222,
+      "logoV": 0,
+      "members": 1181
+    },
+    {
+      "id": "125f690c3f2740acbe19",
+      "name": "Decision Makers Party",
+      "acronym": "DMP",
+      "color": "#0042aa",
+      "color2": "#fffc41",
+      "manifesto": "We are commited to building a stronger, fairer and more prosperous Lagoslife through sound policies, accountable leadership and real solutions",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194674066,
+      "logoV": 0,
+      "members": 111
+    },
+    {
+      "id": "59031adf89094d89a969",
+      "name": "The Cartel",
+      "acronym": "TC",
+      "color": "#000000",
+      "color2": null,
+      "manifesto": "MONEY CONSTANT. The Cartel keeps money moving: lower taxes and tax relief for those who reinvest, idle wealth put to work, property and investment opportunities, fair chances for new players, more jobs, clubs and events, and protection from scammers so honest hustle wins..",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194762032,
+      "logoV": 0,
+      "members": 76
+    },
+    {
+      "id": "b80b966fbd6d4e81a6e1",
+      "name": "LL Democratic Congress",
+      "acronym": "LLDC",
+      "color": "#002e7a",
+      "color2": "#96d35f",
+      "manifesto": "The Lagos Life Democratic Congress (LLDC) is committed to economic freedom, equal opportunities, job creation, investment, accountability, and sustainable prosperity for every citizen. Building Tomorrow’s Abundance Today.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194912018,
+      "logoV": 0,
+      "members": 310
+    },
+    {
+      "id": "32a01c23d57746adb454",
+      "name": "Nepo People's Party",
+      "acronym": "NPP",
+      "color": "#0f8a4f",
+      "color2": "#d29d00",
+      "manifesto": "NPP MANIFESTO 1. Economic Relief & Purchasing Power: Increases real net income by 15%, provides 30% food price subsidies, and introduces a weekend sales-tax exemption to boost household spending power. 2. Cost-of-Living & Basic Needs Support: Lowers daily expenses through targeted residential rent subsidies and public transit price reductions. 3. Business Growth & Infrastructure: Accelerates SME expansion through direct capital grants and guarantees an uninterrupted, modern electricity grid. 4. Governance & Accountability: Mandates full public transparency, open auditing, and tracking of all municipal spending and central bank funds.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195071106,
+      "logoV": 0,
+      "members": 318
+    },
+    {
+      "id": "db335303a8614e27b7a7",
+      "name": "One Man Regiment Party",
+      "acronym": "OMR",
+      "color": "#0f8a4f",
+      "color2": "#b51a00",
+      "manifesto": "OMR MANIFESTO stands for fair wages, lower taxes, reduced state loan interest, affordable flight prices, profitable property and investments, better transportation, more opportunities for hustlers, and an end to unnecessary EFCC raids. Our mission is to build a fairer economy where every player can work, earn, invest and succeed. ONE VISION. ONE MISSION. ONE NATION.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195195803,
+      "logoV": 0,
+      "members": 109
+    },
+    {
+      "id": "d998056897454f6496ac",
+      "name": "Elite Power Congress",
+      "acronym": "EPC",
+      "color": "#0f8a4f",
+      "color2": "#a77b00",
+      "manifesto": "Party Manifesto: EPC is committed to creating a stronger and fairer Lagos Life through better job opportunities, a thriving economy, fair taxation, transparent governance, improved public services, and greater opportunities for every player. Our motto: Unity • Integrity • Progress 🟢💛",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195291733,
+      "logoV": 0,
+      "members": 182
+    },
+    {
+      "id": "c8f89aba19f548249a7d",
+      "name": "The People's Choice",
+      "acronym": "TPC",
+      "color": "#77bb41",
+      "color2": "#0042aa",
+      "manifesto": "The People’s Choice stands for people-centred leadership, economic empowerment, financial accountability, equal opportunities, and sustainable development. We are committed to building a stronger economy, supporting businesses, creating opportunities for all, and ensuring that every citizen’s voice matters.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195450082,
+      "logoV": 0,
+      "members": 21
+    },
+    {
+      "id": "dec79dbdcfe5401099be",
+      "name": "Allow Me Cook Party",
+      "acronym": "AMC",
+      "color": "#77bb41",
+      "color2": "#a77b00",
+      "manifesto": "The People’s Choice stands for people-centred leadership, economic empowerment, financial accountability, equal opportunities, and sustainable development. We are committed to building a stronger economy, supporting businesses, creating opportunities for all, and ensuring that every citizen’s voice matters.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195514546,
+      "logoV": 0,
+      "members": 125
+    },
+    {
+      "id": "7135a387f96d456fa5b2",
+      "name": "LL Political Party",
+      "acronym": "LLPP",
+      "color": "#0f8a4f",
+      "color2": null,
+      "manifesto": "\"LLPP stands for a safer, fairer, more united, and more enjoyable Lagos Life where every player matters. We will listen to the people, bridge the gap, promote fairness and respect, support safety, create more fun activities, strengthen community unity, and remain accountable to the people we represent.\"",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195592846,
+      "logoV": 0,
+      "members": 56
+    },
+    {
+      "id": "82b66683a6214933910e",
+      "name": "People's Abundance Party",
+      "acronym": "PAP",
+      "color": "#d29d00",
+      "color2": "#000000",
+      "manifesto": "PAP - MANIFESTO A safe, fair and thriving Lagos Life for every player, VIP, Lapo or Nepo. A SAFE ECONOMY 1. Stronger account security for all players 2. Zero tolerance for scammers and robbers 3. Fair EFCC trials and fund recovery for the wrongly accused A FAIR ECONOMY 4. Lower VIP tax 5. Cheaper food and transport FREE & FAIR ELECTIONS 6. One player, one vote. No malpractice, no corruption.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195725476,
+      "logoV": 0,
+      "members": 80
+    },
+    {
+      "id": "0d1718eb4f5f47d9941a",
+      "name": "New Lagos Movement",
+      "acronym": "NLM",
+      "color": "#0f8a4f",
+      "color2": "#a77b00",
+      "manifesto": "NLM’s manifesto, “Stability Without Stagnation,” promises relief when disaster hits, the right to sue cheats, loans so every business can grow, and weekly transparency, all on a principle of proof, not promises.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793197521684,
+      "logoV": 0,
+      "members": 40
+    }
+  ],
+  "maxActive": 14,
+  "switchDays": 7,
+  "results": {
+    "primaries": "live",
+    "elections": "live"
+  },
+  "me": {
+    "member": {
+      "partyId": "b80b966fbd6d4e81a6e1",
+      "since": 1793196438452,
+      "nextChange": 1793801238452
+    },
+    "nextJoin": 0
+  },
+  "elections": []
+}

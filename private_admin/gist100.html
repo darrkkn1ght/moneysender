@@ -78,13 +78,26 @@
     }
 
     .tabs {
-      display: flex; gap: 6px; overflow-x: auto;
-      background: #e9eef6; padding: 5px; border-radius: 14px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      background: #e9eef6;
+      padding: 5px;
+      border-radius: 14px;
     }
 
     .tab {
-      flex: 1; min-width: 82px; border: 0; background: transparent; color: #475569; font-weight: 700;
-      padding: 10px 8px; border-radius: 10px; font-size: 0.84rem; cursor: pointer; white-space: nowrap;
+      flex: 1;
+      min-width: 82px;
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .tab.active {
@@ -372,7 +385,8 @@
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0">Live Feed &amp; User Search</h2>
           <div style="display:flex;gap:6px">
             <button class="btn btn-sec" data-sort="new" id="feedNewBtn">New</button>
@@ -381,7 +395,8 @@
           </div>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="userSearchInput" type="text" placeholder="Search @username to see all their posts..." style="flex:1" />
+          <input id="userSearchInput" type="text" placeholder="Search @username to see all their posts..."
+            style="flex:1" />
           <button class="btn btn-sec" id="userSearchBtn">Find Posts</button>
         </div>
         <div class="feed-list" id="feedList">
@@ -409,7 +424,9 @@
           <h2 style="margin:0">Live Vgram Feed (Everyone)</h2>
           <button class="btn btn-sec" id="vgramFeedBtn">↻ Refresh Vgram</button>
         </div>
-        <div class="feed-list" id="vgramFeedList"><div class="sub">Click Refresh Vgram or open tab...</div></div>
+        <div class="feed-list" id="vgramFeedList">
+          <div class="sub">Click Refresh Vgram or open tab...</div>
+        </div>
       </div>
     </div>
 
@@ -541,8 +558,8 @@
       list.innerHTML = (d.player ? `<div class="sub" style="margin-bottom:6px">Showing ${posts.length} post(s) for <b>@${d.player.username}</b></div>` : '') +
         (posts.map(p =>
           `<div class="post" data-id="${p.id}" data-plat="${p.platform || 'gist'}">
-            <div class="post-top"><b>@${p.username} <span class="sub">[${(p.platform||'gist').toUpperCase()}]</span></b><span class="sub">❤️ ${p.likes||0} · 🔁 ${p.regists||0}</span></div>
-            <div class="post-body">${String(p.body||'').replace(/</g,'&lt;').slice(0,180)}</div>
+            <div class="post-top"><b>@${p.username} <span class="sub">[${(p.platform || 'gist').toUpperCase()}]</span></b><span class="sub">❤️ ${p.likes || 0} · 🔁 ${p.regists || 0}</span></div>
+            <div class="post-body">${String(p.body || '').replace(/</g, '&lt;').slice(0, 180)}</div>
           </div>`
         ).join('') || '<div class="sub">No posts found.</div>');
       list.querySelectorAll('.post').forEach(el => {
@@ -565,8 +582,8 @@
       const posts = d.posts || [];
       list.innerHTML = posts.map(p =>
         `<div class="post" data-id="${p.id}">
-          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes||0} · 💬 ${p.regists||0}</span></div>
-          <div class="post-body">${String(p.body||'').replace(/</g,'&lt;').slice(0,180)}</div>
+          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes || 0} · 💬 ${p.regists || 0}</span></div>
+          <div class="post-body">${String(p.body || '').replace(/</g, '&lt;').slice(0, 180)}</div>
         </div>`
       ).join('') || '<div class="sub">No Vgram posts found.</div>';
       list.querySelectorAll('.post').forEach(el => {

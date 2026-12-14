@@ -1,0 +1,625 @@
+{
+  "auditedAt": "2026-11-01T05:02:31.083Z",
+  "totalAccounts": 85,
+  "activeCount": 80,
+  "expiredCount": 5,
+  "totalMoney": 39289810657857,
+  "results": [
+    {
+      "user": "milespete",
+      "sourceUser": "milespete",
+      "uid": "bc745837935d45efbf47",
+      "money": 39201825715299,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "thelady_",
+      "sourceUser": "thelady_",
+      "uid": "c0976cb8c2064f678f69",
+      "money": 21999996000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "callmeoba",
+      "sourceUser": "callmeoba",
+      "uid": "0001a31cd39f427a8922",
+      "money": 15051025740,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "dyun_67",
+      "sourceUser": "dyun_67",
+      "uid": "3d510cc43263418babba",
+      "money": 14999997600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "parody_",
+      "sourceUser": "parody_",
+      "uid": "1632f1c285134c5ab127",
+      "money": 14999997350,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "dylanmos",
+      "sourceUser": "dylanmos",
+      "uid": "27bfe96af47447bea2e9",
+      "money": 6000001800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "fredrickyamalG",
+      "sourceUser": "fredrickyamalG",
+      "uid": "4f1bc63cf99b4ea7815c",
+      "money": 5999997600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "oloba_king001",
+      "sourceUser": "oloba_king001",
+      "uid": "aa5ac32abc3848949330",
+      "money": 1999998700,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "ophliageorge",
+      "sourceUser": "ophliageorge",
+      "uid": "1b0c212b1a664afd9284",
+      "money": 1999997600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "princedavid",
+      "sourceUser": "princedavid",
+      "uid": "7e791760cd644f13ba5a",
+      "money": 1599517605,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "tayoobi",
+      "sourceUser": "tayoobi",
+      "money": 1000171650,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "timothybeen",
+      "sourceUser": "timothybeen",
+      "uid": "c1b7e3a0ac7648a784be",
+      "money": 999997700,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "blaqdiamond",
+      "sourceUser": "blaqdiamond",
+      "uid": "ad90bca228584ee9abb7",
+      "money": 901055800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "datiemo001",
+      "sourceUser": "datiemo001",
+      "uid": "bd7729fa1eea42a0be40",
+      "money": 99990900,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka",
+      "sourceUser": "chukwuemekaX",
+      "money": 54548550,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "mr_who",
+      "sourceUser": "mr_who",
+      "uid": "d4f4aed94d6e491989cf",
+      "money": 36777235,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "KURONOX",
+      "sourceUser": "KURONOX",
+      "uid": "a62685dc667d402ebc32",
+      "money": 29452850,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Ronke akindele",
+      "sourceUser": "Ronke39",
+      "money": 16233250,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "tayoobi",
+      "sourceUser": "Funkeomotola2",
+      "money": 8346800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Precious_ibrahim",
+      "sourceUser": "Precious_ibrahim",
+      "money": 8265450,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "ObiEgwu2026",
+      "sourceUser": "ObiEgwu2026",
+      "money": 7274800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "RonkeBello01",
+      "sourceUser": "Zainab_ogundele",
+      "money": 7265450,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Funkeomotola2",
+      "sourceUser": "chinazanwosu007",
+      "money": 7222050,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "oluwaseunola248",
+      "sourceUser": "Divineomo0",
+      "money": 7122800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Divineomo1",
+      "sourceUser": "Divineomo1",
+      "money": 6781000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "GiftAdebayo2025",
+      "sourceUser": "nnamdi_chukwu",
+      "money": 6740250,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "oluwaseunola248",
+      "sourceUser": "Uche_omotola",
+      "money": 6503650,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "ifeoma_x",
+      "sourceUser": "ifeoma_x",
+      "money": 6333250,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "divinenwosu",
+      "sourceUser": "divinenwosu",
+      "money": 6192000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Oluwaseunokoye_01",
+      "sourceUser": "Oluwaseunokoye_01",
+      "money": 6192000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "olaezea967",
+      "sourceUser": "bolanwankwo",
+      "money": 6192000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Kelechisuleiman1",
+      "sourceUser": "Kelechisuleiman1",
+      "money": 6192000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka_chukwu",
+      "sourceUser": "Amaka_Ibrahim",
+      "money": 6192000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Zainab_ogundele",
+      "sourceUser": "Obi_Oyelaran",
+      "money": 6185000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "bamideleibrahim690",
+      "sourceUser": "Chinedu16",
+      "money": 6180000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "preciousogundele",
+      "sourceUser": "olasuleiman07",
+      "money": 6180000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "olasuleiman07",
+      "sourceUser": "Oluwaseun84",
+      "money": 6180000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Gift_Oyelaran",
+      "sourceUser": "chiamakamusa",
+      "money": 6180000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka_chukwu",
+      "sourceUser": "chinazaIbrahim123",
+      "money": 6163450,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "GiftAdebayo2025",
+      "sourceUser": "GiftAdebayo2025",
+      "money": 5365800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Folake_Obi",
+      "sourceUser": "Folake_Obi",
+      "money": 4790600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Gift_Oyelaran",
+      "sourceUser": "chinazamensah",
+      "money": 4643300,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Damilola_olayinka",
+      "sourceUser": "TayoAde_01",
+      "money": 4455100,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "rezeeeee",
+      "sourceUser": "rezeeeee",
+      "uid": "820c0b7936564872bb43",
+      "money": 3175042,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "oluwaseunola248",
+      "sourceUser": "Keminwosu0",
+      "money": 3017000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Gift_Oyelaran",
+      "sourceUser": "Zainab62",
+      "money": 1865350,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka_chukwu",
+      "sourceUser": "GiftNwachukwu2026",
+      "money": 1609000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Emeka_okoye",
+      "sourceUser": "chinaza_olu",
+      "money": 1532700,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "divinenwosu",
+      "sourceUser": "DivineOka_01",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Femiomotola2",
+      "sourceUser": "Femiomotola2",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "olaezea967",
+      "sourceUser": "Success92",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Divineomo0",
+      "sourceUser": "Ronkeola_1",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "ademolayusuf356",
+      "sourceUser": "UcheOyelaranx",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Ayo_musa",
+      "sourceUser": "Ayo_musa",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka_chukwu",
+      "sourceUser": "Chidi_nwosu",
+      "money": 1096000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Success_Nwosu",
+      "sourceUser": "Success_Nwosu",
+      "money": 1088800,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Emeka_okoye",
+      "sourceUser": "Ronke82",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "preciousogundele",
+      "sourceUser": "Bisi_olaniyi",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Zainab73",
+      "sourceUser": "bamidele30",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "yetunde74",
+      "sourceUser": "NkechiAdebayo2025",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Oluwaseun_Nwachukwu",
+      "sourceUser": "Oluwaseun_Nwachukwu",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Oluwaseunokoye_01",
+      "sourceUser": "folakechukwu",
+      "money": 1084000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "bukolanwosu123",
+      "sourceUser": "bukolanwosu123",
+      "money": 1077600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Emeka_okoye",
+      "sourceUser": "oluwaseunyus7",
+      "money": 1072000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Gift_Oyelaran",
+      "sourceUser": "ronkedanjuma",
+      "money": 1018750,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Gift_Oyelaran",
+      "sourceUser": "Obiolu_x",
+      "money": 960600,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Damilola_olayinka",
+      "sourceUser": "marvelouseze",
+      "money": 826501,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Damilola_olayinka",
+      "sourceUser": "Tunde_olu",
+      "money": 639550,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "yetunde79",
+      "sourceUser": "EmekaUch_1",
+      "money": 589000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chinaza_olu",
+      "sourceUser": "NkechiObi0",
+      "money": 573450,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Oluwaseunoko22",
+      "sourceUser": "Oluwaseunoko22",
+      "money": 564000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "GiftAdebayo2025",
+      "sourceUser": "Blessingezeani007",
+      "money": 564000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "yetunde79",
+      "sourceUser": "Gift_Nwachukwu",
+      "money": 564000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "DamilolaBalogun_01",
+      "sourceUser": "DamilolaBalogun_01",
+      "money": 564000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Zainab_Adeyemi",
+      "sourceUser": "Zainab_Adeyemi",
+      "money": 501500,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Success_Nwosu",
+      "sourceUser": "chinazabal_x",
+      "money": 446000,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "GiftAdebayo2025",
+      "sourceUser": "preciousogundele",
+      "money": 403553,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "RonkeBello01",
+      "sourceUser": "RonkeBello01",
+      "money": 88632,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "Preciousokoyex",
+      "sourceUser": "Preciousokoyex",
+      "money": 87750,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "chukwuemeka_chukwu",
+      "sourceUser": "DeleOye22",
+      "money": 41100,
+      "active": true,
+      "status": "Active"
+    },
+    {
+      "user": "blaqsebastian",
+      "sourceUser": "blaqsebastian",
+      "uid": "7785cae4f157450490d5",
+      "money": 0,
+      "active": false,
+      "status": "HTTP 401 (Expired/Invalid)"
+    },
+    {
+      "user": "Kvngdre",
+      "sourceUser": "Kvngdre",
+      "uid": "1ab3a45045544574afe8",
+      "money": 0,
+      "active": false,
+      "status": "HTTP 401 (Expired/Invalid)"
+    },
+    {
+      "user": "bigola2823",
+      "sourceUser": "bigola2823",
+      "uid": "6e3c4bdaac6f4765ba52",
+      "money": 0,
+      "active": false,
+      "status": "HTTP 401 (Expired/Invalid)"
+    },
+    {
+      "user": "danyeko",
+      "sourceUser": "danyeko",
+      "uid": "0579690997144755a973",
+      "money": 0,
+      "active": false,
+      "status": "HTTP 401 (Expired/Invalid)"
+    },
+    {
+      "user": "milespete",
+      "sourceUser": "milespete",
+      "uid": "bc745837935d45efbf47",
+      "money": 0,
+      "active": false,
+      "status": "HTTP 401 (Expired/Invalid)"
+    }
+  ]
+}

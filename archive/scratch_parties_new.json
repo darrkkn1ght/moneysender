@@ -1,0 +1,856 @@
+{
+  "on": true,
+  "parties": [
+    {
+      "id": "21d732c088c34fee8624",
+      "name": "National Integrity Party",
+      "acronym": "NIP",
+      "color": "#0f8a4f",
+      "color2": null,
+      "manifesto": "For a better Lagos",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194448222,
+      "logoV": 0,
+      "members": 8748
+    },
+    {
+      "id": "125f690c3f2740acbe19",
+      "name": "Decision Makers Party",
+      "acronym": "DMP",
+      "color": "#0042aa",
+      "color2": "#fffc41",
+      "manifesto": "We are commited to building a stronger, fairer and more prosperous Lagoslife through sound policies, accountable leadership and real solutions",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194674066,
+      "logoV": 0,
+      "members": 412
+    },
+    {
+      "id": "59031adf89094d89a969",
+      "name": "The Cartel",
+      "acronym": "TC",
+      "color": "#000000",
+      "color2": null,
+      "manifesto": "MONEY CONSTANT. The Cartel keeps money moving: lower taxes and tax relief for those who reinvest, idle wealth put to work, property and investment opportunities, fair chances for new players, more jobs, clubs and events, and protection from scammers so honest hustle wins..",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194762032,
+      "logoV": 0,
+      "members": 214
+    },
+    {
+      "id": "b80b966fbd6d4e81a6e1",
+      "name": "LL Democratic Congress",
+      "acronym": "LLDC",
+      "color": "#002e7a",
+      "color2": "#96d35f",
+      "manifesto": "The Lagos Life Democratic Congress (LLDC) is committed to economic freedom, equal opportunities, job creation, investment, accountability, and sustainable prosperity for every citizen. Building Tomorrow’s Abundance Today.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793194912018,
+      "logoV": 0,
+      "members": 2065
+    },
+    {
+      "id": "32a01c23d57746adb454",
+      "name": "Nepo People's Party",
+      "acronym": "NPP",
+      "color": "#0f8a4f",
+      "color2": "#d29d00",
+      "manifesto": "NPP MANIFESTO 1. Economic Relief & Purchasing Power: Increases real net income by 15%, provides 30% food price subsidies, and introduces a weekend sales-tax exemption to boost household spending power. 2. Cost-of-Living & Basic Needs Support: Lowers daily expenses through targeted residential rent subsidies and public transit price reductions. 3. Business Growth & Infrastructure: Accelerates SME expansion through direct capital grants and guarantees an uninterrupted, modern electricity grid. 4. Governance & Accountability: Mandates full public transparency, open auditing, and tracking of all municipal spending and central bank funds.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195071106,
+      "logoV": 0,
+      "members": 1213
+    },
+    {
+      "id": "db335303a8614e27b7a7",
+      "name": "One Man Regiment Party",
+      "acronym": "OMR",
+      "color": "#0f8a4f",
+      "color2": "#b51a00",
+      "manifesto": "OMR MANIFESTO stands for fair wages, lower taxes, reduced state loan interest, affordable flight prices, profitable property and investments, better transportation, more opportunities for hustlers, and an end to unnecessary EFCC raids. Our mission is to build a fairer economy where every player can work, earn, invest and succeed. ONE VISION. ONE MISSION. ONE NATION.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195195803,
+      "logoV": 0,
+      "members": 5392
+    },
+    {
+      "id": "d998056897454f6496ac",
+      "name": "Elite Power Congress",
+      "acronym": "EPC",
+      "color": "#0f8a4f",
+      "color2": "#a77b00",
+      "manifesto": "Party Manifesto: EPC is committed to creating a stronger and fairer Lagos Life through better job opportunities, a thriving economy, fair taxation, transparent governance, improved public services, and greater opportunities for every player. Our motto: Unity • Integrity • Progress 🟢💛",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195291733,
+      "logoV": 0,
+      "members": 4784
+    },
+    {
+      "id": "c8f89aba19f548249a7d",
+      "name": "The People's Choice",
+      "acronym": "TPC",
+      "color": "#77bb41",
+      "color2": "#0042aa",
+      "manifesto": "The People’s Choice stands for people-centred leadership, economic empowerment, financial accountability, equal opportunities, and sustainable development. We are committed to building a stronger economy, supporting businesses, creating opportunities for all, and ensuring that every citizen’s voice matters.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195450082,
+      "logoV": 0,
+      "members": 145
+    },
+    {
+      "id": "dec79dbdcfe5401099be",
+      "name": "Allow Me Cook Party",
+      "acronym": "AMC",
+      "color": "#77bb41",
+      "color2": "#a77b00",
+      "manifesto": "The People’s Choice stands for people-centred leadership, economic empowerment, financial accountability, equal opportunities, and sustainable development. We are committed to building a stronger economy, supporting businesses, creating opportunities for all, and ensuring that every citizen’s voice matters.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195514546,
+      "logoV": 0,
+      "members": 334
+    },
+    {
+      "id": "7135a387f96d456fa5b2",
+      "name": "LL Political Party",
+      "acronym": "LLPP",
+      "color": "#0f8a4f",
+      "color2": null,
+      "manifesto": "\"LLPP stands for a safer, fairer, more united, and more enjoyable Lagos Life where every player matters. We will listen to the people, bridge the gap, promote fairness and respect, support safety, create more fun activities, strengthen community unity, and remain accountable to the people we represent.\"",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195592846,
+      "logoV": 0,
+      "members": 130
+    },
+    {
+      "id": "82b66683a6214933910e",
+      "name": "People's Abundance Party",
+      "acronym": "PAP",
+      "color": "#d29d00",
+      "color2": "#000000",
+      "manifesto": "PAP - MANIFESTO A safe, fair and thriving Lagos Life for every player, VIP, Lapo or Nepo. A SAFE ECONOMY 1. Stronger account security for all players 2. Zero tolerance for scammers and robbers 3. Fair EFCC trials and fund recovery for the wrongly accused A FAIR ECONOMY 4. Lower VIP tax 5. Cheaper food and transport FREE & FAIR ELECTIONS 6. One player, one vote. No malpractice, no corruption.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793195725476,
+      "logoV": 0,
+      "members": 263
+    },
+    {
+      "id": "0d1718eb4f5f47d9941a",
+      "name": "New Lagos Movement",
+      "acronym": "NLM",
+      "color": "#0f8a4f",
+      "color2": "#a77b00",
+      "manifesto": "NLM’s manifesto, “Stability Without Stagnation,” promises relief when disaster hits, the right to sue cheats, loans so every business can grow, and weekly transparency, all on a principle of proof, not promises.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793197521684,
+      "logoV": 0,
+      "members": 202
+    },
+    {
+      "id": "ba56628deac3467db697",
+      "name": "The People's Alternative",
+      "acronym": "TPA",
+      "color": "#0f8a4f",
+      "color2": "#ffb43f",
+      "manifesto": "Enough Talk. Let’s Build. The People’s Alternative stands for a Lagos Life where every player has a voice, every legitimate hustle has room to grow, and opportunity is open to all. Our priorities are: - Jobs and enterprise: Support player-owned businesses, reward creativity and create opportunities to earn and progress. - Fair access: Champion transparent access to public roles, resources and opportunities, regardless of connections or status. - A thriving digital economy: Back creators, entrepreneurs and new ideas that strengthen the game’s economy. - Accountable leadership: Communicate decisions clearly, listen to players and report progress against our promises. - Community participation: Give players a meaningful role in shaping policies and projects that affect their experience. Your Life. Your Hustle. Our Priority.",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793204103074,
+      "logoV": 0,
+      "members": 21
+    },
+    {
+      "id": "3c4d6a84b9e0449db630",
+      "name": "New Generation Party",
+      "acronym": "NGP",
+      "color": "#ffe4a8",
+      "color2": "#0042aa",
+      "manifesto": "\"NGP — A NEW GENERATION, A NEW DIRECTION! Our vision is simple: fresh ideas, accountable leadership, equal opportunities, and a better future for all. Together, let’s build a Lagos Life where every voice matters and progress is for everyone! The future starts with us!\"",
+      "leader": null,
+      "status": "active",
+      "formedAt": 1793204243670,
+      "logoV": 0,
+      "members": 53
+    }
+  ],
+  "maxActive": 14,
+  "switchDays": 7,
+  "results": {
+    "primaries": "live",
+    "elections": "live"
+  },
+  "me": {
+    "member": {
+      "partyId": "b80b966fbd6d4e81a6e1",
+      "since": 1793196438452,
+      "nextChange": 1793801238452
+    },
+    "nextJoin": 0
+  },
+  "elections": [
+    {
+      "id": "7837a00e02014050aa04",
+      "office": "x:governor-lagos",
+      "title": "Governorship Election",
+      "emoji": "🏛️",
+      "state": "lagos",
+      "direct": true,
+      "term": null,
+      "seatFrom": 1793300400000,
+      "seatTo": null,
+      "primaryOpens": 1793205811602,
+      "primaryCloses": 1793205811602,
+      "opens": 1793214000000,
+      "closes": 1793300400000,
+      "phase": "between",
+      "status": "open",
+      "primaries": [
+        {
+          "id": "7f8b655eadbd408dbcbf",
+          "partyId": "21d732c088c34fee8624",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "c47410852add495abdb8",
+            "username": "Daniel_B10"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "581f57542c0c4d419c18",
+          "partyId": "125f690c3f2740acbe19",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "a3f559d209464ede9d39",
+            "username": "jesusjr1"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "c247373aca7848d79caf",
+          "partyId": "59031adf89094d89a969",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "db779a9b4bf546dfb067",
+            "username": "TC_Raiden"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "37a04f90288c470a98b2",
+          "partyId": "b80b966fbd6d4e81a6e1",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "cccd3a5eeb4f46af9dda",
+            "username": "ghost001"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "40fdc6421d4e4eed85d7",
+          "partyId": "32a01c23d57746adb454",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "2bf24eb411ab44c9a3be",
+            "username": "Tera_d_Trillionare"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "3faf74da611f4b76bbd7",
+          "partyId": "db335303a8614e27b7a7",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "fb6e3654e4ab41ac9432",
+            "username": "Top_Boy"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "dc716664431a40bd8ce3",
+          "partyId": "d998056897454f6496ac",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "cdeba765e1ed4fc28c6d",
+            "username": "300BG_moni_na_water"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "4e7da03ea0304c08a7a6",
+          "partyId": "c8f89aba19f548249a7d",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "1f18a15523334d449ca3",
+            "username": "Williamsberry"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "02289cb5972c49b985bc",
+          "partyId": "dec79dbdcfe5401099be",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "3be90f35f2d14f7fadfd",
+            "username": "blaqboi_vic"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "67b436b862964b1186a4",
+          "partyId": "7135a387f96d456fa5b2",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "726ed736314141bbad05",
+            "username": "Boyca"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "085176884ffa44dd8208",
+          "partyId": "82b66683a6214933910e",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "933ba08eb1d64901baf9",
+            "username": "Debbielahot"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "e5dc4070de894cbeaa5f",
+          "partyId": "0d1718eb4f5f47d9941a",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "1aa7d1083cbb49119f28",
+            "username": "NasTee01"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "8fedcbb3c8e0482e81b2",
+          "partyId": "ba56628deac3467db697",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "895dadb5bced4be0ad31",
+            "username": "ifeanyiabraham"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "77141a76e73d40dda34d",
+          "partyId": "3c4d6a84b9e0449db630",
+          "opens": 1793205811602,
+          "closes": 1793205811602,
+          "status": "closed",
+          "nominee": {
+            "id": "d6f50713b7fc49ab9525",
+            "username": "Abdulsiirmad"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        }
+      ],
+      "ballot": [],
+      "total": 0,
+      "winner": null,
+      "mine": {
+        "primary": "37a04f90288c470a98b2",
+        "primaryVote": null,
+        "vote": null,
+        "canPrimary": "The primaries are over",
+        "canVote": "The main vote hasn't opened yet",
+        "running": false,
+        "voteDays": 7
+      }
+    },
+    {
+      "id": "54e3897a973143a2bdb3",
+      "office": "x:governor-ph",
+      "title": "Governorship Election",
+      "emoji": "🏛️",
+      "state": "ph",
+      "direct": true,
+      "term": null,
+      "seatFrom": 1793300400000,
+      "seatTo": null,
+      "primaryOpens": 1793206476179,
+      "primaryCloses": 1793206476179,
+      "opens": 1793214000000,
+      "closes": 1793300400000,
+      "phase": "between",
+      "status": "open",
+      "primaries": [
+        {
+          "id": "3ff49d4dd5074cfbb2d1",
+          "partyId": "21d732c088c34fee8624",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "9bf6d529e89c4c798261",
+            "username": "Heisdaemon"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "458643bb120c48f0a21c",
+          "partyId": "125f690c3f2740acbe19",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "3293ff8ef2d54fedab5c",
+            "username": "queenoflove"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "4809056daad1485aa348",
+          "partyId": "59031adf89094d89a969",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "3d322c79c3084a139e23",
+            "username": "TCdaniel_e"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "6215fb81ff3e44be9fa1",
+          "partyId": "b80b966fbd6d4e81a6e1",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "2995c68945e646688ca7",
+            "username": "yoursuperdaad"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "8260645828754d4aae6e",
+          "partyId": "32a01c23d57746adb454",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "428261dc34bd402fad1f",
+            "username": "Mr_Ecovi"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "a4f4b18bcd604441b8c4",
+          "partyId": "db335303a8614e27b7a7",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "b7b36511692e4bfba703",
+            "username": "brownace"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "770f95bf850049d690a1",
+          "partyId": "d998056897454f6496ac",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "c0a20f73d0284b129303",
+            "username": "Messiah49"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "77650b4ed8ad4e43be9e",
+          "partyId": "c8f89aba19f548249a7d",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "941336ce31fd439aab31",
+            "username": "Sk_Ahblemblem"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "d1970ee5528b4f4d9685",
+          "partyId": "dec79dbdcfe5401099be",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "f0c79eed3eb54487a3ce",
+            "username": "Sal_laR"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "cab8a6200c584592bf0c",
+          "partyId": "7135a387f96d456fa5b2",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "b3fabacf8cd540579f99",
+            "username": "Sarmosa"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "80e60738bd624a4d9af5",
+          "partyId": "82b66683a6214933910e",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "754e5120990e4defa2c4",
+            "username": "DarkHydra404"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "d9e6e563396547258c40",
+          "partyId": "0d1718eb4f5f47d9941a",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "327b7666106e47308d68",
+            "username": "boisagee"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "df18c0e483d24a57a865",
+          "partyId": "3c4d6a84b9e0449db630",
+          "opens": 1793206476179,
+          "closes": 1793206476179,
+          "status": "closed",
+          "nominee": {
+            "id": "f4cab85a1e204871ac11",
+            "username": "MercuryFX"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        }
+      ],
+      "ballot": [],
+      "total": 0,
+      "winner": null,
+      "mine": {
+        "primary": "6215fb81ff3e44be9fa1",
+        "primaryVote": null,
+        "vote": null,
+        "canPrimary": "The primaries are over",
+        "canVote": "The main vote hasn't opened yet",
+        "running": false,
+        "voteDays": 7
+      }
+    },
+    {
+      "id": "0225dcd378964806bc62",
+      "office": "x:governor-abuja",
+      "title": "Governorship Election",
+      "emoji": "🏛️",
+      "state": "abuja",
+      "direct": true,
+      "term": null,
+      "seatFrom": 1793300400000,
+      "seatTo": null,
+      "primaryOpens": 1793207390737,
+      "primaryCloses": 1793207390737,
+      "opens": 1793214000000,
+      "closes": 1793300400000,
+      "phase": "between",
+      "status": "open",
+      "primaries": [
+        {
+          "id": "6b28a93fd93e40fa8b55",
+          "partyId": "21d732c088c34fee8624",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "7d6402df19c54fed8af9",
+            "username": "edwina0011"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "a5e4c27ee3674eecb869",
+          "partyId": "125f690c3f2740acbe19",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "41e1a2176f4f4e17b867",
+            "username": "Elon_dusk"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "cb8b2d1093c64d0fbbfd",
+          "partyId": "59031adf89094d89a969",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "b135e4a0decc4b1d8ee5",
+            "username": "TC_OsinachiK"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "728fe9f5c68f4e7380f9",
+          "partyId": "b80b966fbd6d4e81a6e1",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "703249a12cd34fccbdcb",
+            "username": "ricchrex"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "79786d3d395849278140",
+          "partyId": "32a01c23d57746adb454",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "a98c9f22ed6d4c768574",
+            "username": "OBO"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "27b053569e534a518b93",
+          "partyId": "db335303a8614e27b7a7",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "93745728f31347878d72",
+            "username": "ROYALTYSjpgontiktok"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "b972fd315310470883e9",
+          "partyId": "d998056897454f6496ac",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "b2d206c7a8aa4c40b73e",
+            "username": "saamyfrosh001"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "4a8a4afddc0a418b8b78",
+          "partyId": "c8f89aba19f548249a7d",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "c402c4e3ec104bc39e67",
+            "username": "Highspirit_KTB"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "a2e754be393c4c928b58",
+          "partyId": "dec79dbdcfe5401099be",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "e54778e689024e4dbecf",
+            "username": "Unusual_VF"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "3645a258d6484254920c",
+          "partyId": "7135a387f96d456fa5b2",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "e42a386d04ef4b839351",
+            "username": "ALUTA_"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "1cddafefb5ca478f95d5",
+          "partyId": "82b66683a6214933910e",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "3f2bff2fe10a4c858ce5",
+            "username": "Ochosky"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "00b1d56fde07433a83a9",
+          "partyId": "0d1718eb4f5f47d9941a",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "16926479d37446a2b30c",
+            "username": "itswinx"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        },
+        {
+          "id": "dfe4605308e748ff9d4f",
+          "partyId": "3c4d6a84b9e0449db630",
+          "opens": 1793207390737,
+          "closes": 1793207390737,
+          "status": "closed",
+          "nominee": {
+            "id": "cc4260bc4aa64118aa0d",
+            "username": "sugarqueen"
+          },
+          "nomineeHow": "admin",
+          "candidates": [],
+          "total": 0
+        }
+      ],
+      "ballot": [],
+      "total": 0,
+      "winner": null,
+      "mine": {
+        "primary": "728fe9f5c68f4e7380f9",
+        "primaryVote": null,
+        "vote": null,
+        "canPrimary": "The primaries are over",
+        "canVote": "The main vote hasn't opened yet",
+        "running": false,
+        "voteDays": 7
+      }
+    }
+  ]
+}

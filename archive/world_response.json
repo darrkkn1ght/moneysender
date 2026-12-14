@@ -1,0 +1,139 @@
+{
+  "now": 1792543469987,
+  "online": 11351,
+  "load": 0,
+  "cities": true,
+  "refinery": true,
+  "risk": false,
+  "econ": false,
+  "pol": 4,
+  "tl": true,
+  "give": true,
+  "cred": true,
+  "soc": true,
+  "chd": true,
+  "homeExt": true,
+  "lvl": true,
+  "duplex": true,
+  "pov": true,
+  "sp": true,
+  "uv": 1,
+  "pc": {
+    "tachabeauty": [
+      "hq",
+      "physical",
+      "virtual"
+    ]
+  },
+  "edgeParts": true,
+  "street": "solo",
+  "buses": {
+    "demand": 1
+  },
+  "biz": {
+    "companies": true,
+    "stores": true,
+    "rentals": true,
+    "demand": 1
+  },
+  "players": [],
+  "guests": [
+    {
+      "id": "18ecba7715bd48c99e66",
+      "username": "princessstar",
+      "name": "Star",
+      "look": {
+        "skin": "#8d5a3b",
+        "hair": "bob",
+        "hairColor": "#e7c9a0",
+        "outfit": "plain",
+        "top": "#111111",
+        "bottom": "#2f4a7a",
+        "body": "f",
+        "style": "casual",
+        "shoes": "chelseaBoots",
+        "shoeColor": "#3b2314",
+        "bag": "birkin",
+        "bagColor": "#111111",
+        "wear": {
+          "home": "cropJeans:#f4a6c0",
+          "party": "cropJeans:#111111"
+        }
+      },
+      "mood": 100,
+      "activity": "⌂0.11s Visiting @milespete",
+      "rel": 0
+    },
+    {
+      "id": "b574dd6e733445aa9655",
+      "username": "dreamboat",
+      "name": "Dreamboat",
+      "look": {
+        "skin": "#a86f4c",
+        "hair": "default",
+        "hairColor": "#a5652d",
+        "outfit": "plain",
+        "top": "#f4f4f2",
+        "bottom": "#0d0d0d",
+        "body": "m",
+        "style": "smart",
+        "shoes": "oxfords",
+        "shoeColor": "#6b1424",
+        "bag": "messenger",
+        "bagColor": "#8b5a2b"
+      },
+      "mood": 100,
+      "activity": "⌂2.12s Visiting @milespete",
+      "rel": 0
+    },
+    {
+      "id": "06891dd056ba41e591ef",
+      "username": "Galila02",
+      "name": "Muhammad Umar",
+      "look": {
+        "skin": "#7a4a2c",
+        "hair": "afro",
+        "hairColor": "#15110e",
+        "outfit": "ankara",
+        "top": "#f59e42",
+        "bottom": "#1d2433",
+        "body": "m",
+        "style": "smart",
+        "wear": {
+          "date": "ankaraShirt:#e8721c"
+        }
+      },
+      "mood": 100,
+      "activity": "⌂2.13s Visiting @milespete",
+      "rel": 0
+    },
+    {
+      "id": "d77c9642f6704f7ab60a",
+      "username": "zamanikoko",
+      "name": "Solomon",
+      "look": {
+        "skin": "#7a4a2c",
+        "hair": "pixie",
+        "hairColor": "#141414",
+        "outfit": "plain",
+        "top": "#f4f4f2",
+        "bottom": "#2f4a7a",
+        "body": "m",
+        "style": "casual2",
+        "shoes": "diamondSneakers",
+        "shoeColor": "#d4a93a",
+        "wear": {
+          "work": "suit:#6b1424",
+          "party": "suit:#6b1424",
+          "gym": "hoodieJeans:#f4f4f2",
+          "home": "asookeAgbada:#1f3b8f"
+        }
+      },
+      "mood": 100,
+      "activity": "⌂3.10s Visiting @milespete",
+      "rel": 0
+    }
+  ],
+  "knocks": [],
+  "inbox": []
+}

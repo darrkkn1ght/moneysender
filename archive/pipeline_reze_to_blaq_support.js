@@ -1,0 +1,120 @@
+import fs from "node:fs";
+import crypto from "node:crypto";
+
+const ACCOUNTS_FILE = "./data/accounts.json";
+const STATE_FILE = "./balances_reze_to_blaq_support.json";
+const LOG_FILE = "./reze_to_blaq_support.log";
+
+const TARGET_ID = "7785cae4f157450490d5"; // @blaqsebastian
+const TARGET_NAME = "blaqsebastian";
+const TOTAL_TARGET = 300_000_000_000;    // 300B
+const CHUNK = 10_000_000_000;            // 10B per tx
+const DELAY_MS = 25_500;
+
+function log(msg) {
+  const line = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  console.log(line);
+  try {
+    fs.appendFileSync(LOG_FILE, line + "\n");
+  } catch {}
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function loadState() {
+  try {
+    return JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+  } catch {
+    return {
+      targetId: TARGET_ID,
+      targetUsername: TARGET_NAME,
+      sender: "rezeeeee",
+      totalTarget: TOTAL_TARGET,
+      totalDelivered: 0,
+      txCount: 0,
+      remaining: TOTAL_TARGET
+    };
+  }
+}
+
+function saveState(s) {
+  try {
+    fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 2));
+  } catch {}
+}
+
+async function sendTransaction(cookie, targetId, amount) {
+  const idempotencyKey = crypto.randomUUID();
+  try {
+    const resp = await fetch("https://lagoslife.app/api/send", {
+      method: "POST",
+      headers: {
+        "cookie": cookie,
+        "content-type": "application/json",
+        "accept": "application/json",
+        "idempotency-key": idempotencyKey,
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      },
+      body: JSON.stringify({ to: targetId, amount })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    return { status: resp.status, ok: resp.ok, data };
+  } catch (err) {
+    return { status: 0, ok: false, error: err.message };
+  }
+}
+
+async function main() {
+  const accounts = JSON.parse(fs.readFileSync(ACCOUNTS_FILE, "utf8"));
+  const reze = accounts.find(a => a.user === "rezeeeee");
+
+  if (!reze || !reze.cookie) {
+    log("❌ rezeeeee account or cookie missing!");
+    process.exit(1);
+  }
+
+  log(`🚀 Starting Support Pipeline: ₦300B from @rezeeeee to @${TARGET_NAME} (${TARGET_ID})...`);
+
+  while (true) {
+    const state = loadState();
+    if (state.totalDelivered >= state.totalTarget || state.remaining <= 0) {
+      log(`🏆 Support Goal Achieved! Total Delivered: ₦${(state.totalDelivered / 1e9).toFixed(1)}B`);
+      break;
+    }
+
+    const amountToSend = Math.min(CHUNK, state.remaining);
+    const result = await sendTransaction(reze.cookie, TARGET_ID, amountToSend);
+
+    if (result.ok) {
+      state.totalDelivered += amountToSend;
+      state.remaining -= amountToSend;
+      state.txCount += 1;
+      state.lastTx = result.data?.id || null;
+      saveState(state);
+
+      const pct = ((state.totalDelivered / state.totalTarget) * 100).toFixed(1);
+      log(`✅ [@rezeeeee ➔ @blaq] Sent ₦${(amountToSend / 1e9).toFixed(1)}B (Tx #${state.txCount}) | Total: ₦${(state.totalDelivered / 1e9).toFixed(1)}B / ₦${(state.totalTarget / 1e9).toFixed(1)}B (${pct}%)`);
+
+      if (state.remaining <= 0) {
+        log(`🎉 ₦300B support transfer to @blaqsebastian complete!`);
+        break;
+      }
+
+      await sleep(DELAY_MS);
+    } else if (result.status === 429) {
+      log(`⚠️ [@rezeeeee] Rate limit (429). Backing off 15s...`);
+      await sleep(15_000);
+    } else if (result.status === 401) {
+      log(`🚨 [@rezeeeee] Session expired (401)! Halting pipeline.`);
+      break;
+    } else {
+      log(`⚠️ [@rezeeeee] Transfer failed (${result.status}): ${JSON.stringify(result.data || result.error)}. Retrying in 6s...`);
+      await sleep(6_000);
+    }
+  }
+}
+
+main().catch(e => {
+  log(`❌ Fatal error: ${e.message}`);
+});
