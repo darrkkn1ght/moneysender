@@ -312,7 +312,6 @@ async function fillSignupForm(page, { username, email, password }) {
       `--window-size=${winWidth},850`,
       '--no-first-run',
       '--no-default-browser-check',
-      '--disable-blink-features=AutomationControlled',
     ];
     if (proxy) chromeArgs.push(`--proxy-server=${proxy}`);
     chromeArgs.push('https://vatarverse.com/');
