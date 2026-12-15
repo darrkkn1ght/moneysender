@@ -192,54 +192,66 @@ async function fillSignupForm(page, { username, email, password }) {
   const year = String(1992 + Math.floor(Math.random() * 12));
   const targets = [day, month, year];
 
-  for (let colIdx = 0; colIdx < 3; colIdx++) {
-    const coords = await page.evaluate(({ idx, target }) => {
-      const cols = [...document.querySelectorAll('.vt-wheel-col')];
-      const col = cols[idx];
-      if (!col) return null;
-      const opt = [...col.querySelectorAll('[role="option"]')].find((o) => (o.textContent || '').trim() === target);
-      if (!opt) return null;
-      const cRect = col.getBoundingClientRect();
-      const oRect = opt.getBoundingClientRect();
-      col.scrollTop += (oRect.top + oRect.height / 2) - (cRect.top + cRect.height / 2);
-      col.dispatchEvent(new Event('scroll', { bubbles: true }));
-      const r = opt.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }, { idx: colIdx, target: targets[colIdx] }).catch(() => null);
-
-    await new Promise((r) => setTimeout(r, 180));
-    if (coords && coords.x > 0 && coords.y > 0) {
-      const finalCoords = await page.evaluate(({ idx, target }) => {
-        const col = document.querySelectorAll('.vt-wheel-col')[idx];
-        const opt = col && [...col.querySelectorAll('[role="option"]')].find((o) => (o.textContent || '').trim() === target);
+  const selectCol = async (colIdx, target) => {
+    for (let tryIdx = 0; tryIdx < 5; tryIdx++) {
+      const coords = await page.evaluate(({ idx, target }) => {
+        const cols = [...document.querySelectorAll('.vt-wheel-col')];
+        const col = cols[idx];
+        if (!col) return null;
+        const opt = [...col.querySelectorAll('[role="option"]')].find((o) => (o.textContent || '').trim() === target);
         if (!opt) return null;
+        opt.scrollIntoView({ block: 'center', behavior: 'instant' });
+        col.dispatchEvent(new Event('scroll', { bubbles: true }));
+        opt.click();
         const r = opt.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      }, { idx: colIdx, target: targets[colIdx] }).catch(() => coords);
-      if (finalCoords) {
-        await page.mouse.click(finalCoords.x, finalCoords.y).catch(() => { });
+      }, { idx: colIdx, target }).catch(() => null);
+
+      if (coords && coords.x > 0 && coords.y > 0) {
+        await page.mouse.click(coords.x, coords.y).catch(() => { });
       }
+      await new Promise((r) => setTimeout(r, 120));
+
+      const ok = await page.evaluate(({ idx, target }) => {
+        const col = document.querySelectorAll('.vt-wheel-col')[idx];
+        if (!col) return false;
+        const sel = col.querySelector('[role="option"][aria-selected="true"]');
+        return sel ? (sel.textContent || '').trim() === target : true;
+      }, { idx: colIdx, target }).catch(() => true);
+      if (ok) return;
     }
-    await new Promise((r) => setTimeout(r, 120));
+  };
+
+  for (let colIdx = 0; colIdx < 3; colIdx++) {
+    await selectCol(colIdx, targets[colIdx]);
   }
 
-  await new Promise((r) => setTimeout(r, 200));
-  await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find((x) => /^next$/i.test((x.textContent || '').trim()));
-    if (b) b.click();
-  });
+  await new Promise((r) => setTimeout(r, 150));
+  for (let nextTry = 0; nextTry < 3; nextTry++) {
+    await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => /^next$/i.test((x.textContent || '').trim()));
+      if (b) b.click();
+    });
 
-  for (let i = 0; i < 20; i++) {
-    const clickedConfirm = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find((x) => /yes,\s*that.?s\s*right/i.test((x.textContent || '').trim()));
-      if (b && b.offsetParent !== null) {
-        b.click();
-        return true;
-      }
-      return false;
-    }).catch(() => false);
-    if (clickedConfirm) break;
-    await new Promise((r) => setTimeout(r, 200));
+    let confirmed = false;
+    for (let i = 0; i < 12; i++) {
+      const state = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /yes,\s*that.?s\s*right/i.test((x.textContent || '').trim()));
+        if (b && b.offsetParent !== null) {
+          b.click();
+          return 'CONFIRMED';
+        }
+        if ((document.body.innerText || '').includes('Pick your date of birth')) return 'RETRY_DOB';
+        return 'WAIT';
+      }).catch(() => 'WAIT');
+      if (state === 'CONFIRMED') { confirmed = true; break; }
+      if (state === 'RETRY_DOB') break;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (confirmed) break;
+    for (let colIdx = 0; colIdx < 3; colIdx++) {
+      await selectCol(colIdx, targets[colIdx]);
+    }
   }
 
   // Step 3 of 3: Password, Email, Terms checkbox & scroll to Turnstile / "Sign up · it's free"
