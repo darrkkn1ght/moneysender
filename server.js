@@ -6520,9 +6520,19 @@ app.post("/api/fleet20/send", requireAdminAuth, async (req, res) => {
             await sleep(waitMs);
             continue;
           }
+          if (sr.status >= 500 && retries < 2) {
+            retries++;
+            await sleep(3000 * retries);
+            continue;
+          }
           job.logs.push(`[${a.username}] ❌ HTTP ${sr.status}: ${txt.slice(0, 100)}`);
           break;
         } catch (err) {
+          if (retries < 2 && !job.cancelled) {
+            retries++;
+            await sleep(3000 * retries);
+            continue;
+          }
           job.logs.push(`[${a.username}] ❌ ${err.message}`);
           break;
         }
