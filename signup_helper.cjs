@@ -5,11 +5,39 @@ const { spawn } = require('child_process');
 const puppeteer = require('puppeteer-core');
 
 const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PASSWORD = process.env.SIGNUP_PASSWORD || 'A12d3f4g5h6';
+const FIXED_PASSWORD = process.env.SIGNUP_PASSWORD || '';
 const SLOTS = Math.max(1, Math.min(6, Number(process.env.SLOTS || 4)));
 const USERNAMES_FILE = path.join(__dirname, 'signup_usernames.txt');
+const PROXIES_FILE = path.join(__dirname, 'proxies.txt');
 const OUT_TXT = path.join(__dirname, 'created_accounts.txt');
 const OUT_JSON = path.join(__dirname, 'created_accounts.json');
+
+function generateStrongPassword() {
+  if (FIXED_PASSWORD) return FIXED_PASSWORD;
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnpqrstuvwxyz';
+  const digits = '23456789';
+  const syms = '@#$!._';
+  const pick = (s) => s[Math.floor(Math.random() * s.length)];
+  const len = 10 + Math.floor(Math.random() * 4);
+  let chars = [pick(upper), pick(lower), pick(digits), pick(syms)];
+  const all = upper + lower + digits;
+  while (chars.length < len) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+}
+
+function loadProxies() {
+  const fromEnv = (process.env.SIGNUP_PROXIES || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (fromEnv.length) return fromEnv;
+  if (fs.existsSync(PROXIES_FILE)) {
+    return fs.readFileSync(PROXIES_FILE, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith('#'));
+  }
+  return [];
+}
 
 const EMAIL_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'proton.me', 'mail.com'];
 const FIRST_WORDS = ['tunde', 'segun', 'chidi', 'kemi', 'bola', 'zainab', 'femi', 'amaka', 'dare', 'yemi', 'sadiq', 'ifeanyi', 'tobi', 'korede', 'damilola', 'ifeoma', 'gbenga', 'kunle', 'temi', 'ayo', 'nosa', 'efosa', 'ebuka', 'chinedu', 'sola', 'wale', 'bisi', 'ronke', 'deji', 'lara', 'eniola', 'ore', 'fisayo', 'kayode', 'seun', 'funke', 'omolara', 'ini', 'ubong', 'etim', 'kofi', 'kwame', 'ama', 'adjoa', 'kojo', 'yaa', 'mansa', 'sule', 'amina', 'farida'];
@@ -24,20 +52,39 @@ function randomCreativeEmail(username) {
   return `${w1}.${w2}${tag}${num}@${dom}`;
 }
 
+const SURNAMES = ['ade', 'olu', 'okafor', 'balogun', 'lawal', 'ibrahim', 'bello', 'musa', 'eze', 'obi', 'danjuma', 'adeyemi', 'sanni', 'kola', 'taiwo', 'kehinde', 'ajayi', 'akindele', 'ogundele', 'nwosu', 'chukwu', 'uzor', 'abubakar', 'yakubu', 'garba', 'hassan', 'usman', 'audu', 'ogbonna', 'nnamdi'];
+
 function generateUniqueUsername(taken) {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 120; i++) {
     const w1 = FIRST_WORDS[Math.floor(Math.random() * FIRST_WORDS.length)];
     const w2 = SECOND_WORDS[Math.floor(Math.random() * SECOND_WORDS.length)];
-    const sep = Math.random() < 0.45 ? '_' : '';
-    const num = Math.floor(100 + Math.random() * 8999);
-    const cap = Math.random() < 0.5 ? w1[0].toUpperCase() + w1.slice(1) : w1;
-    const candidate = `${cap}${sep}${w2}${num}`;
+    const sur = SURNAMES[Math.floor(Math.random() * SURNAMES.length)];
+    const style = Math.floor(Math.random() * 4);
+    let candidate = '';
+    if (style === 0) {
+      // Natural first + surname + optional 2-digit number
+      const num = Math.random() < 0.7 ? String(10 + Math.floor(Math.random() * 89)) : '';
+      const sep = Math.random() < 0.35 ? '_' : '';
+      candidate = `${w1}${sep}${sur}${num}`;
+    } else if (style === 1) {
+      // Capitalized first + birth-year suffix
+      const yr = String(94 + Math.floor(Math.random() * 12));
+      candidate = `${w1[0].toUpperCase()}${w1.slice(1)}${yr}${Math.random() < 0.4 ? '_' : ''}${Math.floor(1 + Math.random() * 9)}`;
+    } else if (style === 2) {
+      // Casual lowercase handle
+      const num = Math.floor(100 + Math.random() * 899);
+      candidate = `${w1}${w2}${num}`;
+    } else {
+      // Initial + surname + digits
+      const num = Math.floor(100 + Math.random() * 8999);
+      candidate = `${w1[0]}${sur}_${num}`;
+    }
     if (!taken.has(candidate.toLowerCase())) {
       taken.add(candidate.toLowerCase());
       return candidate;
     }
   }
-  const fallback = 'll_' + Math.random().toString(36).slice(2, 8) + Math.floor(100 + Math.random() * 900);
+  const fallback = 'u_' + Math.random().toString(36).slice(2, 8) + Math.floor(10 + Math.random() * 89);
   taken.add(fallback.toLowerCase());
   return fallback;
 }
@@ -247,7 +294,8 @@ async function fillSignupForm(page, { username, email, password }) {
     return generateUniqueUsername(taken);
   };
 
-  console.log(`Starting ${SLOTS} persistent fast Chrome windows! (${done.size} already created, ${queue.length} queued, auto-generating more).`);
+  const proxies = loadProxies();
+  console.log(`Starting ${SLOTS} stealth fast Chrome windows! (${done.size} already created, ${queue.length} queued, unique passwords enabled${proxies.length ? `, ${proxies.length} proxies` : ''}).`);
   console.log('Press Ctrl+C here to stop anytime.\n');
 
   const runSlot = async (slotIdx) => {
@@ -255,16 +303,21 @@ async function fillSignupForm(page, { username, email, password }) {
     const winWidth = SLOTS >= 4 ? 360 : 465;
     const posX = slotIdx * (SLOTS >= 4 ? 365 : 470);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `ll-persist-${slotIdx}-`));
+    const proxy = proxies.length ? proxies[slotIdx % proxies.length] : '';
 
-    const chromeProc = spawn(CHROME_PATH, [
+    const chromeArgs = [
       `--user-data-dir=${tmpDir}`,
       `--remote-debugging-port=${port}`,
       `--window-position=${posX},0`,
       `--window-size=${winWidth},850`,
       '--no-first-run',
       '--no-default-browser-check',
-      'https://vatarverse.com/'
-    ], { stdio: 'ignore', detached: false });
+      '--disable-blink-features=AutomationControlled',
+    ];
+    if (proxy) chromeArgs.push(`--proxy-server=${proxy}`);
+    chromeArgs.push('https://vatarverse.com/');
+
+    const chromeProc = spawn(CHROME_PATH, chromeArgs, { stdio: 'ignore', detached: false });
 
     let browser = null;
     for (let t = 0; t < 35; t++) {
@@ -323,10 +376,11 @@ async function fillSignupForm(page, { username, email, password }) {
     while (true) {
       const username = nextUsername();
       const email = randomCreativeEmail(username);
+      const password = generateStrongPassword();
       const dob = '1997-05-14';
 
       const outcomePromise = new Promise((resolve) => { currentResolver = resolve; });
-      await fillSignupForm(page, { username, email, password: PASSWORD, dob });
+      await fillSignupForm(page, { username, email, password, dob });
       console.log(`[Slot ${slotIdx + 1}] Ready: ${username} (${email}) -> Click Turnstile once (auto-submits & confirms)!`);
 
       // Watch for human-completed Turnstile token -> auto-click Create account & Confirm modal
@@ -358,7 +412,7 @@ async function fillSignupForm(page, { username, email, password }) {
 
       await saveAccountSafe({
         username,
-        password: PASSWORD,
+        password,
         email,
         uid: outcome.uid,
         cookie: outcome.cookie,
@@ -367,8 +421,10 @@ async function fillSignupForm(page, { username, email, password }) {
       createdCount++;
       console.log(`✅ [Slot ${slotIdx + 1}] Saved ${username} (session total: ${createdCount}) -> created_accounts.txt`);
 
-      // Instantly reset session in-place without closing/reopening Chrome!
+      // Full origin storage & cookie wipe in-place without closing Chrome
       await cdp.send('Network.clearBrowserCookies').catch(() => { });
+      await cdp.send('Storage.clearDataForOrigin', { origin: 'https://vatarverse.com', storageTypes: 'all' }).catch(() => { });
+      await cdp.send('Storage.clearDataForOrigin', { origin: 'https://lagoslife.app', storageTypes: 'all' }).catch(() => { });
       await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch { } }).catch(() => { });
       await page.goto('https://vatarverse.com/', { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => { });
     }
