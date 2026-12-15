@@ -62,21 +62,21 @@ function generateUniqueUsername(taken) {
     const style = Math.floor(Math.random() * 4);
     let candidate = '';
     if (style === 0) {
-      // Natural first + surname + optional 2-digit number
-      const num = Math.random() < 0.7 ? String(10 + Math.floor(Math.random() * 89)) : '';
-      const sep = Math.random() < 0.35 ? '_' : '';
+      // Natural first + surname + 3-digit number
+      const num = String(100 + Math.floor(Math.random() * 899));
+      const sep = Math.random() < 0.45 ? '_' : '';
       candidate = `${w1}${sep}${sur}${num}`;
     } else if (style === 1) {
-      // Capitalized first + birth-year suffix
+      // Capitalized first + birth-year + 3-digit suffix
       const yr = String(94 + Math.floor(Math.random() * 12));
-      candidate = `${w1[0].toUpperCase()}${w1.slice(1)}${yr}${Math.random() < 0.4 ? '_' : ''}${Math.floor(1 + Math.random() * 9)}`;
+      candidate = `${w1[0].toUpperCase()}${w1.slice(1)}${yr}${Math.random() < 0.4 ? '_' : ''}${Math.floor(100 + Math.random() * 899)}`;
     } else if (style === 2) {
-      // Casual lowercase handle
-      const num = Math.floor(100 + Math.random() * 899);
+      // Casual lowercase handle + 4 digits
+      const num = Math.floor(1000 + Math.random() * 8999);
       candidate = `${w1}${w2}${num}`;
     } else {
-      // Initial + surname + digits
-      const num = Math.floor(100 + Math.random() * 8999);
+      // Initial + surname + 4 digits
+      const num = Math.floor(1000 + Math.random() * 8999);
       candidate = `${w1[0]}${sur}_${num}`;
     }
     if (!taken.has(candidate.toLowerCase())) {
@@ -166,14 +166,34 @@ async function fillSignupForm(page, { username, email, password }) {
     }
   }
 
-  // Step 1 of 3: Name & Username -> Next
-  await setNativeVal('#signup-name', username);
-  await setNativeVal('input[name="username"]', username);
-  await new Promise((r) => setTimeout(r, 200));
-  await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find((x) => /^next$/i.test((x.textContent || '').trim()));
-    if (b) b.click();
-  });
+  // Step 1 of 3: Name & Username -> Next (auto-retry if username is taken)
+  let activeUsername = username;
+  for (let uTry = 0; uTry < 6; uTry++) {
+    await setNativeVal('#signup-name', activeUsername);
+    await setNativeVal('input[name="username"]', activeUsername);
+    await new Promise((r) => setTimeout(r, 180));
+    await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => /^next$/i.test((x.textContent || '').trim()));
+      if (b) b.click();
+    });
+
+    let step2Ready = false;
+    let takenErr = false;
+    for (let w = 0; w < 15; w++) {
+      const st = await page.evaluate(() => {
+        if (document.querySelectorAll('.vt-wheel-col').length >= 3) return 'STEP2';
+        if (/username is taken|already taken|try another/i.test(document.body.innerText || '')) return 'TAKEN';
+        return 'WAIT';
+      }).catch(() => 'WAIT');
+      if (st === 'STEP2') { step2Ready = true; break; }
+      if (st === 'TAKEN') { takenErr = true; break; }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (step2Ready) break;
+    if (takenErr) {
+      activeUsername = generateUniqueUsername(new Set([activeUsername.toLowerCase()]));
+    }
+  }
 
   // Step 2 of 3: Birthday wheel picker (.vt-wheel-col) -> Next -> "Yes, that's right"
   for (let i = 0; i < 25; i++) {
@@ -315,6 +335,11 @@ async function fillSignupForm(page, { username, email, password }) {
     const winWidth = SLOTS >= 4 ? 360 : 465;
     const posX = slotIdx * (SLOTS >= 4 ? 365 : 470);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `ll-persist-${slotIdx}-`));
+    fs.mkdirSync(path.join(tmpDir, 'Default'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, 'Default', 'Preferences'),
+      JSON.stringify({ credentials_enable_service: false, profile: { password_manager_enabled: false } })
+    );
     const proxy = proxies.length ? proxies[slotIdx % proxies.length] : '';
 
     const chromeArgs = [
@@ -324,6 +349,7 @@ async function fillSignupForm(page, { username, email, password }) {
       `--window-size=${winWidth},850`,
       '--no-first-run',
       '--no-default-browser-check',
+      '--disable-save-password-bubble',
     ];
     if (proxy) chromeArgs.push(`--proxy-server=${proxy}`);
     chromeArgs.push('https://vatarverse.com/');
@@ -391,7 +417,7 @@ async function fillSignupForm(page, { username, email, password }) {
       const dob = '1997-05-14';
 
       const outcomePromise = new Promise((resolve) => { currentResolver = resolve; });
-      await fillSignupForm(page, { username, email, password, dob });
+      const finalUsername = (await fillSignupForm(page, { username, email, password, dob })) || username;
       console.log(`[Slot ${slotIdx + 1}] Ready: ${username} (${email}) -> Click Turnstile once (auto-submits & confirms)!`);
 
       // Watch for human-completed Turnstile token -> auto-click Create account & Confirm modal
@@ -422,7 +448,7 @@ async function fillSignupForm(page, { username, email, password }) {
       if (outcome.status === 'CLOSED') break;
 
       await saveAccountSafe({
-        username,
+        username: finalUsername,
         password,
         email,
         uid: outcome.uid,
@@ -430,7 +456,7 @@ async function fillSignupForm(page, { username, email, password }) {
         createdAt: new Date().toISOString()
       });
       createdCount++;
-      console.log(`✅ [Slot ${slotIdx + 1}] Saved ${username} (session total: ${createdCount}) -> created_accounts.txt`);
+      console.log(`✅ [Slot ${slotIdx + 1}] Saved ${finalUsername} (session total: ${createdCount}) -> created_accounts.txt`);
 
       // Full origin storage & cookie wipe in-place without closing Chrome
       await cdp.send('Network.clearBrowserCookies').catch(() => { });
