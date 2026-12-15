@@ -296,6 +296,7 @@ async function fillSignupForm(page, { username, email, password }) {
     const sub = btns.find((b) => /sign\s*up/i.test((b.textContent || '').trim()) && b.offsetParent !== null);
     if (sub) sub.scrollIntoView({ block: 'end' });
   }).catch(() => { });
+  return activeUsername;
 }
 
 (async () => {
