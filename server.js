@@ -6454,8 +6454,18 @@ app.post("/api/fleet20/send", requireAdminAuth, async (req, res) => {
   if (!toUid || !totalAmount || totalAmount < 20) {
     return res.status(400).json({ error: "Valid recipient and totalAmount (>= 20) required" });
   }
-  const accts = (await loadFleet20Accounts()).filter((a) => a.cookie && String(a.username || "").toLowerCase() !== toUsername.replace(/^@/, "").toLowerCase());
-  if (!accts.length) return res.status(400).json({ error: "No active fleet sessions found" });
+  const selectedRaw = Array.isArray(req.body?.selectedAccounts) ? req.body.selectedAccounts : null;
+  const selectedSet = selectedRaw ? new Set(selectedRaw.map((u) => String(u || "").trim().replace(/^@/, "").toLowerCase()).filter(Boolean)) : null;
+  if (selectedSet && selectedSet.size === 0) {
+    return res.status(400).json({ error: "Select at least 1 fleet account to send." });
+  }
+  const accts = (await loadFleet20Accounts()).filter((a) => {
+    const uLow = String(a.username || "").toLowerCase();
+    if (!a.cookie || uLow === toUsername.replace(/^@/, "").toLowerCase()) return false;
+    if (selectedSet && !selectedSet.has(uLow)) return false;
+    return true;
+  });
+  if (!accts.length) return res.status(400).json({ error: "No active selected fleet sessions found" });
 
   const per = Math.floor(totalAmount / accts.length);
   const rem = totalAmount % accts.length;

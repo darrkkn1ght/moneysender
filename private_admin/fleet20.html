@@ -84,11 +84,17 @@
     </div>
 
     <div class="card">
-      <h2>Fleet Accounts (<span id="acctCountLbl">22</span>)</h2>
+      <div class="top" style="margin-bottom:12px">
+        <h2 style="margin:0">Fleet Accounts (<span id="selectedCountLbl">0</span>/<span id="acctCountLbl">22</span> selected)</h2>
+        <div class="row">
+          <button type="button" class="chip" id="selAllBtn">Select All</button>
+          <button type="button" class="chip" id="selNoneBtn">Deselect All</button>
+        </div>
+      </div>
       <div style="overflow:auto">
         <table>
-          <thead><tr><th>#</th><th>Username</th><th>Session</th><th class="num">Balance (₦)</th></tr></thead>
-          <tbody id="acctRows"><tr><td colspan="4" class="muted">Loading balances...</td></tr></tbody>
+          <thead><tr><th style="width:34px"><input type="checkbox" id="masterChk" checked /></th><th>#</th><th>Username</th><th>Session</th><th class="num">Balance (₦)</th></tr></thead>
+          <tbody id="acctRows"><tr><td colspan="5" class="muted">Loading balances...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -101,8 +107,14 @@
 
   <script>
     let resolvedTarget = null;
-    let activeCount = 20;
+    let fleetRows = [];
+    let selectedSet = null; // null until first balance load, then Set of lowercase usernames
     let pollTimer = null;
+
+    function getSelectedSenders() {
+      const targetLow = resolvedTarget ? String(resolvedTarget.username || '').toLowerCase() : '';
+      return fleetRows.filter(a => a.ok && (!selectedSet || selectedSet.has(a.username.toLowerCase())) && a.username.toLowerCase() !== targetLow);
+    }
 
     function parseAmount(raw) {
       const s = String(raw || '').trim().toUpperCase().replace(/,/g, '');
@@ -118,26 +130,53 @@
       const total = parseAmount(document.getElementById('amountInput').value);
       const box = document.getElementById('previewBox');
       const btn = document.getElementById('sendBtn');
+      const senders = getSelectedSenders();
+      const count = senders.length;
+      document.getElementById('selectedCountLbl').textContent = fleetRows.filter(a => a.ok && (!selectedSet || selectedSet.has(a.username.toLowerCase()))).length;
+      document.getElementById('acctCountLbl').textContent = fleetRows.length || 22;
       if (!resolvedTarget) {
-        box.innerHTML = '1) Click <b>Lookup Player</b> to verify the exact recipient.<br>2) Enter total amount (e.g. <b>10T</b>, <b>15T</b>, <b>2T</b>).';
+        box.innerHTML = `1) Click <b>Lookup Player</b> to verify the exact recipient.<br>2) Enter total amount (e.g. <b>10T</b>, <b>15T</b>, <b>2T</b>).<br>Selected senders: <b>${count}</b> accounts.`;
+        btn.disabled = true;
+        return;
+      }
+      if (!count) {
+        box.innerHTML = `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''})<br><span style="color:#f87171">Select at least 1 sending account below.</span>`;
         btn.disabled = true;
         return;
       }
       if (!total || total < 20) {
-        box.innerHTML = `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''})<br>Enter a valid total amount (minimum ₦20).`;
+        box.innerHTML = `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''})<br>Enter a valid total amount (minimum ₦20). Selected senders: <b>${count}</b>.`;
         btn.disabled = true;
         return;
       }
-      const per = Math.floor(total / activeCount);
-      const rem = total % activeCount;
+      const per = Math.floor(total / count);
+      const rem = total % count;
       const rounds = Math.ceil((per + (rem ? 1 : 0)) / 1e12);
       box.innerHTML =
         `Recipient: <b>@${resolvedTarget.username}</b> (${resolvedTarget.name || ''}, ID: <code>${resolvedTarget.id}</code>)<br>` +
         `Total to send: <b>${fmt(total)}</b><br>` +
-        `Split equally across <b>${activeCount}</b> accounts: <b>${fmt(per)}</b> each` +
+        `Split equally across <b>${count}</b> selected accounts: <b>${fmt(per)}</b> each` +
         (rem ? ` (+₦1 on first ${rem} accounts)` : '') +
         ` · Est. rounds: <b>${rounds}</b> (~${rounds === 1 ? '2s' : ((rounds - 1) * 31 + 3) + 's'})`;
       btn.disabled = false;
+    }
+
+    function renderFleetTable() {
+      document.getElementById('acctRows').innerHTML = fleetRows.map((a, i) => {
+        const checked = a.ok && (!selectedSet || selectedSet.has(a.username.toLowerCase()));
+        return `<tr><td><input type="checkbox" class="acct-chk" data-u="${a.username.toLowerCase()}" ${checked ? 'checked' : ''} ${a.ok ? '' : 'disabled'} /></td><td>${i + 1}</td><td>@${a.username}</td><td><span class="pill ${a.ok ? 'ok' : 'bad'}">${a.ok ? 'READY' : (a.error || 'ERR')}</span></td><td class="num">${a.ok ? Number(a.money).toLocaleString() : '-'}</td></tr>`;
+      }).join('');
+      const readyRows = fleetRows.filter(a => a.ok);
+      document.getElementById('masterChk').checked = readyRows.length > 0 && readyRows.every(a => !selectedSet || selectedSet.has(a.username.toLowerCase()));
+      document.querySelectorAll('.acct-chk').forEach(chk => chk.addEventListener('change', (e) => {
+        if (!selectedSet) selectedSet = new Set(fleetRows.filter(a => a.ok).map(a => a.username.toLowerCase()));
+        const u = e.target.dataset.u;
+        if (e.target.checked) selectedSet.add(u);
+        else selectedSet.delete(u);
+        document.getElementById('masterChk').checked = readyRows.length > 0 && readyRows.every(a => selectedSet.has(a.username.toLowerCase()));
+        updatePreview();
+      }));
+      updatePreview();
     }
 
     async function loadBalances() {
@@ -147,13 +186,9 @@
         if (r.status === 401) { location.reload(); return; }
         const d = await r.json();
         document.getElementById('grandTotal').textContent = fmt(d.grandTotal || 0);
-        const rows = (d.accounts || []);
-        const ready = rows.filter(a => a.ok).length;
-        if (ready > 0) activeCount = ready;
-        document.getElementById('acctRows').innerHTML = rows.map((a, i) =>
-          `<tr><td>${i + 1}</td><td>@${a.username}</td><td><span class="pill ${a.ok ? 'ok' : 'bad'}">${a.ok ? 'READY' : (a.error || 'ERR')}</span></td><td class="num">${a.ok ? Number(a.money).toLocaleString() : '-'}</td></tr>`
-        ).join('');
-        updatePreview();
+        fleetRows = (d.accounts || []);
+        if (!selectedSet) selectedSet = new Set(fleetRows.filter(a => a.ok).map(a => a.username.toLowerCase()));
+        renderFleetTable();
       } finally {
         document.getElementById('refreshBtn').disabled = false;
       }
@@ -207,16 +242,37 @@
       updatePreview();
     }));
 
+    document.getElementById('selAllBtn').addEventListener('click', () => {
+      selectedSet = new Set(fleetRows.filter(a => a.ok).map(a => a.username.toLowerCase()));
+      renderFleetTable();
+    });
+    document.getElementById('selNoneBtn').addEventListener('click', () => {
+      selectedSet = new Set();
+      renderFleetTable();
+    });
+    document.getElementById('masterChk').addEventListener('change', (e) => {
+      selectedSet = e.target.checked ? new Set(fleetRows.filter(a => a.ok).map(a => a.username.toLowerCase())) : new Set();
+      renderFleetTable();
+    });
+
     document.getElementById('sendBtn').addEventListener('click', async () => {
       const totalAmount = parseAmount(document.getElementById('amountInput').value);
       const pin = document.getElementById('pinInput').value.trim();
-      if (!resolvedTarget || !totalAmount) return;
-      const per = Math.floor(totalAmount / activeCount);
-      if (!confirm(`Confirm Equal Fleet Send?\n\nTo: @${resolvedTarget.username} (${resolvedTarget.name || ''})\nTotal: ${fmt(totalAmount)}\nPer account (${activeCount}): ${fmt(per)}`)) return;
+      const senders = getSelectedSenders();
+      if (!resolvedTarget || !totalAmount || !senders.length) return;
+      const per = Math.floor(totalAmount / senders.length);
+      if (!confirm(`Confirm Equal Fleet Send?\n\nTo: @${resolvedTarget.username} (${resolvedTarget.name || ''})\nTotal: ${fmt(totalAmount)}\nPer account (${senders.length}): ${fmt(per)}`)) return;
       const r = await fetch('/api/fleet20/send', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ toUid: resolvedTarget.id, toUsername: resolvedTarget.username, toName: resolvedTarget.name || '', totalAmount, pin })
+        body: JSON.stringify({
+          toUid: resolvedTarget.id,
+          toUsername: resolvedTarget.username,
+          toName: resolvedTarget.name || '',
+          totalAmount,
+          pin,
+          selectedAccounts: senders.map(a => a.username),
+        })
       });
       const d = await r.json();
       if (!r.ok) { alert(d.error || 'Failed to start'); return; }
