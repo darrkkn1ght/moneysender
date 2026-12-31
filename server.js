@@ -6651,10 +6651,16 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
 const GIST100_PASSCODE = process.env.GIST100_PASSCODE || "3890";
 const GIST_PERSONAL_PASSCODE = process.env.GIST_PERSONAL_PASSCODE || "2029";
 const GIST_VIP1000_DEFAULT_PASSCODE = process.env.GIST_VIP1000_PASSCODE || "1000";
+const GIST100_LAGOS_GIST_ONLY = true;
 const GIST100_CLIENT_CAP = 1000;
 const GIST_VIP1000_CAP = 1000;
 const gist100Sessions = new Map();
 let gistSplitDone = false;
+
+async function getClientGistPasscode() {
+  const custom = await getJsonSetting("gist100_passcode", null).catch(() => null);
+  return (typeof custom === "string" && custom.trim().length >= 4) ? custom.trim() : GIST100_PASSCODE;
+}
 
 async function getVip1000Passcode() {
   const custom = await getJsonSetting("gist_vip1000_passcode", null).catch(() => null);
@@ -6684,7 +6690,7 @@ function requireGist100Auth(req, res, next) {
 app.post("/api/gist100/login", async (req, res) => {
   const passcode = String(req.body?.passcode || "").trim();
   let scope = null;
-  if (passcode && passcode === GIST100_PASSCODE) scope = "client";
+  if (passcode && passcode === (await getClientGistPasscode())) scope = "client";
   else if (passcode && passcode === GIST_PERSONAL_PASSCODE) scope = "personal";
   else if (passcode && passcode === (await getVip1000Passcode())) scope = "vip1000";
   if (!scope) {
@@ -6817,7 +6823,7 @@ app.get("/vipgist", serveGistStudio);
 app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool(req.gistScope);
   const safe = pool.map((a) => ({ username: a.username, uid: a.uid || "", ok: Boolean(a.cookie && a.ok !== false) }));
-  res.json({ scope: req.gistScope, total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
+  res.json({ scope: req.gistScope, lagosGistOnly: GIST100_LAGOS_GIST_ONLY, total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
 });
 
 app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
@@ -6885,35 +6891,67 @@ app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) =
 app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   const sort = String(req.query.sort || "new");
   const qUser = String(req.query.username || "").trim().replace(/^@/, "");
+  const before = String(req.query.before || "").trim();
   const pool = await loadGist100Pool(req.gistScope);
   const active = pool.find((a) => a.cookie && a.ok !== false) || pool[0];
-  const headers = { ...(active?.cookie ? { cookie: active.cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" };
+  const makeHeaders = (cookie) => ({ ...(cookie ? { cookie } : {}), accept: "application/json", "user-agent": "Mozilla/5.0" });
+
+  const fetchAuthedJson = async (url) => {
+    let cookie = active?.cookie || "";
+    let r = await fetch(url, { headers: makeHeaders(cookie), signal: AbortSignal.timeout(10000) });
+    if (r.status === 401 && active?.password) {
+      const rel = await loginGist100Account(active.username, active.password);
+      if (rel.ok) {
+        active.cookie = rel.cookie;
+        active.ok = true;
+        saveGist100Pool(pool, req.gistScope).catch(() => {});
+        r = await fetch(url, { headers: makeHeaders(rel.cookie), signal: AbortSignal.timeout(10000) });
+      }
+    }
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  };
+
   try {
     if (qUser) {
-      const pr = await fetch(`https://lagoslife.app/api/players?q=${encodeURIComponent(qUser)}`, { headers, signal: AbortSignal.timeout(10000) });
-      const pd = await pr.json().catch(() => ({}));
-      const match = (pd?.players || []).find((p) => String(p.username || "").toLowerCase() === qUser.toLowerCase()) || (pd?.players || [])[0];
+      const pRes = await fetchAuthedJson(`https://lagoslife.app/api/players?q=${encodeURIComponent(qUser)}`);
+      const players = pRes.data?.players || [];
+      const qLow = qUser.toLowerCase();
+      const match =
+        players.find((p) => String(p.username || "").toLowerCase() === qLow) ||
+        players.find((p) => String(p.username || "").toLowerCase().startsWith(qLow)) ||
+        players[0];
       if (!match) return res.status(404).json({ error: `Player @${qUser} not found` });
 
-      const [gr, vr] = await Promise.all([
-        fetch(`https://lagoslife.app/api/gist?tab=profile&user=${encodeURIComponent(match.id)}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null),
-        fetch("https://lagoslife.app/api/vgram?view=everyone", { headers, signal: AbortSignal.timeout(10000) }).catch(() => null)
-      ]);
-      const gd = gr ? await gr.json().catch(() => ({})) : {};
-      const vd = vr ? await vr.json().catch(() => ({})) : {};
-      const gistPosts = (gd?.posts || [])
-        .filter((p) => String(p.userId || "") === match.id || String(p.username || "").toLowerCase() === match.username.toLowerCase())
-        .map((p) => ({ ...p, platform: "gist" }));
-      const vgramPosts = (vd?.everyone || [])
-        .filter((p) => String(p.userId || "") === match.id || String(p.username || "").toLowerCase() === match.username.toLowerCase())
-        .map((p) => ({ id: p.id, username: p.username, body: p.caption || p.text || p.note || "(Vgram photo post)", likes: p.likes || 0, regists: p.comments || 0, platform: "vgram" }));
-      return res.json({ player: { id: match.id, username: match.username, name: match.name || "" }, posts: [...gistPosts, ...vgramPosts] });
+      const userUrl = `https://lagoslife.app/api/gist?feed=user&of=${encodeURIComponent(match.id)}${before ? `&before=${encodeURIComponent(before)}` : ""}`;
+      const gRes = await fetchAuthedJson(userUrl);
+      const rawPosts = Array.isArray(gRes.data?.posts) ? gRes.data.posts : [];
+      const gistPosts = rawPosts.map((p) => ({
+        id: p.id,
+        username: p.username || match.username,
+        userId: p.userId || match.id,
+        body: p.body || "",
+        at: p.at || null,
+        likes: p.likes || 0,
+        regists: p.regists || 0,
+        comments: p.comments || 0,
+        platform: "gist"
+      }));
+      const nextBefore = rawPosts.length >= 25 ? (rawPosts[rawPosts.length - 1]?.at || null) : null;
+      return res.json({
+        player: { id: match.id, username: match.username, name: match.name || "" },
+        posts: gistPosts,
+        hasMore: Boolean(nextBefore),
+        nextBefore
+      });
     }
 
     if (sort === "vgram") {
-      const vr = await fetch("https://lagoslife.app/api/vgram?view=everyone", { headers, signal: AbortSignal.timeout(10000) });
-      const vd = await vr.json().catch(() => ({}));
-      const posts = (vd?.everyone || []).slice(0, 30).map((p) => ({
+      if (GIST100_LAGOS_GIST_ONLY) {
+        return res.status(403).json({ error: "Only Lagos Gist is enabled for now." });
+      }
+      const vRes = await fetchAuthedJson("https://lagoslife.app/api/vgram?view=everyone");
+      const posts = (vRes.data?.everyone || []).slice(0, 30).map((p) => ({
         id: p.id,
         username: p.username,
         body: p.caption || p.text || p.note || "(Vgram photo post)",
@@ -6925,9 +6963,22 @@ app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
     }
 
     const gSort = sort === "hot" ? "hot" : "new";
-    const r = await fetch(`https://lagoslife.app/api/gist?sort=${gSort}`, { headers, signal: AbortSignal.timeout(10000) });
-    const d = await r.json();
-    res.json({ posts: (d?.posts || []).slice(0, 25).map((p) => ({ ...p, platform: "gist" })) });
+    const feedUrl = `https://lagoslife.app/api/gist?sort=${gSort}${before ? `&before=${encodeURIComponent(before)}` : ""}`;
+    const fRes = await fetchAuthedJson(feedUrl);
+    const rawPosts = Array.isArray(fRes.data?.posts) ? fRes.data.posts : [];
+    const posts = rawPosts.slice(0, 30).map((p) => ({
+      id: p.id,
+      username: p.username,
+      userId: p.userId,
+      body: p.body || "",
+      at: p.at || null,
+      likes: p.likes || 0,
+      regists: p.regists || 0,
+      comments: p.comments || 0,
+      platform: "gist"
+    }));
+    const nextBefore = gSort === "new" && rawPosts.length >= 25 ? (rawPosts[rawPosts.length - 1]?.at || null) : null;
+    res.json({ posts, hasMore: Boolean(nextBefore), nextBefore });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -7147,6 +7198,9 @@ app.post("/api/gist100/trend", requireGist100Auth, async (req, res) => {
 });
 
 app.post("/api/gist100/vgram-boost", requireGist100Auth, async (req, res) => {
+  if (GIST100_LAGOS_GIST_ONLY) {
+    return res.status(403).json({ error: "Vgram is temporarily disabled — only Lagos Gist is active for now." });
+  }
   const scope = req.gistScope;
   const curJob = gist100ActiveJobs[scope];
   if (curJob && (curJob.status === "RUNNING" || curJob.status === "PAUSED")) {

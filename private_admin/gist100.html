@@ -3,66 +3,107 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7fb" />
   <title>Lagos Gist Studio</title>
   <style>
     :root {
-      --bg: #f5f7fb;
+      --bg: #f4f6fb;
       --card: #ffffff;
-      --line: #e5e7eb;
+      --line: #e2e8f0;
       --txt: #0f172a;
       --muted: #64748b;
       --acc: #4f46e5;
+      --acc-dark: #4338ca;
       --acc-soft: #eef2ff;
       --pink: #e11d48;
+      --pink-dark: #be123c;
       --pink-soft: #ffe4e6;
       --ok: #059669;
       --ok-soft: #d1fae5;
+      --radius: 18px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.045);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--txt);
-      padding: 12px 12px 84px;
+      padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
 
     .wrap {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
     }
 
+    /* Header */
     .header {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px 12px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #e11d48);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
 
     .title {
-      font-size: 1.2rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin: 0;
+      line-height: 1.2;
     }
 
     .sub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .stat-pill {
@@ -74,13 +115,14 @@
       background: var(--ok-soft);
       color: var(--ok);
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
 
+    /* Tabs — desktop & landscape top bar */
     .tabs {
       display: flex;
       gap: 6px;
-      overflow-x: auto;
       background: #e9eef6;
       padding: 5px;
       border-radius: 14px;
@@ -88,7 +130,6 @@
 
     .tab {
       flex: 1;
-      min-width: 82px;
       border: 0;
       background: transparent;
       color: #475569;
@@ -98,26 +139,92 @@
       font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab .tab-ico {
+      font-size: 1rem;
+      line-height: 1;
     }
 
     .tab.active {
       background: #fff;
       color: var(--acc);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Sticky bottom navigation on portrait mobile */
+    @media (max-width: 679px) and (orientation: portrait) {
+      .tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        border-radius: 18px 18px 0 0;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        gap: 4px;
+      }
+
+      .tab {
+        flex-direction: column;
+        gap: 3px;
+        padding: 7px 4px;
+        font-size: 0.72rem;
+        min-height: 48px;
+        border-radius: 12px;
+      }
+
+      .tab.active {
+        background: var(--acc-soft);
+        color: var(--acc);
+        box-shadow: none;
+      }
+    }
+
+    /* Landscape mobile optimization */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body {
+        padding: 8px 12px 24px;
+      }
+
+      .header {
+        padding: 10px 14px;
+      }
+
+      .grid2 {
+        grid-template-columns: 1fr 1fr !important;
+      }
+
+      .feed-list {
+        max-height: 290px !important;
+      }
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 18px;
+      border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+      box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .card h2 {
       margin: 0 0 12px;
       font-size: 1.02rem;
       font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     label {
@@ -137,9 +244,11 @@
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: var(--txt);
-      font-size: 0.95rem;
+      font-size: 16px; /* Prevents iOS auto-zoom */
       font-family: inherit;
       outline: none;
+      min-height: 46px;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
 
     input:focus,
@@ -147,6 +256,7 @@
     textarea:focus {
       border-color: var(--acc);
       background: #fff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
 
     textarea {
@@ -157,13 +267,23 @@
     .grid2 {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 14px;
     }
 
     @media (min-width: 680px) {
       .grid2 {
         grid-template-columns: 1fr 1fr;
       }
+
+      body {
+        padding: 18px 18px 48px;
+      }
+    }
+
+    .subgrid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .chips {
@@ -174,7 +294,7 @@
     }
 
     .chip {
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid #dbe2ee;
       background: #f8fafc;
@@ -182,6 +302,7 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      min-height: 36px;
     }
 
     .chip.on {
@@ -196,9 +317,15 @@
       border: 0;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       cursor: pointer;
       margin-top: 10px;
+      min-height: 46px;
+      transition: transform 0.08s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
     }
 
     .btn-primary {
@@ -206,9 +333,17 @@
       color: #fff;
     }
 
+    .btn-primary:hover:not(:disabled) {
+      background: var(--acc-dark);
+    }
+
     .btn-pink {
       background: var(--pink);
       color: #fff;
+    }
+
+    .btn-pink:hover:not(:disabled) {
+      background: var(--pink-dark);
     }
 
     .btn-sec {
@@ -219,6 +354,13 @@
       margin-top: 0;
       padding: 9px 13px;
       font-size: 0.84rem;
+      min-height: 40px;
+    }
+
+    .btn-sec.active-sort {
+      background: var(--acc-soft);
+      color: var(--acc);
+      border-color: #c7d2fe;
     }
 
     .btn:disabled {
@@ -226,24 +368,87 @@
       cursor: not-allowed;
     }
 
+    /* Search Row */
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: stretch;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-row .btn-sec {
+      min-height: 46px;
+      padding: 0 14px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .player-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--acc-soft);
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    /* Selected Post Preview */
+    .selected-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .selected-preview .sp-text {
+      min-width: 0;
+      word-break: break-word;
+      color: #881337;
+    }
+
     .feed-list {
       display: grid;
       gap: 9px;
-      max-height: 400px;
-      overflow: auto;
+      max-height: 440px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
     }
 
     .post {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
+      padding: 12px 13px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
       background: #fafbfd;
       cursor: pointer;
-      transition: border-color .15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
 
     .post:hover {
       border-color: var(--acc);
+      background: #fff;
+    }
+
+    .post.selected {
+      border-color: var(--pink);
+      background: #fff1f2;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
     }
 
     .post-top {
@@ -252,14 +457,46 @@
       align-items: center;
       gap: 8px;
       font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+
+    .post-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     .post-body {
       margin-top: 6px;
       font-size: 0.9rem;
-      line-height: 1.4;
+      line-height: 1.42;
       color: #1e293b;
       word-break: break-word;
+    }
+
+    .post-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .tap-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--acc-soft);
+      color: var(--acc);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .post.selected .tap-pill {
+      background: var(--pink);
+      color: #fff;
     }
 
     .log {
@@ -268,23 +505,25 @@
       border-radius: 12px;
       background: #f8fafc;
       border: 1px solid var(--line);
-      font-family: ui-monospace, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.8rem;
-      max-height: 220px;
+      max-height: 210px;
       overflow: auto;
       white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .acct-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 8px;
-      max-height: 320px;
+      max-height: 340px;
       overflow: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .acct-pill {
@@ -296,6 +535,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .acct-pill span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .dot {
@@ -303,10 +550,43 @@
       height: 8px;
       border-radius: 50%;
       background: #10b981;
+      flex-shrink: 0;
     }
 
     .dot.bad {
       background: #ef4444;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 680px) {
+      .toast {
+        bottom: 24px;
+      }
     }
   </style>
 </head>
@@ -314,23 +594,26 @@
 <body>
   <div class="wrap">
     <div class="header">
-      <div>
-        <h1 class="title">Lagos Gist Studio</h1>
-        <div class="sub">Likes, Re-gists, Posts &amp; Trend Setter</div>
+      <div class="brand">
+        <div class="brand-dot">LG</div>
+        <div>
+          <h1 class="title">Lagos Gist Studio</h1>
+          <div class="sub">Likes, Re-gists, Followers &amp; Trends</div>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div class="header-actions">
         <span class="stat-pill" id="poolPill">Loading...</span>
-        <button class="btn btn-sec hidden" id="setPassBtn">🔑 Set Password</button>
-        <button class="btn btn-sec" id="refreshPoolBtn">↻ Refresh</button>
+        <button class="btn btn-sec hidden" id="setPassBtn">🔑 Password</button>
+        <button class="btn btn-sec" id="refreshPoolBtn" aria-label="Refresh pool">↻ Refresh</button>
       </div>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab active" data-pane="boostPane">Gist Boost</button>
-      <button type="button" class="tab" data-pane="vgramPane">Vgram</button>
-      <button type="button" class="tab" data-pane="followPane">Followers</button>
-      <button type="button" class="tab" data-pane="trendPane">Trends</button>
-      <button type="button" class="tab" data-pane="acctsPane">Accounts</button>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-pane="boostPane"><span class="tab-ico">🔥</span><span>Gist Boost</span></button>
+      <button type="button" class="tab hidden" id="vgramTabBtn" data-pane="vgramPane"><span class="tab-ico">📸</span><span>Vgram</span></button>
+      <button type="button" class="tab" data-pane="followPane"><span class="tab-ico">👥</span><span>Followers</span></button>
+      <button type="button" class="tab" data-pane="trendPane"><span class="tab-ico">📈</span><span>Trends</span></button>
+      <button type="button" class="tab" data-pane="acctsPane"><span class="tab-ico">🧩</span><span>Accounts</span></button>
     </div>
 
     <div class="card hidden" id="jobBar" style="border-color:#c7d2fe;background:#eef2ff">
@@ -353,14 +636,19 @@
 
     <!-- PANE 1: BOOST TARGET POST -->
     <div id="boostPane" class="grid2">
-      <div class="card">
-        <h2>Target Post (Likes &amp; Re-gists)</h2>
-        <label>Post ID or Lagos Gist URL</label>
-        <input id="postInput" type="text" placeholder="Paste Post ID or URL (or tap a post →)" />
+      <div class="card" id="boostCard">
+        <h2>Target Lagos Gist Post</h2>
+        <label for="postInput">Post ID or Lagos Gist URL</label>
+        <input id="postInput" type="text" placeholder="Tap any post below or paste Post ID" />
 
-        <div class="grid2">
+        <div id="selectedPreview" class="selected-preview hidden">
+          <div class="sp-text" id="selectedPreviewText"></div>
+          <button type="button" class="btn btn-sec" id="clearSelectedBtn" style="padding:4px 9px;min-height:30px;font-size:0.76rem">✕</button>
+        </div>
+
+        <div class="subgrid2">
           <div>
-            <label>Action</label>
+            <label for="boostMode">Action</label>
             <select id="boostMode">
               <option value="both">Like + Re-gist</option>
               <option value="like">Like Only</option>
@@ -368,51 +656,56 @@
             </select>
           </div>
           <div>
-            <label>Accounts to Use</label>
-            <input id="boostCount" type="number" min="1" value="98" />
+            <label for="boostCount">Accounts</label>
+            <input id="boostCount" type="number" inputmode="numeric" min="1" value="100" />
           </div>
         </div>
 
         <div class="chips" id="boostQuick">
-          <button type="button" class="chip" data-c="10">10</button>
-          <button type="button" class="chip" data-c="25">25</button>
           <button type="button" class="chip" data-c="50">50</button>
+          <button type="button" class="chip" data-c="100">100</button>
+          <button type="button" class="chip" data-c="250">250</button>
+          <button type="button" class="chip" data-c="500">500</button>
           <button type="button" class="chip on" data-c="all">All Ready</button>
         </div>
 
         <button class="btn btn-pink" id="boostBtn">Boost Target Post</button>
-        <div class="log" id="boostLog">Ready. Select a post or paste a Post ID.</div>
+        <div class="log" id="boostLog">Ready. Search a @username or tap a post from the feed.</div>
       </div>
 
-      <div class="card">
-        <div
-          style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
-          <h2 style="margin:0">Live Feed &amp; User Search</h2>
+      <div class="card" id="feedCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Find Posts by @Username</h2>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-sec" data-sort="new" id="feedNewBtn">New</button>
-            <button class="btn btn-sec" data-sort="hot" id="feedHotBtn">Hot</button>
-            <button class="btn btn-sec" data-sort="vgram" id="feedVgramBtn">Vgram</button>
+            <button type="button" class="btn btn-sec active-sort" data-sort="new" id="feedNewBtn">New</button>
+            <button type="button" class="btn btn-sec" data-sort="hot" id="feedHotBtn">Hot</button>
+            <button type="button" class="btn btn-sec hidden" data-sort="vgram" id="feedVgramBtn">Vgram</button>
           </div>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="userSearchInput" type="text" placeholder="Search @username to see all their posts..."
-            style="flex:1" />
-          <button class="btn btn-sec" id="userSearchBtn">Find Posts</button>
+        <form class="search-row" id="userSearchForm">
+          <input id="userSearchInput" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+            autocapitalize="none" spellcheck="false" placeholder="Type @username (e.g. Mr_Wacko)..." />
+          <button type="submit" class="btn btn-sec" id="userSearchBtn" style="background:var(--acc);color:#fff;border-color:var(--acc)">Find</button>
+        </form>
+        <div id="playerBanner" class="player-banner hidden">
+          <span id="playerBannerText"></span>
+          <button type="button" class="btn btn-sec" id="clearSearchBtn" style="padding:4px 10px;min-height:30px;font-size:0.76rem">Back to Feed</button>
         </div>
         <div class="feed-list" id="feedList">
-          <div class="sub">Loading posts...</div>
+          <div class="sub">Loading Lagos Gist posts...</div>
         </div>
+        <button type="button" class="btn btn-sec hidden" id="loadMoreBtn" style="width:100%;margin-top:10px">Load older posts</button>
       </div>
     </div>
 
-    <!-- PANE: VGRAM BOOST -->
+    <!-- PANE: VGRAM BOOST (Hidden while Lagos Gist Only mode is active) -->
     <div id="vgramPane" class="grid2 hidden">
       <div class="card">
         <h2>Vgram Likes &amp; Comments</h2>
         <label>Vgram Post ID or URL</label>
         <input id="vgramPostInput" type="text" placeholder="Paste Vgram Post ID or tap a Vgram post →" />
         <label>Accounts to Use</label>
-        <input id="vgramCount" type="number" min="1" value="100" />
+        <input id="vgramCount" type="number" inputmode="numeric" min="1" value="100" />
         <label>Optional Comments (one per line, rotated)</label>
         <textarea id="vgramComments" placeholder="Fire 🔥🔥&#10;Too clean!&#10;Omo!! 🙌"></textarea>
         <button class="btn btn-pink" id="vgramBoostBtn">Boost Vgram Post</button>
@@ -435,45 +728,45 @@
       <h2>Lagos Gist Follower Booster</h2>
       <div class="grid2">
         <div>
-          <label>Target @username</label>
-          <input id="followUserInput" type="text" placeholder="e.g. milespete" />
+          <label for="followUserInput">Target @username</label>
+          <input id="followUserInput" type="text" autocapitalize="none" spellcheck="false" placeholder="e.g. milespete" />
         </div>
         <div>
-          <label>Number of Followers to Send</label>
-          <input id="followCount" type="number" min="1" value="100" />
+          <label for="followCount">Number of Followers to Send</label>
+          <input id="followCount" type="number" inputmode="numeric" min="1" value="100" />
         </div>
       </div>
       <div class="chips" id="followQuick">
-        <button type="button" class="chip" data-fc="25">25</button>
         <button type="button" class="chip" data-fc="50">50</button>
         <button type="button" class="chip" data-fc="100">100</button>
         <button type="button" class="chip" data-fc="250">250</button>
+        <button type="button" class="chip" data-fc="500">500</button>
         <button type="button" class="chip on" data-fc="all">All Ready</button>
       </div>
       <button class="btn btn-primary" id="followBtn">Boost Followers</button>
       <div class="log" id="followLog">Ready. Enter any @username to boost their Lagos Gist followers.</div>
     </div>
 
-    <!-- PANE 2: TREND SETTER & MASS POST -->
+    <!-- PANE: TREND SETTER & MASS POST -->
     <div id="trendPane" class="card hidden">
       <h2>Trend Setter &amp; Mass Poster</h2>
-      <label>Post Variations (one per line — rotated across accounts so posts look natural)</label>
+      <label for="trendLines">Post Variations (one per line — rotated across accounts so posts look natural)</label>
       <textarea id="trendLines"
         placeholder="Example:&#10;Who else is outside tonight? #LagosWeekend&#10;Abuja vs Lagos who runs the night? #LagosWeekend&#10;Tonight is going to be a movie! #LagosWeekend"></textarea>
 
-      <div class="grid2">
+      <div class="subgrid2">
         <div>
-          <label>How Many Accounts Should Post</label>
-          <input id="trendCount" type="number" min="1" value="30" />
+          <label for="trendCount">Accounts to Post</label>
+          <input id="trendCount" type="number" inputmode="numeric" min="1" value="30" />
         </div>
         <div>
-          <label>Delay Between Posts (ms)</label>
-          <input id="trendDelay" type="number" min="0" value="300" />
+          <label for="trendDelay">Delay (ms)</label>
+          <input id="trendDelay" type="number" inputmode="numeric" min="0" value="300" />
         </div>
       </div>
 
-      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">
-        <input id="trendAutoBoost" type="checkbox" checked style="width:auto;margin:0" />
+      <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer">
+        <input id="trendAutoBoost" type="checkbox" checked style="width:20px;height:20px;min-height:20px;margin:0;flex-shrink:0" />
         <span>Auto-boost each created post with Likes &amp; Re-gists from the pool</span>
       </label>
 
@@ -481,19 +774,18 @@
       <div class="log" id="trendLog">Ready to post across your account pool.</div>
     </div>
 
-    <!-- PANE 3: ACCOUNTS & ADD FRIENDS' ACCOUNTS -->
+    <!-- PANE: ACCOUNTS & ADD FRIENDS' ACCOUNTS -->
     <div id="acctsPane" class="grid2 hidden">
       <div class="card">
-        <h2>Add Friends' Accounts</h2>
-        <div class="sub" style="margin-bottom:8px">Paste <code>username password</code> (one per line). We'll log them
-          in and add them to the studio pool.</div>
+        <h2>Add Accounts</h2>
+        <div class="sub" style="margin-bottom:8px">Paste <code>username password</code> (one per line). We'll log them in and add them to the studio pool.</div>
         <textarea id="addAcctsInput" placeholder="username1 password123&#10;username2 password123"></textarea>
         <button class="btn btn-primary" id="addAcctsBtn">Login &amp; Add Accounts</button>
         <div class="log" id="addAcctsLog">Paste accounts above to add them.</div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0">Pool (<span id="poolCountLbl">0</span>)</h2>
           <button class="btn btn-sec" id="reloginBtn">↻ Re-check Sessions</button>
         </div>
@@ -502,8 +794,40 @@
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
-    let readyCount = 98;
+    let readyCount = 100;
+    let currentFeedState = { sort: 'new', username: '', nextBefore: null, posts: [] };
+    let selectedPostId = '';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return '';
+      const ms = typeof ts === 'number' ? ts : Date.parse(ts);
+      if (!Number.isFinite(ms)) return '';
+      const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+      if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+      return Math.floor(diff / 86400) + 'd ago';
+    }
 
     function extractPostId(raw) {
       const m = String(raw || '').trim().match(/([a-f0-9]{20})/i);
@@ -518,6 +842,7 @@
           document.getElementById(id).classList.toggle('hidden', id !== t.dataset.pane);
         });
         if (t.dataset.pane === 'vgramPane') loadVgramFeed();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
@@ -529,6 +854,39 @@
       });
     });
 
+    function selectPost(post) {
+      selectedPostId = post.id;
+      document.getElementById('postInput').value = post.id;
+      const preview = document.getElementById('selectedPreview');
+      const snippet = String(post.body || '').trim().slice(0, 90);
+      document.getElementById('selectedPreviewText').innerHTML =
+        `<b>@${escapeHtml(post.username)}</b> · <code>${escapeHtml(post.id.slice(0, 10))}…</code><br>${escapeHtml(snippet)}${snippet.length >= 90 ? '…' : ''}`;
+      preview.classList.remove('hidden');
+
+      document.querySelectorAll('#feedList .post').forEach(el => {
+        const isSel = el.dataset.id === post.id;
+        el.classList.toggle('selected', isSel);
+        const pill = el.querySelector('.tap-pill');
+        if (pill) pill.textContent = isSel ? 'Selected ✓' : 'Tap to boost';
+      });
+
+      showToast(`Selected @${post.username}'s post`);
+      if (window.innerWidth < 680) {
+        document.getElementById('boostCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('clearSelectedBtn').addEventListener('click', () => {
+      selectedPostId = '';
+      document.getElementById('postInput').value = '';
+      document.getElementById('selectedPreview').classList.add('hidden');
+      document.querySelectorAll('#feedList .post').forEach(el => {
+        el.classList.remove('selected');
+        const pill = el.querySelector('.tap-pill');
+        if (pill) pill.textContent = 'Tap to boost';
+      });
+    });
+
     async function loadAccounts() {
       const r = await fetch('/api/gist100/accounts');
       if (r.status === 401) { location.reload(); return; }
@@ -536,42 +894,114 @@
       readyCount = d.ready || 0;
       document.getElementById('poolPill').textContent = `${readyCount}/${d.total} Ready`;
       document.getElementById('poolCountLbl').textContent = `${readyCount}/${d.total}`;
+
+      const lagosOnly = d.lagosGistOnly !== false;
+      document.getElementById('vgramTabBtn').classList.toggle('hidden', lagosOnly);
+      document.getElementById('feedVgramBtn').classList.toggle('hidden', lagosOnly);
+
       if (d.scope === 'vip1000') {
         document.getElementById('setPassBtn').classList.remove('hidden');
       }
       if (document.querySelector('#boostQuick .chip.on')?.dataset.c === 'all') {
         document.getElementById('boostCount').value = readyCount || d.total;
       }
+      if (document.querySelector('#followQuick .chip.on')?.dataset.fc === 'all') {
+        document.getElementById('followCount').value = readyCount || d.total;
+      }
       document.getElementById('acctGrid').innerHTML = (d.accounts || []).map(a =>
-        `<div class="acct-pill"><span>@${a.username}</span><span class="dot ${a.ok ? '' : 'bad'}"></span></div>`
+        `<div class="acct-pill"><span>@${escapeHtml(a.username)}</span><span class="dot ${a.ok ? '' : 'bad'}"></span></div>`
       ).join('');
     }
 
-    async function loadFeed(sort = 'new', username = '') {
+    function renderFeedPosts(posts, append = false) {
       const list = document.getElementById('feedList');
-      list.innerHTML = '<div class="sub">Loading...</div>';
-      const qs = username ? `username=${encodeURIComponent(username)}` : `sort=${encodeURIComponent(sort)}`;
-      const r = await fetch('/api/gist100/feed?' + qs);
-      const d = await r.json();
-      if (!r.ok) { list.innerHTML = `<div class="sub">${d.error || 'Error'}</div>`; return; }
-      const posts = d.posts || [];
-      list.innerHTML = (d.player ? `<div class="sub" style="margin-bottom:6px">Showing ${posts.length} post(s) for <b>@${d.player.username}</b></div>` : '') +
-        (posts.map(p =>
-          `<div class="post" data-id="${p.id}" data-plat="${p.platform || 'gist'}">
-            <div class="post-top"><b>@${p.username} <span class="sub">[${(p.platform || 'gist').toUpperCase()}]</span></b><span class="sub">❤️ ${p.likes || 0} · 🔁 ${p.regists || 0}</span></div>
-            <div class="post-body">${String(p.body || '').replace(/</g, '&lt;').slice(0, 180)}</div>
-          </div>`
-        ).join('') || '<div class="sub">No posts found.</div>');
+      if (!append) currentFeedState.posts = posts;
+      else currentFeedState.posts = [...currentFeedState.posts, ...posts];
+
+      if (!currentFeedState.posts.length) {
+        list.innerHTML = `<div class="sub" style="padding:12px 4px">${currentFeedState.username ? `No Lagos Gist posts found for @${escapeHtml(currentFeedState.username)}.` : 'No posts found.'}</div>`;
+        return;
+      }
+
+      list.innerHTML = currentFeedState.posts.map((p, idx) => {
+        const isSel = p.id === selectedPostId;
+        const when = timeAgo(p.at);
+        return `<div class="post ${isSel ? 'selected' : ''}" data-idx="${idx}" data-id="${escapeHtml(p.id)}">
+          <div class="post-top">
+            <b>@${escapeHtml(p.username)}</b>
+            <span class="post-meta">${when ? `<span>${when}</span>` : ''}<span>❤️ ${p.likes || 0}</span><span>🔁 ${p.regists || 0}</span></span>
+          </div>
+          <div class="post-body">${escapeHtml(String(p.body || '').slice(0, 220))}</div>
+          <div class="post-foot">
+            <code>${escapeHtml(String(p.id || '').slice(0, 12))}…</code>
+            <span class="tap-pill">${isSel ? 'Selected ✓' : 'Tap to boost'}</span>
+          </div>
+        </div>`;
+      }).join('');
+
       list.querySelectorAll('.post').forEach(el => {
         el.addEventListener('click', () => {
-          if (el.dataset.plat === 'vgram') {
-            document.getElementById('vgramPostInput').value = el.dataset.id;
-            document.querySelector('.tab[data-pane="vgramPane"]').click();
-          } else {
-            document.getElementById('postInput').value = el.dataset.id;
-          }
+          const p = currentFeedState.posts[Number(el.dataset.idx)];
+          if (p) selectPost(p);
         });
       });
+    }
+
+    async function loadFeed(sort = 'new', username = '', append = false) {
+      const list = document.getElementById('feedList');
+      const banner = document.getElementById('playerBanner');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      const searchBtn = document.getElementById('userSearchBtn');
+
+      if (!append) {
+        currentFeedState = { sort, username, nextBefore: null, posts: [] };
+        list.innerHTML = `<div class="sub" style="padding:10px 4px">${username ? `Searching posts by @${escapeHtml(username)}...` : 'Loading Lagos Gist posts...'}</div>`;
+        loadMoreBtn.classList.add('hidden');
+        document.getElementById('feedNewBtn').classList.toggle('active-sort', !username && sort === 'new');
+        document.getElementById('feedHotBtn').classList.toggle('active-sort', !username && sort === 'hot');
+      } else {
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = 'Loading...';
+      }
+
+      if (username) searchBtn.disabled = true;
+
+      try {
+        const params = new URLSearchParams();
+        if (username) params.set('username', username);
+        else params.set('sort', sort);
+        if (append && currentFeedState.nextBefore) params.set('before', String(currentFeedState.nextBefore));
+
+        const r = await fetch('/api/gist100/feed?' + params.toString());
+        const d = await r.json();
+        if (!r.ok) {
+          if (!append) {
+            banner.classList.add('hidden');
+            list.innerHTML = `<div class="sub" style="color:#dc2626;padding:10px 4px">${escapeHtml(d.error || 'Could not load posts')}</div>`;
+          }
+          return;
+        }
+
+        const posts = d.posts || [];
+        currentFeedState.nextBefore = d.nextBefore || null;
+        renderFeedPosts(posts, append);
+
+        if (d.player) {
+          banner.classList.remove('hidden');
+          document.getElementById('playerBannerText').innerHTML =
+            `Showing <b>${currentFeedState.posts.length}</b> post${currentFeedState.posts.length === 1 ? '' : 's'} by <b>@${escapeHtml(d.player.username)}</b>`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        loadMoreBtn.classList.toggle('hidden', !d.hasMore);
+      } catch (e) {
+        if (!append) list.innerHTML = `<div class="sub" style="color:#dc2626">Network error: ${escapeHtml(e.message)}</div>`;
+      } finally {
+        searchBtn.disabled = false;
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = 'Load older posts';
+      }
     }
 
     async function loadVgramFeed() {
@@ -579,11 +1009,12 @@
       list.innerHTML = '<div class="sub">Loading Vgram...</div>';
       const r = await fetch('/api/gist100/feed?sort=vgram');
       const d = await r.json();
+      if (!r.ok) { list.innerHTML = `<div class="sub">${escapeHtml(d.error || 'Unavailable')}</div>`; return; }
       const posts = d.posts || [];
       list.innerHTML = posts.map(p =>
-        `<div class="post" data-id="${p.id}">
-          <div class="post-top"><b>@${p.username}</b><span class="sub">❤️ ${p.likes || 0} · 💬 ${p.regists || 0}</span></div>
-          <div class="post-body">${String(p.body || '').replace(/</g, '&lt;').slice(0, 180)}</div>
+        `<div class="post" data-id="${escapeHtml(p.id)}">
+          <div class="post-top"><b>@${escapeHtml(p.username)}</b><span class="sub">❤️ ${p.likes || 0} · 💬 ${p.regists || 0}</span></div>
+          <div class="post-body">${escapeHtml(String(p.body || '').slice(0, 180))}</div>
         </div>`
       ).join('') || '<div class="sub">No Vgram posts found.</div>';
       list.querySelectorAll('.post').forEach(el => {
@@ -604,13 +1035,16 @@
       const isRun = job.status === 'RUNNING';
       const isPaused = job.status === 'PAUSED';
       const pct = job.total > 0 ? Math.min(100, Math.round((job.done / job.total) * 100)) : 0;
-      document.getElementById('jobTitle').textContent = `${job.type === 'trend' ? 'Trend Setter' : 'Post Boost'} — ${job.status} (${pct}%)`;
+      const titleMap = { trend: 'Trend Setter', boost: 'Post Boost', vgram: 'Vgram Boost', follow: 'Follower Boost' };
+      document.getElementById('jobTitle').textContent = `${titleMap[job.type] || 'Job'} — ${job.status} (${pct}%)`;
       document.getElementById('jobPhase').textContent = job.phase || job.status;
       document.getElementById('jobProgressFill').style.width = pct + '%';
       document.getElementById('jobStats').textContent =
         job.type === 'trend'
           ? `${job.done}/${job.total} accounts · Posts: ${job.posted} · ❤️ ${job.likesOk} · 🔁 ${job.registsOk}`
-          : `${job.done}/${job.total} accounts · ❤️ ${job.likesOk} · 🔁 ${job.registsOk}`;
+          : job.type === 'follow'
+            ? `${job.done}/${job.total} accounts · 👥 ${job.likesOk} followed`
+            : `${job.done}/${job.total} accounts · ❤️ ${job.likesOk} · 🔁 ${job.registsOk}`;
       const prBtn = document.getElementById('pauseResumeBtn');
       const stBtn = document.getElementById('stopJobBtn');
       prBtn.style.display = (isRun || isPaused) ? 'inline-block' : 'none';
@@ -619,8 +1053,6 @@
       prBtn.dataset.action = isPaused ? 'resume' : 'pause';
 
       const logText = (job.logs || []).slice(-12).join('\n');
-      const titleMap = { trend: 'Trend Setter', boost: 'Post Boost', vgram: 'Vgram Boost', follow: 'Follower Boost' };
-      document.getElementById('jobTitle').textContent = `${titleMap[job.type] || 'Job'} — ${job.status} (${pct}%)`;
       if (job.type === 'boost') {
         document.getElementById('boostLog').textContent =
           `Status: ${job.status} (${pct}%)\nLikes: ${job.likesOk} · Re-gists: ${job.registsOk}\n\n${logText}` +
@@ -662,7 +1094,7 @@
       const postId = extractPostId(document.getElementById('postInput').value);
       const mode = document.getElementById('boostMode').value;
       const count = Math.max(1, Number(document.getElementById('boostCount').value) || readyCount);
-      if (!postId) { alert('Paste or select a Post ID first'); return; }
+      if (!postId) { showToast('Tap a post or paste a Post ID first'); return; }
       const btn = document.getElementById('boostBtn');
       const log = document.getElementById('boostLog');
       btn.disabled = true;
@@ -683,7 +1115,7 @@
       const count = Math.max(1, Number(document.getElementById('trendCount').value) || 10);
       const delayMs = Math.max(0, Number(document.getElementById('trendDelay').value) || 0);
       const autoBoost = document.getElementById('trendAutoBoost').checked;
-      if (!lines.length) { alert('Enter at least 1 post line'); return; }
+      if (!lines.length) { showToast('Enter at least 1 post line'); return; }
       const btn = document.getElementById('trendBtn');
       const log = document.getElementById('trendLog');
       btn.disabled = true;
@@ -739,13 +1171,32 @@
     });
 
     document.getElementById('refreshPoolBtn').addEventListener('click', loadAccounts);
-    document.getElementById('feedNewBtn').addEventListener('click', () => loadFeed('new'));
-    document.getElementById('feedHotBtn').addEventListener('click', () => loadFeed('hot'));
-    document.getElementById('feedVgramBtn').addEventListener('click', () => loadFeed('vgram'));
-    document.getElementById('userSearchBtn').addEventListener('click', () => {
-      const u = document.getElementById('userSearchInput').value.trim();
-      if (u) loadFeed('new', u);
+    document.getElementById('feedNewBtn').addEventListener('click', () => {
+      document.getElementById('userSearchInput').value = '';
+      loadFeed('new');
     });
+    document.getElementById('feedHotBtn').addEventListener('click', () => {
+      document.getElementById('userSearchInput').value = '';
+      loadFeed('hot');
+    });
+    document.getElementById('feedVgramBtn').addEventListener('click', () => loadFeed('vgram'));
+
+    document.getElementById('userSearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('userSearchInput').value.trim().replace(/^@/, '');
+      if (u) loadFeed('new', u);
+      else loadFeed('new');
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('userSearchInput').value = '';
+      loadFeed('new');
+    });
+
+    document.getElementById('loadMoreBtn').addEventListener('click', () => {
+      loadFeed(currentFeedState.sort, currentFeedState.username, true);
+    });
+
     document.getElementById('vgramFeedBtn').addEventListener('click', loadVgramFeed);
 
     document.querySelectorAll('#followQuick .chip').forEach(c => {
@@ -760,7 +1211,7 @@
       const postId = extractPostId(document.getElementById('vgramPostInput').value);
       const count = Math.max(1, Number(document.getElementById('vgramCount').value) || 100);
       const comments = document.getElementById('vgramComments').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!postId) { alert('Paste or select a Vgram Post ID first'); return; }
+      if (!postId) { showToast('Paste or select a Vgram Post ID first'); return; }
       document.getElementById('vgramBoostBtn').disabled = true;
       const r = await fetch('/api/gist100/vgram-boost', {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -775,7 +1226,7 @@
     document.getElementById('followBtn').addEventListener('click', async () => {
       const username = document.getElementById('followUserInput').value.trim().replace(/^@/, '');
       const count = Math.max(1, Number(document.getElementById('followCount').value) || readyCount);
-      if (!username) { alert('Enter a @username first'); return; }
+      if (!username) { showToast('Enter a @username first'); return; }
       document.getElementById('followBtn').disabled = true;
       const r = await fetch('/api/gist100/follow', {
         method: 'POST', headers: { 'content-type': 'application/json' },
