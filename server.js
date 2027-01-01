@@ -6678,7 +6678,7 @@ const GIST_PERSONAL_PASSCODE = process.env.GIST_PERSONAL_PASSCODE || "2029";
 const GIST_VIP1000_DEFAULT_PASSCODE = process.env.GIST_VIP1000_PASSCODE || "1000";
 const GIST_EMMY_DEFAULT_PASSCODE = process.env.GIST_EMMY_PASSCODE || "emmy500";
 const GIST100_LAGOS_GIST_ONLY = true;
-const GIST100_CLIENT_CAP = 1000;
+const GIST100_CLIENT_CAP = 2000;
 const GIST_VIP1000_CAP = 1000;
 const GIST_EMMY_CAP = 500;
 const gist100Sessions = new Map();
@@ -6860,7 +6860,8 @@ app.get("/emmygist", serveGistStudio);
 app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool(req.gistScope);
   const safe = pool.map((a) => ({ username: a.username, uid: a.uid || "", ok: Boolean(a.cookie && a.ok !== false) }));
-  res.json({ scope: req.gistScope, lagosGistOnly: GIST100_LAGOS_GIST_ONLY, total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
+  const cap = req.gistScope === "client" ? GIST100_CLIENT_CAP : req.gistScope === "vip1000" ? GIST_VIP1000_CAP : req.gistScope === "emmy" ? GIST_EMMY_CAP : null;
+  res.json({ scope: req.gistScope, cap, lagosGistOnly: GIST100_LAGOS_GIST_ONLY, total: safe.length, ready: safe.filter((a) => a.ok).length, accounts: safe });
 });
 
 app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
@@ -6871,37 +6872,48 @@ app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
 
   const pool = await loadGist100Pool(scope);
   const byUser = new Map(pool.map((a) => [String(a.username || "").toLowerCase(), a]));
+  const cap = scope === "client" ? GIST100_CLIENT_CAP : scope === "vip1000" ? GIST_VIP1000_CAP : scope === "emmy" ? GIST_EMMY_CAP : Infinity;
   let added = 0;
   let updated = 0;
   const failed = [];
 
+  const parsed = [];
   for (const line of lines) {
     const parts = line.split(/[\s|:]+/).filter(Boolean);
     if (parts.length < 2) { failed.push(`${line}: invalid format`); continue; }
-    const username = parts[0].replace(/^@/, "");
-    const password = parts[1];
-    const login = await loginGist100Account(username, password);
-    if (!login.ok) {
-      failed.push(`${username}: ${login.error}`);
-      continue;
-    }
-    const key = username.toLowerCase();
-    const rec = { username, password, uid: login.uid, cookie: login.cookie, ok: true };
-    if (byUser.has(key)) {
-      Object.assign(byUser.get(key), rec);
-      updated++;
-    } else {
-      if ((scope === "client" && pool.length >= GIST100_CLIENT_CAP) || (scope === "vip1000" && pool.length >= GIST_VIP1000_CAP) || (scope === "emmy" && pool.length >= GIST_EMMY_CAP)) {
+    parsed.push({ username: parts[0].replace(/^@/, ""), password: parts[1] });
+  }
+
+  const batchSize = 10;
+  for (let i = 0; i < parsed.length; i += batchSize) {
+    const results = await Promise.all(parsed.slice(i, i + batchSize).map(async ({ username, password }) => {
+      const login = await loginGist100Account(username, password);
+      return { username, password, login };
+    }));
+    for (const { username, password, login } of results) {
+      if (!login.ok) {
+        failed.push(`${username}: ${login.error}`);
         continue;
       }
-      pool.push(rec);
-      byUser.set(key, rec);
-      added++;
+      const key = username.toLowerCase();
+      const rec = { username, password, uid: login.uid, cookie: login.cookie, ok: true };
+      if (byUser.has(key)) {
+        Object.assign(byUser.get(key), rec);
+        updated++;
+      } else {
+        if (pool.length >= cap) {
+          failed.push(`${username}: slot limit (${cap}) reached`);
+          continue;
+        }
+        pool.push(rec);
+        byUser.set(key, rec);
+        added++;
+      }
     }
   }
 
   await saveGist100Pool(pool, scope);
-  res.json({ added, updated, failed, total: pool.length, scope });
+  res.json({ added, updated, failed, total: pool.length, cap: Number.isFinite(cap) ? cap : null, scope });
 });
 
 app.post("/api/gist100/accounts/refresh", requireGist100Auth, async (req, res) => {

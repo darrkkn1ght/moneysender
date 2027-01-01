@@ -666,6 +666,7 @@
           <button type="button" class="chip" data-c="100">100</button>
           <button type="button" class="chip" data-c="250">250</button>
           <button type="button" class="chip" data-c="500">500</button>
+          <button type="button" class="chip" data-c="1000">1000</button>
           <button type="button" class="chip on" data-c="all">All Ready</button>
         </div>
 
@@ -741,6 +742,7 @@
         <button type="button" class="chip" data-fc="100">100</button>
         <button type="button" class="chip" data-fc="250">250</button>
         <button type="button" class="chip" data-fc="500">500</button>
+        <button type="button" class="chip" data-fc="1000">1000</button>
         <button type="button" class="chip on" data-fc="all">All Ready</button>
       </div>
       <button class="btn btn-primary" id="followBtn">Boost Followers</button>
@@ -892,8 +894,9 @@
       if (r.status === 401) { location.reload(); return; }
       const d = await r.json();
       readyCount = d.ready || 0;
+      const capLabel = d.cap ? ` / ${d.cap} slots` : '';
       document.getElementById('poolPill').textContent = `${readyCount}/${d.total} Ready`;
-      document.getElementById('poolCountLbl').textContent = `${readyCount}/${d.total}`;
+      document.getElementById('poolCountLbl').textContent = `${readyCount}/${d.total}${capLabel}`;
 
       const lagosOnly = d.lagosGistOnly !== false;
       document.getElementById('vgramTabBtn').classList.toggle('hidden', lagosOnly);
