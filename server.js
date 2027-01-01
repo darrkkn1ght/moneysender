@@ -1623,6 +1623,15 @@ app.get(["/client", "/vip", "/portal", "/sprayer", "/spray"], (req, res) => {
 
 const pendingTwoFactorChallenges = new Map();
 
+// Temporarily blocked MoneySender client accounts (lowercase, no @)
+const BLOCKED_CLIENT_USERNAMES = new Set([
+  "destie_nation",
+]);
+function isBlockedClientUsername(username) {
+  const clean = String(username || "").trim().replace(/^@/, "").toLowerCase();
+  return Boolean(clean && BLOCKED_CLIENT_USERNAMES.has(clean));
+}
+
 // Client Login (Username & Password)
 app.post("/api/client/login", async (req, res) => {
   const { username, password } = req.body;
@@ -1630,6 +1639,9 @@ app.post("/api/client/login", async (req, res) => {
 
   try {
     const cleanUser = username.trim().replace(/^@/, "");
+    if (isBlockedClientUsername(cleanUser)) {
+      return res.status(403).json({ error: "This account is currently restricted from using MoneySender." });
+    }
     const loginRes = await fetch("https://lagoslife.app/api/auth/login", {
       method: "POST",
       headers: {
@@ -1820,6 +1832,9 @@ app.post("/api/client/import-cookie", async (req, res) => {
     if (!authData.user) {
       return res.status(401).json({ error: "Invalid or expired LagosLife session cookie" });
     }
+    if (isBlockedClientUsername(authData.user.username)) {
+      return res.status(403).json({ error: "This account is currently restricted from using MoneySender." });
+    }
 
     const live = await fetchAccountData(cleanCookie);
     const user = authData.user;
@@ -1848,9 +1863,21 @@ app.post("/api/client/import-cookie", async (req, res) => {
 async function resolveClientSession(req) {
   const token = req.headers["x-client-token"] || req.query.token;
   if (!token) return null;
-  if (clientSessions.has(token)) return { token, session: clientSessions.get(token) };
+  if (clientSessions.has(token)) {
+    const sess = clientSessions.get(token);
+    if (isBlockedClientUsername(sess?.account?.user)) {
+      clientSessions.delete(token);
+      if (typeof deleteClientSession === "function") deleteClientSession(token).catch(() => { });
+      return null;
+    }
+    return { token, session: sess };
+  }
   const loaded = await loadClientSession(token).catch(() => null);
   if (!loaded || !loaded.account) return null;
+  if (isBlockedClientUsername(loaded.account.user)) {
+    if (typeof deleteClientSession === "function") deleteClientSession(token).catch(() => { });
+    return null;
+  }
   const restored = { account: loaded.account, jobs: [] };
   clientSessions.set(token, restored);
   return { token, session: restored };
