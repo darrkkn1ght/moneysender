@@ -689,7 +689,12 @@
         <strong>the site may have to go down</strong>. Please join hands and support with <strong>₦2,000 upwards</strong>!
       </p>
 
-      <div style="margin:14px 0;padding:14px;border-radius:14px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(217,119,6,0.35);text-align:left;">
+      <button id="btn-reveal-bank" class="btn btn-gold btn-full" type="button"
+        style="margin:14px 0 10px;padding:12px 16px;font-weight:800;border-radius:12px;">
+        🏦 Tap to Show Bank Transfer Details (₦2,000+)
+      </button>
+
+      <div id="support-bank-box" class="hidden" style="margin:0 0 14px;padding:14px;border-radius:14px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(217,119,6,0.35);text-align:left;">
         <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#b45309;margin-bottom:8px;">
           Bank Transfer (₦2,000 Upwards)
         </div>
@@ -763,6 +768,17 @@
   <script src="client.js?v=3.6"></script>
   <script>
     (function () {
+      const revealBtn = document.getElementById('btn-reveal-bank');
+      const bankBox = document.getElementById('support-bank-box');
+      if (revealBtn && bankBox) {
+        revealBtn.addEventListener('click', () => {
+          const showing = !bankBox.classList.toggle('hidden');
+          revealBtn.textContent = showing
+            ? '🙈 Hide Bank Transfer Details'
+            : '🏦 Tap to Show Bank Transfer Details (₦2,000+)';
+        });
+      }
+
       const copyBtn = document.getElementById('btn-copy-bank-acct');
       if (copyBtn) {
         copyBtn.addEventListener('click', async () => {
