@@ -6651,9 +6651,11 @@ app.post("/api/gist20/boost", requireAdminAuth, async (req, res) => {
 const GIST100_PASSCODE = process.env.GIST100_PASSCODE || "3890";
 const GIST_PERSONAL_PASSCODE = process.env.GIST_PERSONAL_PASSCODE || "2029";
 const GIST_VIP1000_DEFAULT_PASSCODE = process.env.GIST_VIP1000_PASSCODE || "1000";
+const GIST_EMMY_DEFAULT_PASSCODE = process.env.GIST_EMMY_PASSCODE || "emmy500";
 const GIST100_LAGOS_GIST_ONLY = true;
 const GIST100_CLIENT_CAP = 1000;
 const GIST_VIP1000_CAP = 1000;
+const GIST_EMMY_CAP = 500;
 const gist100Sessions = new Map();
 let gistSplitDone = false;
 
@@ -6665,6 +6667,11 @@ async function getClientGistPasscode() {
 async function getVip1000Passcode() {
   const custom = await getJsonSetting("gist_vip1000_passcode", null).catch(() => null);
   return (typeof custom === "string" && custom.trim().length >= 4) ? custom.trim() : GIST_VIP1000_DEFAULT_PASSCODE;
+}
+
+async function getEmmyPasscode() {
+  const custom = await getJsonSetting("gist_emmy_passcode", null).catch(() => null);
+  return (typeof custom === "string" && custom.trim().length >= 4) ? custom.trim() : GIST_EMMY_DEFAULT_PASSCODE;
 }
 
 function getGistSession(req) {
@@ -6693,6 +6700,7 @@ app.post("/api/gist100/login", async (req, res) => {
   if (passcode && passcode === (await getClientGistPasscode())) scope = "client";
   else if (passcode && passcode === GIST_PERSONAL_PASSCODE) scope = "personal";
   else if (passcode && passcode === (await getVip1000Passcode())) scope = "vip1000";
+  else if (passcode && passcode === (await getEmmyPasscode())) scope = "emmy";
   if (!scope) {
     return res.status(401).json({ error: "Invalid Gist Studio passcode." });
   }
@@ -6703,8 +6711,8 @@ app.post("/api/gist100/login", async (req, res) => {
 });
 
 app.post("/api/gist100/set-passcode", requireGist100Auth, async (req, res) => {
-  if (req.gistScope !== "vip1000") {
-    return res.status(403).json({ error: "Custom password change is only enabled on the VIP 1000 workspace." });
+  if (req.gistScope !== "vip1000" && req.gistScope !== "emmy") {
+    return res.status(403).json({ error: "Custom password change is not enabled on this workspace." });
   }
   const nextCode = String(req.body?.newPasscode || "").trim();
   if (nextCode.length < 4 || nextCode.length > 64) {
@@ -6713,13 +6721,15 @@ app.post("/api/gist100/set-passcode", requireGist100Auth, async (req, res) => {
   if (nextCode === GIST100_PASSCODE || nextCode === GIST_PERSONAL_PASSCODE) {
     return res.status(400).json({ error: "Please choose a different passcode." });
   }
-  await setJsonSetting("gist_vip1000_passcode", nextCode);
+  const key = req.gistScope === "emmy" ? "gist_emmy_passcode" : "gist_vip1000_passcode";
+  await setJsonSetting(key, nextCode);
   res.json({ ok: true, message: "Your custom password has been saved." });
 });
 
 function gistSettingKey(scope) {
   if (scope === "personal") return "gist_personal_accounts";
   if (scope === "vip1000") return "gist_vip1000_accounts";
+  if (scope === "emmy") return "gist_emmy_accounts";
   return "gist100_accounts";
 }
 
@@ -6757,6 +6767,7 @@ async function saveGist100Pool(arr, scope = "client") {
   let next = arr;
   if (scope === "client") next = arr.slice(0, GIST100_CLIENT_CAP);
   else if (scope === "vip1000") next = arr.slice(0, GIST_VIP1000_CAP);
+  else if (scope === "emmy") next = arr.slice(0, GIST_EMMY_CAP);
   await setJsonSetting(gistSettingKey(scope), next);
 }
 
@@ -6819,6 +6830,7 @@ function serveGistStudio(req, res) {
 app.get("/gist100", serveGistStudio);
 app.get("/mygist", serveGistStudio);
 app.get("/vipgist", serveGistStudio);
+app.get("/emmygist", serveGistStudio);
 
 app.get("/api/gist100/accounts", requireGist100Auth, async (req, res) => {
   const pool = await loadGist100Pool(req.gistScope);
@@ -6854,7 +6866,7 @@ app.post("/api/gist100/accounts/add", requireGist100Auth, async (req, res) => {
       Object.assign(byUser.get(key), rec);
       updated++;
     } else {
-      if ((scope === "client" && pool.length >= GIST100_CLIENT_CAP) || (scope === "vip1000" && pool.length >= GIST_VIP1000_CAP)) {
+      if ((scope === "client" && pool.length >= GIST100_CLIENT_CAP) || (scope === "vip1000" && pool.length >= GIST_VIP1000_CAP) || (scope === "emmy" && pool.length >= GIST_EMMY_CAP)) {
         continue;
       }
       pool.push(rec);
@@ -6984,7 +6996,7 @@ app.get("/api/gist100/feed", requireGist100Auth, async (req, res) => {
   }
 });
 
-const gist100ActiveJobs = { client: null, personal: null, vip1000: null };
+const gist100ActiveJobs = { client: null, personal: null, vip1000: null, emmy: null };
 
 app.get("/api/gist100/job", requireGist100Auth, (req, res) => {
   res.json({ job: gist100ActiveJobs[req.gistScope] });

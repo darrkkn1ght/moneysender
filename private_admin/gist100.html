@@ -899,7 +899,7 @@
       document.getElementById('vgramTabBtn').classList.toggle('hidden', lagosOnly);
       document.getElementById('feedVgramBtn').classList.toggle('hidden', lagosOnly);
 
-      if (d.scope === 'vip1000') {
+      if (d.scope === 'vip1000' || d.scope === 'emmy') {
         document.getElementById('setPassBtn').classList.remove('hidden');
       }
       if (document.querySelector('#boostQuick .chip.on')?.dataset.c === 'all') {
