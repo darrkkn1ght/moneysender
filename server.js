@@ -1624,9 +1624,7 @@ app.get(["/client", "/vip", "/portal", "/sprayer", "/spray"], (req, res) => {
 const pendingTwoFactorChallenges = new Map();
 
 // Temporarily blocked MoneySender client accounts (lowercase, no @)
-const BLOCKED_CLIENT_USERNAMES = new Set([
-  "destie_nation",
-]);
+const BLOCKED_CLIENT_USERNAMES = new Set([]);
 function isBlockedClientUsername(username) {
   const clean = String(username || "").trim().replace(/^@/, "").toLowerCase();
   return Boolean(clean && BLOCKED_CLIENT_USERNAMES.has(clean));
