@@ -144,23 +144,29 @@
       </div>
     </header>
 
-    <!-- PROMINENT VOLUNTARY DONATE BANNER -->
+    <!-- PROMINENT SERVER UPKEEP SUPPORT BANNER -->
     <div id="donate-spotlight-banner"
-      style="margin:0 0 18px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(245,158,11,0.08));border:1.5px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(212,175,55,0.12);">
+      style="margin:0 0 18px;padding:15px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(245,158,11,0.14));border:1.5px solid rgba(217,119,6,0.52);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(217,119,6,0.14);">
       <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
         <div
-          style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(217,119,6,0.3);">
-          💛</div>
+          style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ef4444,#d97706);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;box-shadow:0 4px 12px rgba(217,119,6,0.32);">
+          ⚡</div>
         <div>
-          <div style="font-weight:800;font-size:0.98rem;color:#92400e;">100% Free &amp; Open — Support MoneySender</div>
-          <div style="font-size:0.82rem;color:#78350f;opacity:0.9;">Zero fees, zero cuts. Saving you time? Drop a
-            voluntary tip for <strong>@milespete</strong>!</div>
+          <div style="font-weight:800;font-size:0.98rem;color:#9a3412;">Keep MoneySender Alive — Server Upkeep Needed</div>
+          <div style="font-size:0.83rem;color:#78350f;line-height:1.4;">We pay monthly server bills to keep this tool fast &amp; online 24/7 — without support, it may go down. Chip in <strong>₦2,000 upwards</strong> or join our GC!</div>
         </div>
       </div>
-      <button id="btn-banner-donate" type="button" class="btn btn-gold"
-        style="padding:12px 24px;font-size:0.98rem;font-weight:800;border-radius:12px;box-shadow:0 6px 18px rgba(212,175,55,0.38);white-space:nowrap;">
-        💛 Donate Now
-      </button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="btn-banner-donate" type="button" class="btn btn-gold"
+          style="padding:11px 18px;font-size:0.92rem;font-weight:800;border-radius:12px;box-shadow:0 6px 18px rgba(212,175,55,0.38);white-space:nowrap;">
+          💛 Support (₦2,000+)
+        </button>
+        <a href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2" target="_blank" rel="noopener"
+          class="btn btn-secondary"
+          style="padding:11px 15px;font-size:0.9rem;font-weight:800;border-radius:12px;border-color:rgba(22,163,74,0.45);color:#15803d;text-decoration:none;white-space:nowrap;">
+          💬 Join GC
+        </a>
+      </div>
     </div>
 
     <!-- VIEW 1: AUTHENTICATION / CONNECT ACCOUNT -->
@@ -673,24 +679,43 @@
 
   </div>
 
-  <!-- VOLUNTARY DONATE MODAL (VLC-STYLE) -->
+  <!-- SERVER UPKEEP & SUPPORT MODAL -->
   <div id="donate-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-shield-badge">💛</div>
-      <h2>Support Treasury</h2>
-      <p class="modal-subtext">
-        Treasury is <strong>100% free</strong> — no fees, no cuts, no paywalls. If it saves you time, you can
-        voluntarily tip <strong>@milespete</strong> in LagosLife to support development &amp; hosting.
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-shield-badge">⚡</div>
+      <h2>Keep MoneySender Online</h2>
+      <p class="modal-subtext" style="line-height:1.5;">
+        We pay real monthly server bills to keep MoneySender fast &amp; running 24/7. If we can't cover hosting upkeep,
+        <strong>the site may have to go down</strong>. Please join hands and support with <strong>₦2,000 upwards</strong>!
       </p>
 
-      <div class="code-copy-row" style="margin: 14px 0;">
-        <code>@milespete</code>
-        <button id="btn-copy-donate-handle" class="btn btn-mini btn-secondary" type="button">Copy Handle</button>
+      <div style="margin:14px 0;padding:14px;border-radius:14px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(217,119,6,0.35);text-align:left;">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#b45309;margin-bottom:8px;">
+          Bank Transfer (₦2,000 Upwards)
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <code id="support-acct-number" style="font-size:1.2rem;font-weight:800;letter-spacing:0.06em;color:#0f172a;background:#fff;padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.12);">2164999567</code>
+          <button id="btn-copy-bank-acct" class="btn btn-mini btn-gold" type="button" style="font-weight:800;padding:8px 13px;">Copy Account</button>
+        </div>
+        <div style="font-size:13px;color:#334155;line-height:1.55;">
+          <div><strong>Bank:</strong> UBA</div>
+          <div><strong>Account Name:</strong> Peter Tomiwa Adewale</div>
+        </div>
       </div>
 
-      <div id="donate-inapp-section" class="hidden" style="margin-top: 14px; text-align: left;">
-        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Or send a voluntary tip right now
-          (₦)</label>
+      <a href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2" target="_blank" rel="noopener"
+        class="btn btn-full"
+        style="display:block;text-align:center;background:#16a34a;color:#fff;font-weight:800;text-decoration:none;padding:12px 16px;border-radius:12px;margin-bottom:10px;">
+        💬 Join WhatsApp GC (Updates &amp; Support)
+      </a>
+
+      <div class="code-copy-row" style="margin: 10px 0;">
+        <code>@milespete</code>
+        <button id="btn-copy-donate-handle" class="btn btn-mini btn-secondary" type="button">Copy In-Game Handle</button>
+      </div>
+
+      <div id="donate-inapp-section" class="hidden" style="margin-top: 12px; text-align: left;">
+        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Or send an in-game tip right now</label>
         <div class="chips-container" style="margin-bottom:10px;">
           <button class="chip" type="button" data-donate-amt="10000000000">10B</button>
           <button class="chip" type="button" data-donate-amt="50000000000">50B</button>
@@ -703,10 +728,10 @@
           @milespete</button>
       </div>
 
-      <div class="modal-btn-row" style="margin-top: 14px;">
-        <button id="btn-donate-close" class="btn btn-secondary btn-full" type="button">Close</button>
+      <div class="modal-btn-row" style="margin-top: 12px;">
+        <button id="btn-donate-close" class="btn btn-secondary btn-full" type="button">Continue to MoneySender</button>
       </div>
-      <p class="modal-footer-note">Totally optional — thank you for using Treasury!</p>
+      <p class="modal-footer-note">Every ₦2,000+ keeps MoneySender online &amp; fast for the whole community 🙏</p>
     </div>
   </div>
 
@@ -736,6 +761,43 @@
   </div>
 
   <script src="client.js?v=3.6"></script>
+  <script>
+    (function () {
+      const copyBtn = document.getElementById('btn-copy-bank-acct');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('2164999567');
+            copyBtn.textContent = '✓ Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy Account'; }, 2200);
+          } catch {
+            window.prompt('Copy UBA Account Number:', '2164999567');
+          }
+        });
+      }
+
+      // Auto-show Server Upkeep modal once per session with a 5-second countdown
+      const modal = document.getElementById('donate-modal');
+      const closeBtn = document.getElementById('btn-donate-close');
+      if (modal && closeBtn && !sessionStorage.getItem('ms_upkeep_seen_v1')) {
+        sessionStorage.setItem('ms_upkeep_seen_v1', '1');
+        modal.classList.remove('hidden');
+        let secs = 5;
+        closeBtn.disabled = true;
+        closeBtn.textContent = `Continue in ${secs}s...`;
+        const t = setInterval(() => {
+          secs--;
+          if (secs <= 0) {
+            clearInterval(t);
+            closeBtn.disabled = false;
+            closeBtn.textContent = 'Continue to MoneySender';
+          } else {
+            closeBtn.textContent = `Continue in ${secs}s...`;
+          }
+        }, 1000);
+      }
+    })();
+  </script>
 </body>
 
 </html>
