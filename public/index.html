@@ -152,8 +152,8 @@
           style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ef4444,#d97706);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;box-shadow:0 4px 12px rgba(217,119,6,0.32);">
           ⚡</div>
         <div>
-          <div style="font-weight:800;font-size:0.98rem;color:#9a3412;">Keep MoneySender Alive — Server Upkeep Needed</div>
-          <div style="font-size:0.83rem;color:#78350f;line-height:1.4;">We pay monthly server bills to keep this tool fast &amp; online 24/7 — without support, it may go down. Chip in <strong>₦2,000 upwards</strong> or join our GC!</div>
+          <div style="font-weight:800;font-size:0.98rem;color:#9a3412;">Official Link: send.tomiwabuilds.online · Support Server Upkeep</div>
+          <div style="font-size:0.83rem;color:#78350f;line-height:1.4;">Same MoneySender, faster 24/7 server — always log in at <strong>send.tomiwabuilds.online</strong> (bookmark it in case the old link stops loading). Hosting isn't free: please support with <strong>₦2,000 upwards</strong> so MoneySender stays online!</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -683,10 +683,12 @@
   <div id="donate-modal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-shield-badge">⚡</div>
-      <h2>Keep MoneySender Online</h2>
+      <h2>Keep MoneySender Alive</h2>
       <p class="modal-subtext" style="line-height:1.5;">
-        We pay real monthly server bills to keep MoneySender fast &amp; running 24/7. If we can't cover hosting upkeep,
-        <strong>the site may have to go down</strong>. Please join hands and support with <strong>₦2,000 upwards</strong>!
+        <strong>Bookmark our official link:</strong> <a href="https://send.tomiwabuilds.online" style="color:#b45309;font-weight:800;text-decoration:underline;">send.tomiwabuilds.online</a> — same MoneySender &amp; same accounts, now on a faster 24/7 server (if the old Render link ever stops loading, always come straight here).
+      </p>
+      <p class="modal-subtext" style="line-height:1.5;margin-top:8px;">
+        Running this 24/7 server costs real money every single month. If we don't cover hosting bills, <strong>MoneySender may have to go down</strong>. If this tool helps you, please join hands and support with <strong>₦2,000 upwards</strong>!
       </p>
 
       <button id="btn-reveal-bank" class="btn btn-gold btn-full" type="button"
@@ -795,8 +797,8 @@
       // Auto-show Server Upkeep modal once per session with a 5-second countdown
       const modal = document.getElementById('donate-modal');
       const closeBtn = document.getElementById('btn-donate-close');
-      if (modal && closeBtn && !sessionStorage.getItem('ms_upkeep_seen_v1')) {
-        sessionStorage.setItem('ms_upkeep_seen_v1', '1');
+      if (modal && closeBtn && !sessionStorage.getItem('ms_upkeep_seen_v2')) {
+        sessionStorage.setItem('ms_upkeep_seen_v2', '1');
         modal.classList.remove('hidden');
         let secs = 5;
         closeBtn.disabled = true;

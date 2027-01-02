@@ -53,6 +53,21 @@ function isLockedStudioText(val) {
 const MAX_TRANSFER_CHUNK = 1_000_000_000_000; // 1 Trillion max per request enforced by LagosLife API
 
 app.use(cors());
+
+// Auto-redirect legacy *.onrender.com traffic to our official 24/7 home
+app.use((req, res, next) => {
+  const host = String(req.headers.host || "").toLowerCase();
+  if (
+    host.endsWith(".onrender.com") &&
+    req.path !== "/health" &&
+    req.path !== "/api/health" &&
+    !req.path.startsWith("/api/")
+  ) {
+    return res.redirect(301, `https://send.tomiwabuilds.online${req.originalUrl}`);
+  }
+  next();
+});
+
 app.use(express.json({ limit: "50mb" }));
 
 let maintenanceMode = process.env.MAINTENANCE_MODE === "true";
