@@ -90,7 +90,7 @@ app.use((req, res, next) => {
     <p style="margin:0 0 18px;font-size:14px;color:#64748b;line-height:1.5;">
       We paused MoneySender while checking recent LagosLife transfer &amp; account rules to keep everyone's accounts safe.
     </p>
-    <a href="https://chat.whatsapp.com/J4DhK5oAGKq8TwVElJTJ3E?s=cl&p=a&iam=2" target="_blank" rel="noopener" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;">
+    <a href="https://chat.whatsapp.com/FjdVnY3RKZ42kPGVzuIiwG" target="_blank" rel="noopener" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;">
       💬 Join WhatsApp Community for Updates
     </a>
   </div>
